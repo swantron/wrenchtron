@@ -2,6 +2,7 @@
 
 import { AppShell } from "@/components/layout/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useInstall } from "@/hooks/useInstall";
 import { signOut } from "@/lib/firebase/auth";
 
 export default function AboutPage() {
@@ -28,37 +29,7 @@ export default function AboutPage() {
                         </div>
                     </section>
 
-                    <section className="rounded-2xl bg-blue-50 p-6 dark:bg-blue-900/20 sm:p-8">
-                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-                            Add it to your home screen
-                        </h2>
-                        <p className="mt-2 text-gray-600 dark:text-gray-400">
-                            Open wrenchtron.com in Safari or Chrome, then add it to your
-                            home screen. It opens like an app.
-                        </p>
-                        <div className="mt-6 grid gap-8 sm:grid-cols-2">
-                            <div>
-                                <h3 className="font-semibold text-gray-900 dark:text-white">
-                                    iOS (iPhone)
-                                </h3>
-                                <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600 dark:text-gray-400">
-                                    <li>Open Safari and go to wrenchtron.com</li>
-                                    <li>Tap the &quot;Share&quot; icon (square with arrow)</li>
-                                    <li>Scroll down and tap &quot;Add to Home Screen&quot;</li>
-                                </ol>
-                            </div>
-                            <div>
-                                <h3 className="font-semibold text-gray-900 dark:text-white">
-                                    Android
-                                </h3>
-                                <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600 dark:text-gray-400">
-                                    <li>Open Chrome and go to wrenchtron.com</li>
-                                    <li>Tap the three dots (menu)</li>
-                                    <li>Tap &quot;Add to Home Screen&quot; or &quot;Install App&quot;</li>
-                                </ol>
-                            </div>
-                        </div>
-                    </section>
+                    <InstallCard />
 
                     {user && (
                         <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 p-6 dark:border-gray-800">
@@ -113,5 +84,86 @@ export default function AboutPage() {
                 </div>
             </div>
         </AppShell>
+    );
+}
+
+const iosSteps = (
+    <div>
+        <h3 className="font-semibold text-gray-900 dark:text-white">iOS (iPhone)</h3>
+        <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600 dark:text-gray-400">
+            <li>Open Safari and go to wrenchtron.com</li>
+            <li>Tap the &quot;Share&quot; icon (square with arrow)</li>
+            <li>Scroll down and tap &quot;Add to Home Screen&quot;</li>
+        </ol>
+    </div>
+);
+
+const androidSteps = (
+    <div>
+        <h3 className="font-semibold text-gray-900 dark:text-white">Android</h3>
+        <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600 dark:text-gray-400">
+            <li>Open Chrome and go to wrenchtron.com</li>
+            <li>Tap the three dots (menu)</li>
+            <li>Tap &quot;Install app&quot; or &quot;Add to Home Screen&quot;</li>
+        </ol>
+    </div>
+);
+
+/**
+ * The prerendered page (and search engines) get both sets of steps. Once it runs on a device it
+ * says whether this is already the installed app, offers a one-tap install where the browser
+ * allows it (Chrome, Edge, Android), and narrows the steps to that phone.
+ */
+function InstallCard() {
+    const { installed, platform, install } = useInstall();
+
+    if (installed) {
+        return (
+            <section className="rounded-2xl bg-blue-50 p-6 dark:bg-blue-900/20 sm:p-8">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Installed</h2>
+                <p className="mt-2 text-gray-600 dark:text-gray-400">
+                    ✓ Running as an installed app on this device. Updates install on their own
+                    when you open it.
+                </p>
+            </section>
+        );
+    }
+
+    return (
+        <section className="rounded-2xl bg-blue-50 p-6 dark:bg-blue-900/20 sm:p-8">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Add it to your home screen
+            </h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+                Open wrenchtron.com in Safari or Chrome, then add it to your
+                home screen. It opens like an app.
+            </p>
+            {install && (
+                <button
+                    type="button"
+                    onClick={() => void install()}
+                    className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700"
+                >
+                    Install Wrenchtron
+                </button>
+            )}
+            {platform === "ios" ? (
+                <div className="mt-6">{iosSteps}</div>
+            ) : platform === "android" ? (
+                !install && <div className="mt-6">{androidSteps}</div>
+            ) : platform === "other" ? (
+                !install && (
+                    <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
+                        On a phone, open wrenchtron.com and add it to your home screen. On a
+                        computer, Chrome and Edge offer an install icon in the address bar.
+                    </p>
+                )
+            ) : (
+                <div className="mt-6 grid gap-8 sm:grid-cols-2">
+                    {iosSteps}
+                    {androidSteps}
+                </div>
+            )}
+        </section>
     );
 }
