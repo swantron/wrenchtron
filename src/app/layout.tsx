@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   title: "Wrenchtron",
   description:
     "A maintenance log for your vehicles and a small fleet. See what's due, try the demo, and start on your own.",
+  // public/manifest.json. A manifest.ts route does not work with static export.
+  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
