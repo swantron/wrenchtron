@@ -12,6 +12,7 @@ import { VehiclePhotoUpload } from "./VehiclePhotoUpload";
 import { tracksMileage, isRoadVehicle } from "@/utils/vehicleUtils";
 import { vehicleFormSchema } from "@/lib/validation/vehicleSchema";
 import { decodeVin } from "@/lib/nhtsa/decodeVin";
+import { starterIntervals } from "@/utils/starterSchedule";
 
 const VIN_VALID_REGEX = /^[A-HJ-NPR-Z0-9]{17}$/;
 
@@ -106,6 +107,9 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [vinDecoding, setVinDecoding] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [showSpecs, setShowSpecs] = useState(
+    Boolean(vehicle?.engine || vehicle?.transmission || vehicle?.drivetrain)
+  );
 
   useUnsavedChanges(dirty);
 
@@ -258,6 +262,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
       if (licensePlate) data.licensePlate = licensePlate;
       if (photoPath) data.photoPath = photoPath;
       data.powertrain = powertrain;
+      if (!vehicle?.id) data.serviceIntervals = starterIntervals({ type, powertrain });
 
       if (vehicle?.id) {
         await updateVehicle(user.uid, vehicle.id, data);
@@ -473,6 +478,17 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
 
         {isRoadVehicle(type) && (
           <>
+            <div className="sm:col-span-2">
+              <button
+                type="button"
+                onClick={() => setShowSpecs((open) => !open)}
+                className="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
+              >
+                {showSpecs ? "Hide engine and drivetrain" : "Engine and drivetrain"}
+              </button>
+            </div>
+            {showSpecs && (
+            <>
             <div>
               <label htmlFor="vf-engine" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Engine
@@ -514,6 +530,8 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                 className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
               />
             </div>
+            </>
+            )}
 
             <div>
               <label htmlFor="vf-vin" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -586,7 +604,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
           disabled={saving}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
         >
-          {saving ? "Saving..." : vehicle?.id ? "Update Machine" : "Add to Garage"}
+          {saving ? "Saving..." : vehicle?.id ? "Save" : "Add to Garage"}
         </button>
         <button
           type="button"

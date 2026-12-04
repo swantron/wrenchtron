@@ -18,6 +18,7 @@ export function FleetShell({ children }: { children: React.ReactNode }) {
   const nav = [
     { href: "/fleet", label: "Board" },
     { href: "/fleet/team", label: "Team" },
+    { href: "/vehicles", label: "Garage" },
   ];
 
   return (

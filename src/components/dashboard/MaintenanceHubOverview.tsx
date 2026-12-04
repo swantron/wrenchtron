@@ -3,6 +3,8 @@ import type { ActionItem } from "@/utils/maintenance";
 
 interface MaintenanceHubOverviewProps {
   actionItems: ActionItem[];
+  /** Sample data: logging goes to sign-in. */
+  readOnly?: boolean;
 }
 
 function formatSupplyLine(item: ActionItem): string | null {
@@ -21,33 +23,26 @@ function formatSupplyLine(item: ActionItem): string | null {
   return parts.length ? parts.join(" · ") : null;
 }
 
-export function MaintenanceHubOverview({ actionItems }: MaintenanceHubOverviewProps) {
+function logHref(item: ActionItem, readOnly: boolean): string {
+  if (readOnly) return "/login";
+  const type = item.targetMaintenanceType;
+  const query = new URLSearchParams({ vehicleId: item.vehicleId });
+  if (type) query.set("type", type);
+  return `/maintenance/new?${query.toString()}`;
+}
+
+export function MaintenanceHubOverview({ actionItems, readOnly = false }: MaintenanceHubOverviewProps) {
   const overdue = actionItems.filter((i) => i.status === "overdue");
-  const dueThisWeek = actionItems.filter(
-    (i) => i.status !== "overdue" && i.remainingDays !== undefined && i.remainingDays <= 7
-  );
-  const thisMonth = actionItems.filter(
-    (i) => i.status !== "overdue" && i.remainingDays !== undefined && i.remainingDays > 7 && i.remainingDays <= 30
-  );
-  const later = actionItems.filter(
-    (i) => i.status !== "overdue" && (i.remainingDays === undefined || i.remainingDays > 30)
+  const dueSoon = actionItems.filter((i) => i.status === "due_soon");
+  // A schedule with nothing logged is setup, not a healthy upcoming service.
+  const needsLog = actionItems.filter(
+    (i) => !i.lastLog && i.status !== "overdue" && i.status !== "due_soon"
   );
 
-  // Limit total shown to 10
-  const allShown = [...overdue, ...dueThisWeek, ...thisMonth, ...later].slice(0, 10);
-  const overdueShown = allShown.filter((i) => overdue.includes(i));
-  const dueThisWeekShown = allShown.filter((i) => dueThisWeek.includes(i));
-  const thisMonthShown = allShown.filter((i) => thisMonth.includes(i));
-  const laterShown = allShown.filter((i) => later.includes(i));
-
-  const hasUrgent = overdue.length > 0 || dueThisWeek.length > 0 || thisMonth.length > 0;
-
-  // Supply list: overdue + due_soon with supply data
   const supplyItems = actionItems.filter(
-    i => (i.status === "overdue" || i.status === "due_soon") && formatSupplyLine(i) !== null
+    (i) => (i.status === "overdue" || i.status === "due_soon") && formatSupplyLine(i) !== null
   );
 
-  // Group supply items by vehicle
   const supplyByVehicle = new Map<string, { vehicleName: string; items: ActionItem[] }>();
   for (const item of supplyItems) {
     if (!supplyByVehicle.has(item.vehicleId)) {
@@ -56,40 +51,53 @@ export function MaintenanceHubOverview({ actionItems }: MaintenanceHubOverviewPr
     supplyByVehicle.get(item.vehicleId)!.items.push(item);
   }
 
+  const attentionCount = overdue.length + dueSoon.length;
+
   return (
     <div className="space-y-8">
       <div>
-        {!hasUrgent && actionItems.length === 0 ? (
+        {attentionCount === 0 && (
           <div className="rounded-xl border border-green-200 bg-green-50 p-6 text-center dark:border-green-800/50 dark:bg-green-900/20">
-            <p className="text-sm font-semibold text-green-700 dark:text-green-400">All Clear — no services due soon</p>
+            <p className="text-sm font-semibold text-green-700 dark:text-green-400">
+              Nothing overdue or due soon
+            </p>
           </div>
-        ) : !hasUrgent ? (
-          <div className="rounded-xl border border-green-200 bg-green-50 p-6 text-center dark:border-green-800/50 dark:bg-green-900/20">
-            <p className="text-sm font-semibold text-green-700 dark:text-green-400">All Clear — no services overdue or due soon</p>
-          </div>
-        ) : null}
+        )}
 
-        {overdueShown.length > 0 && (
-          <ScheduleSection label="Overdue" items={overdueShown} />
-        )}
-        {dueThisWeekShown.length > 0 && (
-          <div className={overdueShown.length > 0 ? "mt-6" : ""}>
-            <ScheduleSection label="Due This Week" items={dueThisWeekShown} />
-          </div>
-        )}
-        {thisMonthShown.length > 0 && (
-          <div className={overdueShown.length > 0 || dueThisWeekShown.length > 0 ? "mt-6" : ""}>
-            <ScheduleSection label="This Month" items={thisMonthShown} />
-          </div>
-        )}
-        {laterShown.length > 0 && (
-          <div className={overdueShown.length > 0 || dueThisWeekShown.length > 0 || thisMonthShown.length > 0 ? "mt-6" : ""}>
-            <ScheduleSection label="Later" items={laterShown} />
+        {overdue.length > 0 && <ScheduleSection label="Overdue" items={overdue} readOnly={readOnly} />}
+        {dueSoon.length > 0 && (
+          <div className={overdue.length > 0 ? "mt-6" : ""}>
+            <ScheduleSection label="Due soon" items={dueSoon} readOnly={readOnly} />
           </div>
         )}
       </div>
 
-      {/* Section B: Supply List */}
+      {needsLog.length > 0 && (
+        <div>
+          <h2 className="mb-1 text-sm font-bold uppercase tracking-widest text-gray-400">Needs a first log</h2>
+          <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
+            These have a schedule and no service recorded. Log the last one to start the clock.
+          </p>
+          <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white shadow-sm dark:divide-gray-700/50 dark:border-gray-700 dark:bg-gray-800">
+            {needsLog.map((item) => (
+              <div key={item.id} className="flex items-center gap-3 px-4 py-3">
+                <div className="h-2 w-2 shrink-0 rounded-full bg-gray-300 dark:bg-gray-600" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{item.serviceName}</p>
+                  <p className="text-xs leading-snug text-gray-500 dark:text-gray-400">{item.vehicleName}</p>
+                </div>
+                <Link
+                  href={logHref(item, readOnly)}
+                  className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-bold text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700"
+                >
+                  {readOnly ? "Sign in to log" : "Log the last one"}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {supplyByVehicle.size > 0 && (
         <div>
           <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-gray-400">
@@ -100,7 +108,7 @@ export function MaintenanceHubOverview({ actionItems }: MaintenanceHubOverviewPr
               <div key={vehicleName} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <p className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">{vehicleName}</p>
                 <div className="space-y-2">
-                  {items.map(item => {
+                  {items.map((item) => {
                     const supply = formatSupplyLine(item);
                     return (
                       <div key={item.id} className="flex flex-col gap-0.5">
@@ -122,17 +130,13 @@ export function MaintenanceHubOverview({ actionItems }: MaintenanceHubOverviewPr
   );
 }
 
-function ScheduleSection({ label, items }: { label: string; items: ActionItem[] }) {
+function ScheduleSection({ label, items, readOnly }: { label: string; items: ActionItem[]; readOnly: boolean }) {
   return (
     <div>
       <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-400">{label}</p>
       <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white shadow-sm dark:divide-gray-700/50 dark:border-gray-700 dark:bg-gray-800">
-        {items.map(item => {
-          const dot = item.status === "overdue"
-            ? "bg-red-500"
-            : item.status === "due_soon"
-            ? "bg-amber-500"
-            : "bg-green-500";
+        {items.map((item) => {
+          const dot = item.status === "overdue" ? "bg-red-500" : "bg-amber-500";
           return (
             <div key={item.id} className="flex items-center gap-3 px-4 py-3">
               <div className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
@@ -143,10 +147,10 @@ function ScheduleSection({ label, items }: { label: string; items: ActionItem[] 
                 </p>
               </div>
               <Link
-                href={`/maintenance/new?vehicleId=${item.vehicleId}`}
+                href={logHref(item, readOnly)}
                 className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-blue-50 px-3 text-sm font-bold text-blue-600 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-900/40"
               >
-                Log Service
+                {readOnly ? "Sign in to log" : "Log Service"}
               </Link>
             </div>
           );

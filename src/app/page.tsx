@@ -55,9 +55,6 @@ export default function HomePage() {
           A maintenance log for the truck in the driveway and the mower in the shed.
           Oil, tires, and the seasonal jobs. The overdue work comes first.
         </p>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-gray-500 dark:text-gray-400">
-          Try the sample garage, or start your own. No call.
-        </p>
         <div className="mt-12 flex flex-col gap-4 sm:flex-row">
           <Link
             href="/login"
@@ -65,19 +62,33 @@ export default function HomePage() {
           >
             Get Started
           </Link>
+        </div>
+
+        <div className="mt-16 grid w-full max-w-4xl gap-4 text-left sm:grid-cols-2">
           <Link
             href="/demo"
-            className="rounded-2xl border border-gray-200 bg-white px-10 py-5 text-sm font-black uppercase tracking-widest text-gray-700 transition-all hover:bg-gray-50 hover:border-blue-200 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 active:scale-95"
+            className="rounded-2xl border border-gray-200 bg-white p-6 transition-colors hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-500/50"
           >
-            View Demo
+            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Garage</p>
+            <p className="mt-3 text-lg font-bold text-gray-900 dark:text-white">The Tremor</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">2023 Ford F-150</p>
+            <p className="mt-4 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
+              <span className="h-2 w-2 rounded-full bg-amber-500" />
+              Oil change due in 2,550 miles
+            </p>
+            <p className="mt-6 text-sm font-semibold text-blue-600 dark:text-blue-400">Open the sample garage</p>
+          </Link>
+          <Link
+            href="/demo/fleet"
+            className="rounded-2xl border border-gray-200 bg-white p-6 transition-colors hover:border-stone-400 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-stone-500"
+          >
+            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Fleet</p>
+            <p className="mt-3 text-lg font-bold text-gray-900 dark:text-white">Van 132</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Ford Transit 250 · Bozeman</p>
+            <p className="mt-4 text-sm font-medium text-red-600 dark:text-red-400">Down — rear bumper damage</p>
+            <p className="mt-6 text-sm font-semibold text-blue-600 dark:text-blue-400">Open the sample fleet</p>
           </Link>
         </div>
-        <Link
-          href="/demo/fleet"
-          className="mt-8 inline-flex min-h-11 items-center text-sm font-semibold text-gray-700 underline-offset-4 hover:text-gray-900 hover:underline dark:text-gray-200 dark:hover:text-white"
-        >
-          Running vans? See what was done to every one of them →
-        </Link>
 
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(circle_500px_at_50%_200px,#3b82f610,transparent)]" />

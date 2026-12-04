@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { Vehicle } from "@/types/firestore";
 import type { MaintenanceLog } from "@/types/maintenance";
 import { calculateActionItems, getFullSchedule, nextDueDate } from "@/utils/maintenance";
+import { withSchedule } from "@/utils/starterSchedule";
+import { tracksMileage } from "@/utils/vehicleUtils";
 
 interface ServiceStatusPanelProps {
   vehicle: Vehicle;
@@ -9,8 +11,9 @@ interface ServiceStatusPanelProps {
 }
 
 export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
-  const items = calculateActionItems(vehicle, logs);
-  const fullSchedule = getFullSchedule(vehicle, logs);
+  const scheduled = withSchedule(vehicle);
+  const items = calculateActionItems(scheduled, logs);
+  const fullSchedule = getFullSchedule(scheduled, logs);
   const [showFull, setShowFull] = useState(false);
 
   if (items.length === 0 && fullSchedule.length === 0) {
@@ -36,12 +39,11 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
           {items.map(item => {
             const nextDate = nextDueDate(item);
             // Nothing logged and nothing to count from: unknown, not "all good"
-            const unknown = !item.lastLog && !nextDate;
             const dot = item.status === "overdue"
               ? "bg-red-500"
               : item.status === "due_soon"
               ? "bg-amber-500"
-              : unknown
+              : !item.lastLog
               ? "bg-gray-300 dark:bg-gray-600"
               : "bg-green-500";
 
@@ -54,12 +56,10 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
               ? "No record yet"
               : nextDate
               ? `Next ~${nextDate.toLocaleDateString("default", { month: "short", year: "numeric" })}`
-              : unknown
-              ? "No record yet"
               : "—";
 
             const lastLine = item.lastLog
-              ? `Last: ${item.lastLog.date.toLocaleDateString("default", { month: "short", day: "numeric", year: "numeric" })} @ ${item.lastLog.mileage.toLocaleString()} mi${item.lastLog.shop ? ` · ${item.lastLog.shop}` : ""}`
+              ? `Last: ${item.lastLog.date.toLocaleDateString("default", { month: "short", day: "numeric", year: "numeric" })}${tracksMileage(vehicle.type) ? ` @ ${item.lastLog.mileage.toLocaleString()} mi` : ""}${item.lastLog.shop ? ` · ${item.lastLog.shop}` : ""}`
               : "Log the last one to start tracking";
 
             return (

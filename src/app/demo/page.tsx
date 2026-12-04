@@ -4,8 +4,8 @@ import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import type { Vehicle, ServiceInterval } from "@/types/firestore";
-import { ActionableItems } from "@/components/dashboard/ActionableItems";
 import { TimelineView } from "@/components/dashboard/TimelineView";
+import { MaintenanceHubOverview } from "@/components/dashboard/MaintenanceHubOverview";
 import { calculateActionItems, ActionItem } from "@/utils/maintenance";
 import { Timestamp } from "firebase/firestore";
 import type { MaintenanceLog, MaintenanceType } from "@/types/maintenance";
@@ -260,7 +260,8 @@ function DemoContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const tabParam = searchParams.get("tab");
-  const activeTab = (tabParam === "hub" || tabParam === "timeline") ? tabParam : "garage";
+  const activeTab = tabParam === "hub" || tabParam === "timeline" ? "hub" : "garage";
+  const hubPanel = tabParam === "timeline" ? "timeline" : "overview";
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const handleTabChange = (tab: "garage" | "hub" | "timeline") => {
@@ -274,7 +275,7 @@ function DemoContent() {
   const selectedLogs = selectedId ? toMaintenanceLogs(selectedId) : [];
 
   return (
-    <AppShell isDemo={true} demoActiveTab={activeTab}>
+    <AppShell isDemo={true} demoActiveTab={activeTab === "hub" ? "hub" : "garage"}>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {selectedVehicle ? (
           <VehicleDetailView
@@ -323,15 +324,6 @@ function DemoContent() {
               >
                 Hub
               </button>
-              <button
-                onClick={() => handleTabChange("timeline")}
-                className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-bold transition-all ${activeTab === "timeline"
-                  ? "bg-white text-gray-900 shadow-sm dark:bg-gray-800 dark:text-white"
-                  : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                  }`}
-              >
-                Timeline
-              </button>
             </div>
 
             {activeTab === "garage" && (
@@ -348,23 +340,33 @@ function DemoContent() {
 
             {activeTab === "hub" && (
               <>
-                {actionItems.length > 0 && (
-                  <ActionableItems items={actionItems} readOnly />
-                )}
-
-                <div className="mt-6">
-                  <DashboardGrid
-                    actionItems={actionItems}
-                    vehicles={vehicles}
-                    layout="dashboard"
-                    isDemo={true}
-                    onVehicleClick={(v) => setSelectedId(v.id || null)}
-                  />
+                <div className="mb-8 flex space-x-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800/50 sm:w-fit">
+                  <button
+                    onClick={() => handleTabChange("hub")}
+                    className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-bold transition-all ${hubPanel === "overview"
+                      ? "bg-white text-gray-900 shadow-sm dark:bg-gray-800 dark:text-white"
+                      : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                      }`}
+                  >
+                    Overview
+                  </button>
+                  <button
+                    onClick={() => handleTabChange("timeline")}
+                    className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-bold transition-all ${hubPanel === "timeline"
+                      ? "bg-white text-gray-900 shadow-sm dark:bg-gray-800 dark:text-white"
+                      : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                      }`}
+                  >
+                    Timeline
+                  </button>
                 </div>
+                {hubPanel === "overview" ? (
+                  <MaintenanceHubOverview actionItems={actionItems} readOnly />
+                ) : (
+                  <TimelineView items={actionItems} readOnly />
+                )}
               </>
             )}
-
-            {activeTab === "timeline" && <TimelineView items={actionItems} readOnly />}
 
             <div className="mt-16 overflow-hidden rounded-[2rem] bg-gray-900 p-1 shadow-2xl">
               <div className="rounded-[1.8rem] bg-gray-800/50 p-12 text-center border border-white/5">

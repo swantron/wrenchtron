@@ -2,15 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { DemoLogSheet, type DemoLogEntry } from "@/components/fleet/DemoLogSheet";
 import {
   FleetOverview,
   LOG_BUTTON,
-  showBoardView,
   Lightbox,
   summarize,
+  useBoardQuery,
   useIsClient,
   VanDetail,
   type LightboxState,
@@ -31,6 +30,9 @@ function FleetHeader({ onLog }: { onLog: () => void }) {
             Wrenchtron
           </Link>
           <span className="hidden text-sm text-stone-500 sm:inline dark:text-stone-400">Fleet demo</span>
+          <Link href="/demo" className="text-sm text-stone-500 underline-offset-4 hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white">
+            Garage
+          </Link>
         </div>
         <div className="flex items-center gap-3">
           <button onClick={onLog} className={LOG_BUTTON}>
@@ -65,7 +67,7 @@ const DEMO_FOOTER = (
 
 export function FleetDemo() {
   const isClient = useIsClient();
-  const searchParams = useSearchParams();
+  const { params: searchParams, show } = useBoardQuery();
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const closeLightbox = useCallback(() => setLightbox(null), []);
   const [sheet, setSheet] = useState<{ vanId?: string } | null>(null);
@@ -104,6 +106,15 @@ export function FleetDemo() {
   const location = FLEET_LOCATIONS.find((l) => l === locParam) ?? null;
   const selected = summaries.find((s) => s.van.id === selectedId);
 
+  const pitchSeen = isClient && window.sessionStorage.getItem("wrenchtron-fleet-pitch-seen") === "1";
+  useEffect(() => {
+    if (!isClient) return;
+    try {
+      window.sessionStorage.setItem("wrenchtron-fleet-pitch-seen", "1");
+    } catch {
+      // Private mode can reject sessionStorage. The pitch stays.
+    }
+  }, [isClient]);
   useEffect(() => {
     if (isClient) track("open", selectedId ?? undefined);
   }, [isClient]); // eslint-disable-line react-hooks/exhaustive-deps -- once per page load
@@ -117,7 +128,7 @@ export function FleetDemo() {
     if (loc) next.set("loc", loc);
     if (params.van) next.set("van", params.van);
     const qs = next.toString();
-    showBoardView(`/demo/fleet${qs ? `?${qs}` : ""}`, !!params.van);
+    show(`/demo/fleet${qs ? `?${qs}` : ""}`, !!params.van);
   };
 
   const closeSheet = useCallback(() => {
@@ -126,11 +137,11 @@ export function FleetDemo() {
     afterSheet.current = null;
     // Show the van the job was logged on, unless that's where we already are
     if (vanId && vanId !== selectedId) {
-      showBoardView(`/demo/fleet?van=${vanId}`, true);
+      show(`/demo/fleet?van=${vanId}`, true);
     } else if (vanId) {
       window.scrollTo({ top: 0 });
     }
-  }, [selectedId]);
+  }, [selectedId, show]);
 
   const openSheet = (vanId?: string) => {
     track("log_open", vanId);
@@ -169,7 +180,15 @@ export function FleetDemo() {
                 onLocation={(loc) => navigate({ loc: FLEET_LOCATIONS.find((l) => l === loc) ?? null })}
                 onSelect={(van) => navigate({ van })}
                 onOpen={setLightbox}
-                intro={DEMO_INTRO}
+                intro={
+                  pitchSeen ? (
+                    <p className="mb-5 text-sm text-stone-500 dark:text-stone-400">
+                      Demo Delivery Co. — sample vans, drawn photos
+                    </p>
+                  ) : (
+                    DEMO_INTRO
+                  )
+                }
                 footer={DEMO_FOOTER}
                 recentNote="Photos come in with every job, from every site. The ones in this demo are drawn stand-ins."
               />

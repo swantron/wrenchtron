@@ -6,6 +6,7 @@ import { updateVehicle } from "@/lib/firebase/firestore";
 import { useAuth } from "@/hooks/useAuth";
 import { useVehicles } from "@/hooks/useVehicles";
 import { VEHICLE_TYPE_LABELS } from "@/utils/vehicleUtils";
+import { starterIntervals } from "@/utils/starterSchedule";
 import { isMaintenanceTypeApplicable } from "@/utils/maintenance";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
@@ -269,17 +270,6 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
         setError("");
     };
 
-    const prefillForm = (s: SuggestedService) => {
-        setName(s.name);
-        setType(s.type);
-        setTargetMaintenanceType(s.targetMaintenanceType ?? "");
-        setMileageInterval(s.mileageInterval ? String(s.mileageInterval) : "");
-        setTimeIntervalMonths(s.timeIntervalMonths ? String(s.timeIntervalMonths) : "");
-        setSeason(s.season ?? "spring");
-        setIsAdding(true);
-        setError("");
-    };
-
     const handleEditClick = (interval: ServiceInterval) => {
         setName(interval.name);
         setType(interval.type);
@@ -366,6 +356,21 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
             setError("Failed to remove service goal. Please try again.");
         }
     }, [user, vehicle.id, vehicle.serviceIntervals, confirmDeleteId]);
+
+    const persistIntervals = async (updatedIntervals: ServiceInterval[]) => {
+        if (!user || !vehicle.id) return;
+        setLoading(true);
+        setError("");
+        try {
+            await updateVehicle(user.uid, vehicle.id, { serviceIntervals: updatedIntervals });
+            onIntervalsChange?.(updatedIntervals);
+        } catch (err) {
+            console.error("Error saving interval:", err);
+            setError("Failed to save service goal. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const handleCopyToVehicle = async (targetVehicle: Vehicle) => {
         if (!user || !targetVehicle.id || !copyingInterval) return;
@@ -675,18 +680,39 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                 ))}
                 {displayIntervals.length === 0 && !isAdding && (
                     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50/50 p-8 text-center dark:border-gray-700 dark:bg-gray-800/50 sm:col-span-full">
-                        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                            No custom intervals set. Using defaults based on vehicle type.
-                        </p>
-                        <p className="mt-1 text-xs text-gray-400">
-                            Add a custom interval to override defaults.
-                        </p>
-                        <button
-                            onClick={() => setIsAdding(true)}
-                            className="mt-4 text-sm font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400"
-                        >
-                            Add custom interval
-                        </button>
+                        {starterIntervals(vehicle).length > 0 ? (
+                            <>
+                                <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                                    Starter schedule for this {(VEHICLE_TYPE_LABELS[vehicle.type] ?? "vehicle").toLowerCase()}.
+                                    The hub uses it until you save your own.
+                                </p>
+                                <ul className="mt-3 space-y-1 text-sm text-gray-600 dark:text-gray-300">
+                                    {starterIntervals(vehicle).map((interval) => (
+                                        <li key={interval.id}>{interval.name}</li>
+                                    ))}
+                                </ul>
+                                <button
+                                    type="button"
+                                    onClick={() => persistIntervals(starterIntervals(vehicle).map((interval) => ({ ...interval, id: crypto.randomUUID() })))}
+                                    disabled={loading}
+                                    className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    {loading ? "Saving..." : "Save this schedule"}
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                                    No schedule yet.
+                                </p>
+                                <button
+                                    onClick={() => setIsAdding(true)}
+                                    className="mt-4 text-sm font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                                >
+                                    Add a service
+                                </button>
+                            </>
+                        )}
                     </div>
                 )}
             </div>
@@ -710,8 +736,24 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                         {suggestions.map(s => (
                             <button
                                 key={s.name}
-                                onClick={() => prefillForm(s)}
-                                className="flex items-center gap-1.5 rounded-full border border-dashed border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/40"
+                                type="button"
+                                disabled={loading}
+                                onClick={() => {
+                                    const interval: ServiceInterval = {
+                                        id: crypto.randomUUID(),
+                                        name: s.name,
+                                        type: s.type,
+                                    };
+                                    if (s.targetMaintenanceType) interval.targetMaintenanceType = s.targetMaintenanceType;
+                                    if (s.mileageInterval) interval.mileageInterval = s.mileageInterval;
+                                    if (s.timeIntervalMonths) interval.timeIntervalMonths = s.timeIntervalMonths;
+                                    if (s.season) interval.season = s.season;
+                                    const base = (vehicle.serviceIntervals && vehicle.serviceIntervals.length > 0)
+                                        ? vehicle.serviceIntervals
+                                        : starterIntervals(vehicle);
+                                    void persistIntervals([...base, interval]);
+                                }}
+                                className="flex items-center gap-1.5 rounded-full border border-dashed border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-50 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/40"
                             >
                                 + {s.name}
                             </button>

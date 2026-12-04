@@ -73,8 +73,10 @@ function ServiceStatusStrip({ items }: { items: ActionItem[] }) {
   return (
     <div className="space-y-2">
       {shown.map(item => {
+        const unknown = !item.lastLog && item.status === "upcoming";
         const dot = item.status === "overdue" ? "bg-red-500"
           : item.status === "due_soon" ? "bg-amber-500"
+          : unknown ? "bg-gray-400"
           : "bg-green-500";
         return (
           <div key={item.id} className="flex items-start justify-between gap-3">
@@ -82,7 +84,9 @@ function ServiceStatusStrip({ items }: { items: ActionItem[] }) {
               <div className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
               <span className="text-sm font-medium text-gray-800 dark:text-gray-200">{item.serviceName}</span>
             </div>
-            <span className="max-w-[58%] text-right text-xs leading-snug text-gray-600 dark:text-gray-300">{item.reason}</span>
+            <span className="max-w-[58%] text-right text-xs leading-snug text-gray-600 dark:text-gray-300">
+              {unknown ? "No record yet" : item.reason}
+            </span>
           </div>
         );
       })}
@@ -178,7 +182,7 @@ export function VehicleCard({ vehicle, items, layout, onClick, href, isDemo, sho
       </CardWrapper>
 
       {/* Management actions — always visible on Garage page for touch discoverability */}
-      {layout === "garage" && (
+      {layout === "garage" && !isDemo && (
         <div className="flex justify-end gap-1 border-t border-gray-100 px-5 py-3 dark:border-gray-700/50">
           {showUnarchive ? (
             <>
@@ -208,17 +212,19 @@ export function VehicleCard({ vehicle, items, layout, onClick, href, isDemo, sho
         </div>
       )}
 
-      {/* Quick log button */}
+      {/* Quick log button. The demo keeps a single Sign in, in the header. */}
+      {!isDemo && (
       <Link
-        href={isDemo ? "/login" : `/maintenance/new?vehicleId=${vehicle.id}`}
+        href={`/maintenance/new?vehicleId=${vehicle.id}`}
         className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-transform hover:scale-110 hover:bg-blue-700 active:scale-95"
-        aria-label={isDemo ? "Sign in to log service" : "Quick log maintenance"}
-        title={isDemo ? "Sign in to log service" : "Quick Log"}
+        aria-label="Quick log maintenance"
+        title="Quick Log"
       >
         <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
         </svg>
       </Link>
+      )}
 
     </div>
     </>

@@ -32,15 +32,6 @@ const navItems = [
       </svg>
     ),
   },
-  {
-    href: "/about",
-    label: "About",
-    icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-  },
 ];
 
 export function MobileNav({ isDemo, demoActiveTab }: { isDemo?: boolean; demoActiveTab?: string }) {
@@ -59,7 +50,7 @@ export function MobileNav({ isDemo, demoActiveTab }: { isDemo?: boolean; demoAct
   };
 
   const filteredItems = navItems.filter(item => {
-    if (item.label === "Add" && !isAuthenticated) return false;
+    if (item.label === "Add" && (!isAuthenticated || isDemo)) return false;
     return true;
   });
 
@@ -71,7 +62,6 @@ export function MobileNav({ isDemo, demoActiveTab }: { isDemo?: boolean; demoAct
     }
     if (item.href === "/vehicles") return pathname.startsWith("/vehicles");
     if (item.href === "/hub") return pathname.startsWith("/hub");
-    if (item.href === "/about") return pathname === "/about";
     return pathname === item.href;
   };
 

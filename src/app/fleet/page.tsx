@@ -2,14 +2,13 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useFleet } from "@/components/fleet/FleetProvider";
 import {
   FleetOverview,
   LOG_BUTTON,
-  showBoardView,
   Lightbox,
+  useBoardQuery,
   summarize,
   VanDetail,
   type LightboxState,
@@ -151,7 +150,7 @@ function Board({
   vehicles: FleetVehicle[];
   heading: React.ReactNode;
 }) {
-  const searchParams = useSearchParams();
+  const { params: searchParams, show } = useBoardQuery();
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const closeLightbox = useCallback(() => setLightbox(null), []);
   const [sheet, setSheet] = useState<{ vanId?: string } | null>(null);
@@ -223,7 +222,7 @@ function Board({
     if (site) next.set("site", site);
     if (params.van) next.set("van", params.van);
     const qs = next.toString();
-    showBoardView(`/fleet${qs ? `?${qs}` : ""}`, !!params.van);
+    show(`/fleet${qs ? `?${qs}` : ""}`, !!params.van);
   };
 
   const closeSheet = useCallback(() => {
@@ -231,9 +230,9 @@ function Board({
     const vanId = afterSheet.current;
     afterSheet.current = null;
     // Show the van the job was logged on, unless that's where we already are
-    if (vanId && vanId !== selectedId) showBoardView(`/fleet?van=${vanId}`, true);
+    if (vanId && vanId !== selectedId) show(`/fleet?van=${vanId}`, true);
     else if (vanId) window.scrollTo({ top: 0 });
-  }, [selectedId]);
+  }, [selectedId, show]);
 
   return (
     <div className="pb-20 md:pb-0">

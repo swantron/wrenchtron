@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 import { Timestamp } from "firebase/firestore";
 import { ServicePhoto } from "@/components/fleet/ServicePhoto";
 import { useBackToClose } from "@/components/fleet/useBackToClose";
@@ -110,13 +111,40 @@ function groupVisits(van: FleetVan): Visit[] {
 
 /**
  * Moves between views of the same board (van, site) by changing the query
- * string. history.pushState updates useSearchParams without fetching anything,
- * so this keeps working with no signal. router.push fetches the page payload
- * first, and offline that falls back to a full load: the browser's error page.
+ * string. router.push fetches the page payload first, and offline that falls
+ * back to a full load: the browser's error page. pushState does not update
+ * useSearchParams on a static export, so callers keep the view in
+ * useBoardQuery and only use this to write the address bar.
  */
 export function showBoardView(url: string, scrollTop: boolean) {
   window.history.pushState(null, "", url);
   if (scrollTop) window.scrollTo({ top: 0 });
+}
+
+/** The board's query string. Direct loads read Next's params. Clicks and Back
+ * follow this state, because pushState does not re-render useSearchParams. */
+export function useBoardQuery() {
+  const searchParams = useSearchParams();
+  const [live, setLive] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onPop = () => setLive(window.location.search.replace(/^\?/, ""));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const params = useMemo(
+    () => (live === null ? searchParams : new URLSearchParams(live)),
+    [live, searchParams]
+  );
+
+  const show = useCallback((url: string, scrollTop: boolean) => {
+    const q = url.includes("?") ? url.slice(url.indexOf("?") + 1) : "";
+    setLive(q);
+    showBoardView(url, scrollTop);
+  }, []);
+
+  return { params, show };
 }
 
 /** Sort comparator that survives Infinity (Infinity - Infinity is NaN, which scrambles a sort). */
@@ -418,7 +446,6 @@ function FleetTable({
             <th className="py-2 pr-4 font-medium">Site</th>
             <th className="py-2 pr-4 text-right font-medium">Odometer</th>
             <th className="py-2 pr-4 font-medium">{sortButton("due", "Next due")}</th>
-            <th className="py-2 pr-4 font-medium">Status</th>
             <th className="py-2 text-right font-medium">Last service</th>
           </tr>
         </thead>
@@ -447,14 +474,12 @@ function FleetTable({
                 <td className="py-2.5 pr-4">
                   {van.status !== "in_service" && van.statusNote ? (
                     <span className={status.className} title={van.statusNote}>
+                      {status.label ? `${status.label} — ` : ""}
                       {shortReason(van.statusNote)}
                     </span>
                   ) : (
                     <DueCell summary={s} />
                   )}
-                </td>
-                <td className={`py-2.5 pr-4 ${status.className}`} title={van.statusNote}>
-                  {status.label}
                 </td>
                 <td className="py-2.5 text-right tabular-nums text-stone-500 dark:text-stone-400">
                   {van.logs[0] ? ago(van.logs[0].date, now) : "—"}
@@ -641,9 +666,9 @@ export function FleetOverview({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Unit, plate, VIN, model, site"
+                placeholder="Unit, plate, or VIN"
                 aria-label="Search vans"
-                className="min-h-11 w-full rounded border border-stone-300 bg-white px-3 text-base text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300 sm:w-56"
+                className="min-h-11 w-full rounded border border-stone-300 bg-white px-3 text-base text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300 sm:w-64"
               />
             </div>
           </div>

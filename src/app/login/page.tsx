@@ -210,6 +210,9 @@ export default function LoginPage() {
               ? "See every van, and the proof of the work."
               : "See what’s due across the vehicles you own."}
           </p>
+          <p className="mt-3 text-balance text-sm text-gray-500 dark:text-gray-400">
+            Google or an email link. A garage is visible only to you. A fleet is visible only to its members.
+          </p>
         </div>
         {body}
         {error && (
