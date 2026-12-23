@@ -16,9 +16,9 @@ const EXAMPLE = `Unit\tVIN\tPlate\tSite\tOdometer
 118\t3C6LRVDG2PE512346\tMT 4-1235A\tBozeman\t38,902`;
 
 const inputClass =
-  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300 sm:text-sm";
+  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder-stone-400 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white sm:text-sm dark:focus:border-accent";
 const buttonClass =
-  "rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200";
+  "rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent";
 
 /** Skipped lines, then lines with warnings, then the rest. */
 function rank(row: ImportRow): number {
@@ -138,7 +138,7 @@ export default function ImportVansPage() {
               Vans
               <span className="font-normal text-stone-500 dark:text-stone-400">
                 or{" "}
-                <label className="cursor-pointer underline underline-offset-4">
+                <label className="cursor-pointer underline underline-offset-4 decoration-accent">
                   upload a CSV
                   <input type="file" accept=".csv,.tsv,.txt,text/csv" className="hidden" onChange={(e) => readFile(e.target.files?.[0])} />
                 </label>

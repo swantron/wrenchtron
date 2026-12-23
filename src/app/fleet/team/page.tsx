@@ -27,9 +27,9 @@ const ROLE_HELP = {
 } as const;
 
 const inputClass =
-  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300 sm:text-sm";
+  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder-stone-400 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white sm:text-sm dark:focus:border-accent";
 const buttonClass =
-  "rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200";
+  "rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent";
 const linkButtonClass =
   "text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline dark:text-stone-300 dark:hover:text-white";
 
@@ -162,7 +162,7 @@ export default function TeamPage() {
                         name="role"
                         checked={role === r}
                         onChange={() => setRole(r)}
-                        className="mt-0.5 h-4 w-4 accent-stone-900"
+                        className="mt-0.5 h-4 w-4 accent-accent"
                       />
                       <span>
                         <span className="font-medium text-stone-900 dark:text-white">{ROLE_LABELS[r]}</span>

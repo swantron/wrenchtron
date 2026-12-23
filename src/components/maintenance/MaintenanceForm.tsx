@@ -177,14 +177,14 @@ export function MaintenanceForm({
   return (
     <form onSubmit={handleSubmit} onChange={() => setDirty(true)} className="space-y-6">
       {error && (
-        <div className="rounded-md bg-red-50 p-4 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+        <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
           {error}
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label htmlFor="mf-type" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="mf-type" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
             Maintenance Type *
           </label>
           <select
@@ -193,7 +193,7 @@ export function MaintenanceForm({
             onChange={(e) =>
               setMaintenanceType(e.target.value as MaintenanceType)
             }
-            className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
           >
             {availableTypes.map((mt) => (
               <option key={mt.value} value={mt.value}>
@@ -204,7 +204,7 @@ export function MaintenanceForm({
         </div>
 
         <div>
-          <label htmlFor="mf-date" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="mf-date" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
             Date *
           </label>
           <input
@@ -212,7 +212,7 @@ export function MaintenanceForm({
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
             required
           />
           {fieldErrors.date && <p className="mt-1 text-xs text-red-600">{fieldErrors.date}</p>}
@@ -220,7 +220,7 @@ export function MaintenanceForm({
 
         {requiresMileage && (
           <div>
-            <label htmlFor="mf-mileage" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label htmlFor="mf-mileage" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
               Mileage *
             </label>
             <input
@@ -229,7 +229,7 @@ export function MaintenanceForm({
               value={mileage}
               onChange={(e) => setMileage(e.target.value)}
               min="0"
-              className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+              className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
               required
             />
             {fieldErrors.mileage && <p className="mt-1 text-xs text-red-600">{fieldErrors.mileage}</p>}
@@ -237,7 +237,7 @@ export function MaintenanceForm({
         )}
 
         <div>
-          <label htmlFor="mf-cost" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="mf-cost" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
             Cost ($)
           </label>
           <input
@@ -248,12 +248,12 @@ export function MaintenanceForm({
             min="0"
             step="0.01"
             placeholder="0.00"
-            className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
           />
         </div>
 
         <div>
-          <label htmlFor="mf-shop" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="mf-shop" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
             Shop / Location
           </label>
           <input
@@ -262,12 +262,12 @@ export function MaintenanceForm({
             value={shop}
             onChange={(e) => setShop(e.target.value)}
             placeholder="e.g. Jiffy Lube"
-            className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="mf-notes" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label htmlFor="mf-notes" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
             Notes
           </label>
           <textarea
@@ -275,14 +275,14 @@ export function MaintenanceForm({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
           />
         </div>
       </div>
 
       {maintenanceType === "oil_change" && (
-        <div className="rounded-lg border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-900/20">
-          <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+        <div className="rounded-lg border border-stone-100 bg-stone-50/50 p-4 dark:border-stone-800 dark:bg-stone-900/20">
+          <h3 className="mb-4 text-sm font-semibold text-stone-900 dark:text-white">
             Oil Change Details
           </h3>
           <OilChangeFields details={oilDetails} onChange={setOilDetails} />
@@ -291,8 +291,8 @@ export function MaintenanceForm({
 
       {(maintenanceType === "tire_rotation" ||
         maintenanceType === "tire_replacement") && (
-          <div className="rounded-lg border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-900/20">
-            <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+          <div className="rounded-lg border border-stone-100 bg-stone-50/50 p-4 dark:border-stone-800 dark:bg-stone-900/20">
+            <h3 className="mb-4 text-sm font-semibold text-stone-900 dark:text-white">
               Tire Service Details
             </h3>
             <TireFields details={tireDetails} onChange={setTireDetails} />
@@ -301,8 +301,8 @@ export function MaintenanceForm({
 
       {(maintenanceType === "brake_pads" ||
         maintenanceType === "brake_rotors") && (
-          <div className="rounded-lg border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-900/20">
-            <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+          <div className="rounded-lg border border-stone-100 bg-stone-50/50 p-4 dark:border-stone-800 dark:bg-stone-900/20">
+            <h3 className="mb-4 text-sm font-semibold text-stone-900 dark:text-white">
               Brake Service Details
             </h3>
             <BrakeFields details={brakeDetails} onChange={setBrakeDetails} />
@@ -310,8 +310,8 @@ export function MaintenanceForm({
         )}
 
       {PART_TYPES.includes(maintenanceType) && (
-        <div className="rounded-lg border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-900/20">
-          <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
+        <div className="rounded-lg border border-stone-100 bg-stone-50/50 p-4 dark:border-stone-800 dark:bg-stone-900/20">
+          <h3 className="mb-4 text-sm font-semibold text-stone-900 dark:text-white">
             Part Details
           </h3>
           <PartFields details={partDetails} onChange={setPartDetails} />
@@ -334,14 +334,14 @@ export function MaintenanceForm({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:hover:bg-accent"
         >
           {saving ? "Saving..." : initialData?.id ? "Update Log" : "Log Maintenance"}
         </button>
         <button
           type="button"
           onClick={() => router.back()}
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+          className="rounded border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800"
         >
           Cancel
         </button>

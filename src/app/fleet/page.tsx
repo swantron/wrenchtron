@@ -50,7 +50,7 @@ function FleetHome() {
         </p>
         <Link
           href="/fleet/new"
-          className="mt-6 inline-block rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200"
+          className="mt-6 inline-block rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
         >
           Set up a fleet
         </Link>
@@ -114,11 +114,11 @@ function FleetHome() {
           <p className="mt-1 text-stone-600 dark:text-stone-300">
             {canManage ? (
               <>
-                <Link href="/fleet/import" className="underline underline-offset-4">
+                <Link href="/fleet/import" className="underline underline-offset-4 decoration-accent">
                   Paste your VIN list
                 </Link>{" "}
                 and every van lands on the severe-duty schedule. Then{" "}
-                <Link href="/fleet/team" className="underline underline-offset-4">
+                <Link href="/fleet/team" className="underline underline-offset-4 decoration-accent">
                   invite your techs
                 </Link>
                 .
@@ -277,7 +277,7 @@ function Board({
       {selectedId && !selectedVehicle && (
         <p className="text-stone-600 dark:text-stone-300">
           That van isn&apos;t in this fleet any more.{" "}
-          <button onClick={() => navigate({ van: null })} className="underline underline-offset-4">
+          <button onClick={() => navigate({ van: null })} className="underline underline-offset-4 decoration-accent">
             Back to the board
           </button>
         </p>

@@ -51,17 +51,17 @@ function LogDetails({ log }: { log: MaintenanceLog }) {
   if (!details || Object.keys(details).length === 0) return null;
 
   return (
-    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-gray-100 pt-3 text-xs dark:border-gray-700/50">
+    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-stone-100 pt-3 text-xs dark:border-stone-700/50">
       {log.maintenanceType === "oil_change" && (
         <>
           {details.oilBrand && (
-            <p className="text-gray-500 dark:text-gray-400">
-              Oil: <span className="text-gray-700 dark:text-gray-300">{details.oilBrand} {details.oilWeight}</span>
+            <p className="text-stone-500 dark:text-stone-400">
+              Oil: <span className="text-stone-700 dark:text-stone-300">{details.oilBrand} <span className="whitespace-nowrap">{details.oilWeight}</span></span>
             </p>
           )}
           {details.filterBrand && (
-            <p className="text-gray-500 dark:text-gray-400">
-              Filter: <span className="text-gray-700 dark:text-gray-300">{details.filterBrand}</span>
+            <p className="text-stone-500 dark:text-stone-400">
+              Filter: <span className="text-stone-700 dark:text-stone-300">{details.filterBrand}</span>
             </p>
           )}
         </>
@@ -70,18 +70,18 @@ function LogDetails({ log }: { log: MaintenanceLog }) {
       {(log.maintenanceType === "tire_rotation" || log.maintenanceType === "tire_replacement") && (
         <>
           {details.positions && details.positions.length > 0 && (
-            <p className="col-span-2 text-gray-500 dark:text-gray-400">
-              Pos: <span className="text-gray-700 dark:text-gray-300">{details.positions.join(", ")}</span>
+            <p className="col-span-2 text-stone-500 dark:text-stone-400">
+              Pos: <span className="text-stone-700 dark:text-stone-300">{details.positions.join(", ")}</span>
             </p>
           )}
           {details.treadDepth && (
-            <p className="text-gray-500 dark:text-gray-400">
-              Tread: <span className="text-gray-700 dark:text-gray-300">{details.treadDepth}</span>
+            <p className="text-stone-500 dark:text-stone-400">
+              Tread: <span className="text-stone-700 dark:text-stone-300">{details.treadDepth}</span>
             </p>
           )}
           {details.pressure && (
-            <p className="text-gray-500 dark:text-gray-400">
-              PSI: <span className="text-gray-700 dark:text-gray-300">{details.pressure}</span>
+            <p className="text-stone-500 dark:text-stone-400">
+              PSI: <span className="text-stone-700 dark:text-stone-300">{details.pressure}</span>
             </p>
           )}
         </>
@@ -90,18 +90,18 @@ function LogDetails({ log }: { log: MaintenanceLog }) {
       {(log.maintenanceType === "brake_pads" || log.maintenanceType === "brake_rotors") && (
         <>
           {details.position && (
-            <p className="text-gray-500 dark:text-gray-400">
-              Pos: <span className="text-gray-700 dark:text-gray-300 capitalize">{details.position}</span>
+            <p className="text-stone-500 dark:text-stone-400">
+              Pos: <span className="text-stone-700 dark:text-stone-300 capitalize">{details.position}</span>
             </p>
           )}
           {details.padThickness && (
-            <p className="text-gray-500 dark:text-gray-400">
-              Pads: <span className="text-gray-700 dark:text-gray-300">{details.padThickness}</span>
+            <p className="text-stone-500 dark:text-stone-400">
+              Pads: <span className="text-stone-700 dark:text-stone-300">{details.padThickness}</span>
             </p>
           )}
           {details.rotorReplaced && (
-            <p className="text-gray-500 dark:text-gray-400">
-              Rotors: <span className="text-gray-700 dark:text-gray-300">Replaced</span>
+            <p className="text-stone-500 dark:text-stone-400">
+              Rotors: <span className="text-stone-700 dark:text-stone-300">Replaced</span>
             </p>
           )}
         </>
@@ -132,7 +132,7 @@ function ReceiptGallery({ paths }: { paths: string[] }) {
       <button
         type="button"
         onClick={handleToggle}
-        className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+        className="flex items-center gap-1.5 text-xs font-semibold text-stone-900 hover:text-stone-600 dark:text-white dark:hover:text-stone-300"
       >
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.414a4 4 0 00-5.656-5.656l-6.415 6.415a6 6 0 108.486 8.486L20.5 13" />
@@ -160,7 +160,7 @@ function ReceiptGallery({ paths }: { paths: string[] }) {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700"
+                  className="block overflow-hidden rounded-lg border border-stone-200 dark:border-stone-700"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -172,7 +172,7 @@ function ReceiptGallery({ paths }: { paths: string[] }) {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-gray-400">Could not load attachments.</p>
+            <p className="text-xs text-stone-400">Could not load attachments.</p>
           )}
         </div>
       )}
@@ -205,25 +205,25 @@ function LogItem({
   }, [log.id, onDelete]);
 
   return (
-    <div className="group rounded-2xl border border-gray-200 bg-white p-6 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700/30">
+    <div className="group rounded-lg border border-stone-200 bg-white p-6 transition-all hover:bg-stone-50 dark:border-stone-800 dark:bg-stone-900 dark:hover:bg-stone-700/30">
       <div className="flex items-start justify-between">
         <div className="flex gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-900 dark:bg-stone-800 dark:text-white">
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
           <div>
-            <h4 className="text-lg font-bold text-gray-900 dark:text-white">
+            <h4 className="text-lg font-semibold text-stone-900 dark:text-white">
               {typeLabels[log.maintenanceType] || log.maintenanceType}
             </h4>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
               <span className="font-semibold">{formatDate(log.date)}</span>
               {log.mileage > 0 && (
                 <>
                   <span>&middot;</span>
-                  <span className="font-medium text-gray-900 dark:text-white tabular-nums">{log.mileage.toLocaleString()} mi</span>
+                  <span className="font-medium text-stone-900 dark:text-white tabular-nums">{log.mileage.toLocaleString()} mi</span>
                 </>
               )}
               {log.shop && (
@@ -239,7 +239,7 @@ function LogItem({
           {!readOnly && (
             <Link
               href={`/maintenance/edit?vehicleId=${vehicleId}&logId=${log.id}`}
-              className="rounded-lg p-1.5 text-gray-400 opacity-70 transition-all hover:bg-blue-50 hover:text-blue-500 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 group-hover:opacity-100 dark:text-gray-500 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
+              className="rounded-lg p-1.5 text-stone-400 opacity-70 transition-all hover:bg-stone-100 hover:text-stone-600 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 group-hover:opacity-100 dark:text-stone-500 dark:hover:bg-stone-700 dark:hover:text-stone-300"
               aria-label={`Edit ${typeLabels[log.maintenanceType] || log.maintenanceType} log`}
               title="Edit log"
             >
@@ -248,14 +248,14 @@ function LogItem({
               </svg>
             </Link>
           )}
-          <p className="text-xl font-black text-gray-900 dark:text-white tabular-nums">
+          <p className="text-xl font-semibold text-stone-900 dark:text-white tabular-nums">
             {formatCost(log.cost)}
           </p>
           {!readOnly && (
             <button
               onClick={() => setConfirmOpen(true)}
               disabled={deleting}
-              className="rounded-lg p-1.5 text-gray-400 opacity-70 transition-all hover:bg-red-50 hover:text-red-500 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 disabled:opacity-50 group-hover:opacity-100 dark:text-gray-500 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+              className="rounded-lg p-1.5 text-stone-400 opacity-70 transition-all hover:bg-red-50 hover:text-red-500 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 disabled:opacity-50 group-hover:opacity-100 dark:text-stone-500 dark:hover:bg-red-900/20 dark:hover:text-red-400"
               aria-label={`Delete ${typeLabels[log.maintenanceType] || log.maintenanceType} log`}
               title="Delete log"
             >
@@ -270,8 +270,8 @@ function LogItem({
       <LogDetails log={log} />
 
       {log.notes && (
-        <div className="mt-4 rounded-xl bg-gray-50 p-4 dark:bg-gray-900/50">
-          <p className="text-sm font-medium italic text-gray-600 dark:text-gray-400">
+        <div className="mt-4 rounded-lg bg-stone-50 p-4 dark:bg-stone-900/50">
+          <p className="text-sm font-medium italic text-stone-600 dark:text-stone-400">
             &ldquo;{log.notes}&rdquo;
           </p>
         </div>
@@ -332,7 +332,7 @@ export function LogList({
 
   if (logs.length === 0) {
     return (
-      <p className="py-4 text-sm text-gray-500 dark:text-gray-400">
+      <p className="py-4 text-sm text-stone-500 dark:text-stone-400">
         No maintenance logs yet.
       </p>
     );

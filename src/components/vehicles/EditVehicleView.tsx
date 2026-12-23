@@ -31,14 +31,14 @@ export function EditVehicleView({ vehicleId }: { vehicleId: string }) {
   if (!vehicle) {
     return (
       <div className="py-12 text-center">
-        <p className="text-gray-500">Vehicle not found.</p>
+        <p className="text-stone-500">Vehicle not found.</p>
       </div>
     );
   }
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+      <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">
         Edit Vehicle
       </h1>
       <div className="mt-6">

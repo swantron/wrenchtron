@@ -94,13 +94,13 @@ export function VanStatusControl({
             onChange={(e) => setNote(e.target.value)}
             placeholder={NOTE_PLACEHOLDER[editing]}
             aria-label="Reason"
-            className="min-w-0 flex-1 rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white sm:text-sm"
+            className="min-w-0 flex-1 rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white sm:text-sm dark:focus:border-accent"
           />
           <div className="flex gap-3">
             <button
               type="submit"
               disabled={saving}
-              className="rounded bg-stone-900 px-3 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50 dark:bg-white dark:text-stone-900"
+              className="rounded bg-stone-900 px-3 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
             >
               Save
             </button>

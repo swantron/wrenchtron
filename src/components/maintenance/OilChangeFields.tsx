@@ -15,14 +15,14 @@ export function OilChangeFields({ details, onChange }: OilChangeFieldsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
-        <label htmlFor="oc-oil-type" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label htmlFor="oc-oil-type" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
           Oil Type
         </label>
         <select
           id="oc-oil-type"
           value={details.oilType || ""}
           onChange={(e) => update("oilType", e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
         >
           <option value="">Select...</option>
           <option value="conventional">Conventional</option>
@@ -33,14 +33,14 @@ export function OilChangeFields({ details, onChange }: OilChangeFieldsProps) {
       </div>
 
       <div>
-        <label htmlFor="oc-oil-weight" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label htmlFor="oc-oil-weight" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
           Oil Weight
         </label>
         <select
           id="oc-oil-weight"
           value={details.oilWeight || ""}
           onChange={(e) => update("oilWeight", e.target.value)}
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
         >
           <option value="">Select...</option>
           <option value="0W-20">0W-20</option>
@@ -54,7 +54,7 @@ export function OilChangeFields({ details, onChange }: OilChangeFieldsProps) {
       </div>
 
       <div>
-        <label htmlFor="oc-oil-brand" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label htmlFor="oc-oil-brand" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
           Oil Brand
         </label>
         <input
@@ -63,12 +63,12 @@ export function OilChangeFields({ details, onChange }: OilChangeFieldsProps) {
           value={details.oilBrand || ""}
           onChange={(e) => update("oilBrand", e.target.value)}
           placeholder="e.g. Mobil 1"
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
         />
       </div>
 
       <div>
-        <label htmlFor="oc-oil-qty" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label htmlFor="oc-oil-qty" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
           Oil Quantity (quarts)
         </label>
         <input
@@ -81,12 +81,12 @@ export function OilChangeFields({ details, onChange }: OilChangeFieldsProps) {
           step="0.5"
           min="0"
           placeholder="e.g. 5"
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
         />
       </div>
 
       <div>
-        <label htmlFor="oc-filter-brand" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label htmlFor="oc-filter-brand" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
           Filter Brand
         </label>
         <input
@@ -95,12 +95,12 @@ export function OilChangeFields({ details, onChange }: OilChangeFieldsProps) {
           value={details.filterBrand || ""}
           onChange={(e) => update("filterBrand", e.target.value)}
           placeholder="e.g. Wix"
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
         />
       </div>
 
       <div>
-        <label htmlFor="oc-filter-pn" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label htmlFor="oc-filter-pn" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
           Filter Part Number
         </label>
         <input
@@ -109,7 +109,7 @@ export function OilChangeFields({ details, onChange }: OilChangeFieldsProps) {
           value={details.filterPartNumber || ""}
           onChange={(e) => update("filterPartNumber", e.target.value)}
           placeholder="e.g. XP10060"
-          className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
         />
       </div>
     </div>

@@ -348,7 +348,7 @@ function Thumbs({
 // ---- Views ----
 
 export const LOG_BUTTON =
-  "inline-flex min-h-11 items-center rounded bg-stone-900 px-3 text-sm font-medium text-white hover:bg-stone-700 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200";
+  "inline-flex min-h-11 items-center rounded bg-stone-900 px-3 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent";
 
 function RecentWork({
   summaries,
@@ -643,7 +643,7 @@ export function FleetOverview({
                     key={loc ?? "all"}
                     onClick={() => onLocation(loc)}
                     className={`min-h-11 border-b-2 pb-1 ${active
-                      ? "border-stone-900 font-medium text-stone-900 dark:border-white dark:text-white"
+                      ? "border-accent font-medium text-stone-900 dark:text-white"
                       : "border-transparent text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white"
                       }`}
                   >
@@ -658,7 +658,7 @@ export function FleetOverview({
                   type="checkbox"
                   checked={attentionOnly}
                   onChange={(e) => setAttentionOnly(e.target.checked)}
-                  className="h-5 w-5 accent-stone-900 dark:accent-white"
+                  className="h-5 w-5 accent-accent"
                 />
                 Needs attention ({attentionCount})
               </label>
@@ -668,7 +668,7 @@ export function FleetOverview({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Unit, plate, or VIN"
                 aria-label="Search vans"
-                className="min-h-11 w-full rounded border border-stone-300 bg-white px-3 text-base text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300 sm:w-64"
+                className="min-h-11 w-full rounded border border-stone-300 bg-white px-3 text-base text-stone-900 placeholder-stone-400 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white sm:w-64 dark:focus:border-accent"
               />
             </div>
           </div>

@@ -40,7 +40,7 @@ interface Draft {
 }
 
 const inputClass =
-  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300";
+  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-accent";
 const labelClass = "mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300";
 
 function today(): string {
@@ -83,7 +83,8 @@ export function LogVisitSheet({
   const [notes, setNotes] = useState("");
   const [photos, setPhotos] = useState<Draft[]>([]);
   const [offRoad, setOffRoad] = useState(true);
-  const [backOnRoad, setBackOnRoad] = useState(true);
+  // Off until someone says so: an oil change doesn't clear a damage hold
+  const [backOnRoad, setBackOnRoad] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Keep the page behind from scrolling while the sheet is open
@@ -211,7 +212,10 @@ export function LogVisitSheet({
         <div className="space-y-5">
           <label className="block">
             <span className={labelClass}>Van</span>
-            <select value={vanId} onChange={(e) => setVanId(e.target.value)} className={inputClass}>
+            <select value={vanId} onChange={(e) => {
+                setVanId(e.target.value);
+                setBackOnRoad(false);
+              }} className={inputClass}>
               <option value="">Pick a van</option>
               {vansBySite.map(({ site, vans }) => (
                 <optgroup key={site.id || "none"} label={site.name}>
@@ -360,13 +364,13 @@ export function LogVisitSheet({
 
           {isDamage && (
             <label className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300">
-              <input type="checkbox" checked={offRoad} onChange={(e) => setOffRoad(e.target.checked)} className="h-4 w-4 accent-stone-900" />
+              <input type="checkbox" checked={offRoad} onChange={(e) => setOffRoad(e.target.checked)} className="h-4 w-4 accent-accent" />
               Van can&apos;t run — take it off the road
             </label>
           )}
           {!isDamage && picked.length > 0 && van && van.status !== "in_service" && (
             <label className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300">
-              <input type="checkbox" checked={backOnRoad} onChange={(e) => setBackOnRoad(e.target.checked)} className="h-4 w-4 accent-stone-900" />
+              <input type="checkbox" checked={backOnRoad} onChange={(e) => setBackOnRoad(e.target.checked)} className="h-4 w-4 accent-accent" />
               Fixed — put {van.unit} back on the road
             </label>
           )}
@@ -374,7 +378,7 @@ export function LogVisitSheet({
           <button
             onClick={save}
             disabled={!canSave}
-            className="w-full rounded bg-stone-900 py-3 text-base font-medium text-white hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200"
+            className="w-full rounded bg-stone-900 py-3 text-base font-medium text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
           >
             {saving ? (photos.length ? `Uploading ${photos.length} ${photos.length === 1 ? "photo" : "photos"}…` : "Saving…") : "Save"}
           </button>

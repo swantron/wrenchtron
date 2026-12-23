@@ -188,25 +188,25 @@ function CopyDropdown({
         .sort((a, b) => a.name.localeCompare(b.name));
 
     return (
-        <div className="mt-2 rounded-lg border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <div className="mt-2 rounded-lg border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
             <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                <span className="text-xs font-semibold text-stone-500">
                     Copy &ldquo;{interval.name}&rdquo; to:
                 </span>
-                <button onClick={onCancel} className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                <button onClick={onCancel} className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">
                     Cancel
                 </button>
             </div>
             {others.length === 0 ? (
-                <p className="text-sm text-gray-500 dark:text-gray-400">No other vehicles available.</p>
+                <p className="text-sm text-stone-500 dark:text-stone-400">No other vehicles available.</p>
             ) : (
                 <div className="space-y-1">
                     {others.map(v => (
-                        <div key={v.id} className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                            <span className="text-sm text-gray-900 dark:text-white">{v.name}</span>
+                        <div key={v.id} className="flex items-center justify-between rounded px-3 py-2 hover:bg-stone-50 dark:hover:bg-stone-700/50">
+                            <span className="text-sm text-stone-900 dark:text-white">{v.name}</span>
                             <button
                                 onClick={() => onCopy(v)}
-                                className="rounded-md bg-blue-600 px-3 py-1 text-xs font-bold text-white hover:bg-blue-700"
+                                className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-3 py-1 text-xs font-semibold dark:hover:bg-accent"
                             >
                                 Copy here
                             </button>
@@ -388,7 +388,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                <h3 className="text-lg font-semibold text-stone-900 dark:text-white">
                     Service Schedule
                 </h3>
                 <button
@@ -397,23 +397,23 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                         setIsAdding(!isAdding);
                         setError("");
                     }}
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-blue-700"
+                    className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-semibold transition-colors dark:hover:bg-accent"
                 >
                     {isAdding ? "Cancel" : "Add Service"}
                 </button>
             </div>
 
             {error && (
-                <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+                <div className="rounded bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
                     {error}
                 </div>
             )}
 
             {isAdding && (
-                <form onSubmit={handleAdd} className="rounded-xl border border-gray-200 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-800/50">
+                <form onSubmit={handleAdd} className="rounded-lg border border-stone-200 bg-stone-50 p-6 dark:border-stone-700 dark:bg-stone-800/50">
                     <div className="grid gap-6 md:grid-cols-2">
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                            <label className="block text-xs font-semibold text-stone-500">
                                 Service
                             </label>
                             <input
@@ -422,18 +422,18 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder="e.g. Oil Change"
-                                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                            <label className="block text-xs font-semibold text-stone-500">
                                 Type
                             </label>
                             <select
                                 value={type}
                                 onChange={(e) => setType(e.target.value as IntervalType)}
-                                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                             >
                                 {INTERVAL_TYPES.map((t) => (
                                     <option key={t.value} value={t.value}>
@@ -444,13 +444,13 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                            <label className="block text-xs font-semibold text-stone-500">
                                 Matches Log Type <span className="normal-case font-normal">(optional — improves tracking accuracy)</span>
                             </label>
                             <select
                                 value={targetMaintenanceType}
                                 onChange={(e) => setTargetMaintenanceType(e.target.value as MaintenanceType | "")}
-                                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                             >
                                 <option value="">— None (use name matching) —</option>
                                 {MAINTENANCE_TYPES.filter(
@@ -467,7 +467,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
 
                         {(type === "mileage" || type === "composite") && (
                             <div>
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <label className="block text-xs font-semibold text-stone-500">
                                     Mileage Interval
                                 </label>
                                 <div className="relative mt-1">
@@ -478,10 +478,10 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                         value={mileageInterval}
                                         onChange={(e) => setMileageInterval(e.target.value)}
                                         placeholder="e.g. 5000"
-                                        className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 pr-12 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                        className="block w-full rounded border border-stone-300 bg-white px-3 py-2 pr-12 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                                     />
                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <span className="text-gray-500 sm:text-sm">mi</span>
+                                        <span className="text-stone-500 sm:text-sm">mi</span>
                                     </div>
                                 </div>
                             </div>
@@ -489,7 +489,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
 
                         {(type === "time" || type === "composite") && (
                             <div>
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <label className="block text-xs font-semibold text-stone-500">
                                     Time Interval
                                 </label>
                                 <div className="relative mt-1">
@@ -500,10 +500,10 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                         value={timeIntervalMonths}
                                         onChange={(e) => setTimeIntervalMonths(e.target.value)}
                                         placeholder="e.g. 6"
-                                        className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 pr-16 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                        className="block w-full rounded border border-stone-300 bg-white px-3 py-2 pr-16 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                                     />
                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <span className="text-gray-500 sm:text-sm">months</span>
+                                        <span className="text-stone-500 sm:text-sm">months</span>
                                     </div>
                                 </div>
                             </div>
@@ -511,13 +511,13 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
 
                         {type === "seasonal" && (
                             <div>
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <label className="block text-xs font-semibold text-stone-500">
                                     Season
                                 </label>
                                 <select
                                     value={season}
                                     onChange={(e) => setSeason(e.target.value as "spring" | "fall" | "summer" | "winter")}
-                                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                    className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                                 >
                                     {SEASONS.map((s) => (
                                         <option key={s.value} value={s.value}>
@@ -530,13 +530,13 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
 
                         {type === "month" && (
                             <div>
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <label className="block text-xs font-semibold text-stone-500">
                                     Month
                                 </label>
                                 <select
                                     value={specificMonth}
                                     onChange={(e) => setSpecificMonth(parseInt(e.target.value))}
-                                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                    className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                                 >
                                     {MONTHS.map((m) => (
                                         <option key={m.value} value={m.value}>
@@ -548,7 +548,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                         )}
 
                         <div className="md:col-span-2">
-                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                            <label className="block text-xs font-semibold text-stone-500">
                                 Notes (Optional)
                             </label>
                             <textarea
@@ -556,19 +556,19 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                 onChange={(e) => setNotes(e.target.value)}
                                 placeholder="Details about parts, oil weight, etc."
                                 rows={2}
-                                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                             />
                         </div>
 
                         {displayIntervals.length >= 1 && (
                             <div className="md:col-span-2">
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                <label className="block text-xs font-semibold text-stone-500">
                                     Covered By <span className="normal-case font-normal">(optional — logging the covering interval satisfies this one too)</span>
                                 </label>
                                 <select
                                     value={coveredBy}
                                     onChange={(e) => setCoveredBy(e.target.value)}
-                                    className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                                    className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                                 >
                                     <option value="">— None —</option>
                                     {displayIntervals
@@ -587,14 +587,14 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                         <button
                             type="button"
                             onClick={() => { setIsAdding(false); resetForm(); }}
-                            className="rounded-lg px-4 py-2 text-sm font-bold text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                            className="rounded px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="rounded-lg bg-blue-600 px-6 py-2 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+                            className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-6 py-2 text-sm font-semibold disabled:opacity-50 dark:hover:bg-accent"
                         >
                             {loading ? "Saving..." : editingId ? "Update" : "Save"}
                         </button>
@@ -607,17 +607,17 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                 {displayIntervals.map((interval) => (
                     <div
                         key={interval.id}
-                        className="relative flex flex-col justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-all hover:border-blue-200 hover:shadow-md dark:border-gray-700 dark:bg-gray-800 dark:hover:border-blue-500/30"
+                        className="relative flex flex-col justify-between rounded-lg border border-stone-200 bg-white p-5 transition-all hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-500"
                     >
                         <div>
                             <div className="flex items-center justify-between">
-                                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                                <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700 dark:bg-stone-800 dark:text-white">
                                     {INTERVAL_TYPES.find((t) => t.value === interval.type)?.label}
                                 </span>
                                 <div className="flex items-center gap-1">
                                     <button
                                         onClick={() => handleEditClick(interval)}
-                                        className="rounded-lg p-1 text-gray-400 hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
+                                        className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-stone-700 dark:hover:text-stone-300"
                                         title="Edit Service"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -626,7 +626,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                     </button>
                                     <button
                                         onClick={() => setCopyingInterval(copyingInterval?.id === interval.id ? null : interval)}
-                                        className="rounded-lg p-1 text-gray-400 hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400"
+                                        className="rounded-lg p-1 text-stone-400 hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400"
                                         title="Copy to another vehicle"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -635,7 +635,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                     </button>
                                     <button
                                         onClick={() => setConfirmDeleteId(interval.id)}
-                                        className="rounded-lg p-1 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+                                        className="rounded-lg p-1 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
                                         title="Remove Service"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -645,17 +645,17 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                 </div>
                             </div>
 
-                            <h4 className="mt-3 text-lg font-bold text-gray-900 dark:text-white">
+                            <h4 className="mt-3 text-lg font-semibold text-stone-900 dark:text-white">
                                 {interval.name}
                             </h4>
 
                             {interval.targetMaintenanceType && (
-                                <p className="mt-1 text-xs font-medium text-blue-600 dark:text-blue-400">
+                                <p className="mt-1 text-xs font-medium text-stone-900 dark:text-white">
                                     Tracks: {MAINTENANCE_TYPES.find(m => m.value === interval.targetMaintenanceType)?.label}
                                 </p>
                             )}
 
-                            <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                            <div className="mt-2 text-sm text-stone-600 dark:text-stone-400">
                                 {interval.type === "mileage" && `Every ${interval.mileageInterval?.toLocaleString()} miles`}
                                 {interval.type === "time" && `Every ${interval.timeIntervalMonths} months`}
                                 {interval.type === "composite" &&
@@ -671,7 +671,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                             )}
 
                             {interval.notes && (
-                                <p className="mt-2 text-xs italic text-gray-500">
+                                <p className="mt-2 text-xs italic text-stone-500">
                                     {interval.notes}
                                 </p>
                             )}
@@ -679,14 +679,14 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                     </div>
                 ))}
                 {displayIntervals.length === 0 && !isAdding && (
-                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-gray-50/50 p-8 text-center dark:border-gray-700 dark:bg-gray-800/50 sm:col-span-full">
+                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-stone-300 bg-stone-50/50 p-8 text-center dark:border-stone-700 dark:bg-stone-800/50 sm:col-span-full">
                         {starterIntervals(vehicle).length > 0 ? (
                             <>
-                                <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                                <p className="text-sm font-medium text-stone-700 dark:text-stone-200">
                                     Starter schedule for this {(VEHICLE_TYPE_LABELS[vehicle.type] ?? "vehicle").toLowerCase()}.
                                     The hub uses it until you save your own.
                                 </p>
-                                <ul className="mt-3 space-y-1 text-sm text-gray-600 dark:text-gray-300">
+                                <ul className="mt-3 space-y-1 text-sm text-stone-600 dark:text-stone-300">
                                     {starterIntervals(vehicle).map((interval) => (
                                         <li key={interval.id}>{interval.name}</li>
                                     ))}
@@ -695,19 +695,19 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                     type="button"
                                     onClick={() => persistIntervals(starterIntervals(vehicle).map((interval) => ({ ...interval, id: crypto.randomUUID() })))}
                                     disabled={loading}
-                                    className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                                    className="mt-4 rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-semibold disabled:opacity-50 dark:hover:bg-accent"
                                 >
                                     {loading ? "Saving..." : "Save this schedule"}
                                 </button>
                             </>
                         ) : (
                             <>
-                                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                                <p className="text-sm font-medium text-stone-500 dark:text-stone-400">
                                     No schedule yet.
                                 </p>
                                 <button
                                     onClick={() => setIsAdding(true)}
-                                    className="mt-4 text-sm font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                                    className="mt-4 text-sm font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600 dark:text-white decoration-accent"
                                 >
                                     Add a service
                                 </button>
@@ -728,8 +728,8 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
             )}
 
             {suggestions.length > 0 && !isAdding && (
-                <div className="mt-8 border-t border-gray-100 pt-6 dark:border-gray-800">
-                    <p className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">
+                <div className="mt-8 border-t border-stone-100 pt-6 dark:border-stone-800">
+                    <p className="mb-3 text-xs font-semibold text-stone-400">
                         Suggested for your {VEHICLE_TYPE_LABELS[vehicle.type]}
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -753,7 +753,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                         : starterIntervals(vehicle);
                                     void persistIntervals([...base, interval]);
                                 }}
-                                className="flex items-center gap-1.5 rounded-full border border-dashed border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-50 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/40"
+                                className="flex items-center gap-1.5 rounded-full border border-dashed border-stone-300 bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700"
                             >
                                 + {s.name}
                             </button>

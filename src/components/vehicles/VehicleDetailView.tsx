@@ -38,7 +38,7 @@ function ExportMenu({ vehicle, logs }: { vehicle: Vehicle; logs: MaintenanceLog[
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+        className="flex items-center gap-1.5 rounded border border-stone-300 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800"
       >
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -46,11 +46,11 @@ function ExportMenu({ vehicle, logs }: { vehicle: Vehicle; logs: MaintenanceLog[
         Export
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-10 mt-1 w-48 rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+        <div className="absolute right-0 top-full z-10 mt-1 w-48 rounded-lg border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-800 dark:bg-stone-900">
           <button
             type="button"
             onClick={() => { downloadCSV(vehicle, logs); setOpen(false); }}
-            className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700"
+            className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50 dark:text-stone-300 dark:hover:bg-stone-700"
           >
             <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -60,7 +60,7 @@ function ExportMenu({ vehicle, logs }: { vehicle: Vehicle; logs: MaintenanceLog[
           <button
             type="button"
             onClick={() => { printMaintenanceHistory(vehicle, logs); setOpen(false); }}
-            className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700"
+            className="flex w-full items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50 dark:text-stone-300 dark:hover:bg-stone-700"
           >
             <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -76,8 +76,8 @@ function ExportMenu({ vehicle, logs }: { vehicle: Vehicle; logs: MaintenanceLog[
 function DetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-500">{label}</dt>
-      <dd className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-white">
+      <dt className="text-xs font-medium text-stone-500 dark:text-stone-500">{label}</dt>
+      <dd className="mt-0.5 text-sm font-semibold text-stone-900 dark:text-white">
         {value}
       </dd>
     </div>
@@ -206,10 +206,10 @@ export function VehicleDetailView({
   if (!vehicle) {
     return (
       <div className="py-12 text-center">
-        <p className="text-gray-500">Vehicle not found.</p>
+        <p className="text-stone-500">Vehicle not found.</p>
         <Link
           href="/vehicles"
-          className="mt-4 inline-block text-blue-600 hover:underline"
+          className="mt-4 inline-block text-stone-900 underline underline-offset-4 decoration-accent"
         >
           Back to vehicles
         </Link>
@@ -219,13 +219,13 @@ export function VehicleDetailView({
 
   return (
     <>
-    <div className="px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">
             {vehicle.name}
           </h1>
-          <p className="mt-1 text-gray-600 dark:text-gray-400">
+          <p className="mt-1 text-stone-600 dark:text-stone-400">
             {vehicle.year} {vehicle.make} {vehicle.model}
             {vehicle.trim ? ` ${vehicle.trim}` : ""}
             {vehicle.powertrain && vehicle.powertrain !== "gas" && (
@@ -239,14 +239,14 @@ export function VehicleDetailView({
           {onBack ? (
             <button
               onClick={onBack}
-              className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex min-h-11 items-center rounded border border-stone-300 px-4 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800"
             >
               Back to Garage
             </button>
           ) : vehicle.isArchived ? (
             <Link
               href="/vehicles/archived"
-              className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+              className="inline-flex min-h-11 items-center rounded border border-stone-300 px-4 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800"
             >
               Back to Archived
             </Link>
@@ -255,13 +255,13 @@ export function VehicleDetailView({
             <>
               <Link
                 href={`/vehicles/edit?id=${vehicleId}`}
-                className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+                className="inline-flex min-h-11 items-center rounded border border-stone-300 px-4 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-stone-800"
               >
                 Edit
               </Link>
               <Link
                 href={`/maintenance/new?vehicleId=${vehicleId}`}
-                className="inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
+                className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 text-sm font-medium dark:hover:bg-accent"
               >
                 Log Service
               </Link>
@@ -271,7 +271,7 @@ export function VehicleDetailView({
             <button
               onClick={() => setUnarchiveConfirmOpen(true)}
               disabled={unarchiving}
-              className="inline-flex min-h-11 items-center rounded-lg border border-green-300 px-4 text-sm font-medium text-green-700 hover:bg-green-50 disabled:opacity-50 dark:border-green-800 dark:text-green-400 dark:hover:bg-green-900/20"
+              className="inline-flex min-h-11 items-center rounded border border-green-300 px-4 text-sm font-medium text-green-700 hover:bg-green-50 disabled:opacity-50 dark:border-green-800 dark:text-green-400 dark:hover:bg-green-900/20"
             >
               {unarchiving ? "Restoring…" : "Restore to Garage"}
             </button>
@@ -280,7 +280,7 @@ export function VehicleDetailView({
       </div>
 
       {photoUrl && (
-        <div className="relative mt-6 aspect-[3/1] w-full overflow-hidden rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800">
+        <div className="relative mt-6 aspect-[3/1] w-full overflow-hidden rounded-lg border border-stone-100 dark:border-stone-800">
           <NextImage
             src={photoUrl}
             alt={vehicle.name}
@@ -296,25 +296,25 @@ export function VehicleDetailView({
         <div className="space-y-6 lg:col-span-1">
           <ServiceStatusPanel vehicle={vehicle} logs={logs} />
 
-          {isRoadVehicle(vehicle.type) && <RecallPanel vehicle={vehicle} readOnly={readOnly} />}
+          {isRoadVehicle(vehicle.type) && <RecallPanel vehicle={vehicle} />}
 
           {(formatMileage(vehicle.currentMileage, vehicle.type) || isRoadVehicle(vehicle.type)) && (
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-              <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            <div className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+              <h3 className="mb-4 text-sm font-semibold text-stone-500 dark:text-stone-400">
                 Vehicle Specs
               </h3>
               <dl className="space-y-4">
                 {formatMileage(vehicle.currentMileage, vehicle.type) && (
                   <div>
-                    <dt className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-500">
+                    <dt className="text-xs font-medium text-stone-500 dark:text-stone-500">
                       Current Mileage
                     </dt>
                     <dd className="mt-0.5 flex items-baseline gap-2">
-                      <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                      <span className="text-sm font-semibold text-stone-900 dark:text-white">
                         {formatMileage(vehicle.currentMileage, vehicle.type)} mi
                       </span>
                       {vehicle.updatedAt && (
-                        <span className="text-xs text-gray-400 dark:text-gray-500">
+                        <span className="text-xs text-stone-400 dark:text-stone-500">
                           Updated {formatRelativeTime(vehicle.updatedAt.toDate())}
                         </span>
                       )}
@@ -334,7 +334,7 @@ export function VehicleDetailView({
         {/* Right: History */}
         <div className="lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+            <h2 className="text-xl font-semibold text-stone-900 dark:text-white">
               Maintenance History
             </h2>
             <div className="flex shrink-0 items-center gap-2">
@@ -342,7 +342,7 @@ export function VehicleDetailView({
               {!vehicle.isArchived && !readOnly && (
                 <Link
                   href={`/maintenance/new?vehicleId=${vehicleId}`}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-blue-700"
+                  className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 text-sm font-medium dark:hover:bg-accent"
                 >
                   Log Service
                 </Link>
@@ -356,7 +356,7 @@ export function VehicleDetailView({
       </div>
 
       {!onBack && !vehicle.isArchived && (
-        <div className="mt-12 border-t border-gray-100 pt-12 dark:border-gray-800">
+        <div className="mt-12 border-t border-stone-100 pt-12 dark:border-stone-800">
           <ServiceIntervalManager
             vehicle={vehicle}
             onIntervalsChange={(intervals) =>
@@ -367,18 +367,18 @@ export function VehicleDetailView({
       )}
 
       {!onBack && !readOnly && !vehicle.isArchived && (
-        <div className="mt-12 flex flex-wrap gap-3 border-t border-gray-100 pt-8 dark:border-gray-800">
+        <div className="mt-12 flex flex-wrap gap-3 border-t border-stone-100 pt-8 dark:border-stone-800">
           <button
             onClick={() => setArchiveConfirmOpen(true)}
             disabled={archiving}
-            className="inline-flex min-h-11 items-center rounded-lg border border-amber-300 px-4 text-sm font-medium text-amber-700 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-900/20"
+            className="inline-flex min-h-11 items-center rounded border border-amber-300 px-4 text-sm font-medium text-amber-700 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-900/20"
           >
             {archiving ? "Archiving…" : "Archive"}
           </button>
           <button
             onClick={() => setConfirmOpen(true)}
             disabled={deleting}
-            className="inline-flex min-h-11 items-center rounded-lg border border-red-300 px-4 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20"
+            className="inline-flex min-h-11 items-center rounded border border-red-300 px-4 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20"
           >
             {deleting ? "Deleting..." : "Delete"}
           </button>

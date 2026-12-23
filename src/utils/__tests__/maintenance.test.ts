@@ -572,3 +572,66 @@ describe("getFullSchedule with no service history", () => {
     expect(oil.nextDate).toBeDefined();
   });
 });
+
+describe("unlogged services", () => {
+  const plugs = { id: "i1", name: "Spark Plugs", type: "time" as const, timeIntervalMonths: 36, targetMaintenanceType: "spark_plugs" as const };
+
+  it("offers no due date when nothing is logged and it isn't close", () => {
+    const vehicle = makeVehicle({ createdAt: ts(new Date()), serviceIntervals: [plugs] });
+    const [item] = calculateActionItems(vehicle, []);
+    expect(item.status).toBe("upcoming");
+    expect(item.reason).toMatch(/No record yet/);
+    expect(nextDueDate(item)).toBeUndefined();
+    expect(item.remainingDays).toBeUndefined();
+    expect(getFullSchedule(vehicle, [])[0].nextLabel).toBe("No record yet");
+  });
+
+  it("keeps the date on a fixed-month item, which doesn't depend on a log", () => {
+    const vehicle = makeVehicle({
+      serviceIntervals: [{ id: "i1", name: "Registration", type: "month", specificMonth: (new Date().getMonth() + 6) % 12 }],
+    });
+    const [item] = calculateActionItems(vehicle, []);
+    expect(item.dueDate).toBeDefined();
+    expect(item.reason).toMatch(/Due in/);
+  });
+});
+
+describe("getFullSchedule agrees with the action items", () => {
+  it("uses the mileage projection when it comes before the time limit", () => {
+    const vehicle = makeVehicle({
+      currentMileage: 4820,
+      estimatedAnnualMileage: 1000,
+      serviceIntervals: [
+        { id: "i1", name: "Oil Change", type: "composite", mileageInterval: 50, timeIntervalMonths: 6, targetMaintenanceType: "oil_change" },
+      ],
+    });
+    const logs = [makeLog({ mileage: 4800, date: ts(monthsAgo(3)) })];
+    const [item] = calculateActionItems(vehicle, logs);
+    const [entry] = getFullSchedule(vehicle, logs);
+    expect(entry.nextDate!.toDateString()).toBe(nextDueDate(item)!.toDateString());
+    expect(entry.nextLabel).toContain("4,850 mi");
+  });
+
+  it("counts a log from the covering service", () => {
+    const vehicle = makeVehicle({
+      serviceIntervals: [
+        { id: "i1", name: "Inspection", type: "time", timeIntervalMonths: 6, targetMaintenanceType: "inspection", coveredBy: "i2" },
+        { id: "i2", name: "Oil Change", type: "time", timeIntervalMonths: 6, targetMaintenanceType: "oil_change" },
+      ],
+    });
+    const logs = [makeLog({ date: ts(monthsAgo(1)) })];
+    const entry = getFullSchedule(vehicle, logs).find((e) => e.intervalId === "i1")!;
+    const item = calculateActionItems(vehicle, logs).find((i) => i.serviceName === "Inspection")!;
+    expect(entry.nextDate!.toDateString()).toBe(nextDueDate(item)!.toDateString());
+  });
+});
+
+describe("due text", () => {
+  it("separates thousands", () => {
+    const vehicle = makeVehicle({
+      currentMileage: 52000,
+      serviceIntervals: [{ id: "i1", name: "Oil Change", type: "mileage", mileageInterval: 5000, targetMaintenanceType: "oil_change" }],
+    });
+    expect(calculateActionItems(vehicle, [makeLog()])[0].reason).toBe("Due in 3,000 miles");
+  });
+});

@@ -14,7 +14,7 @@ function EditVehicleContent() {
   if (!vehicleId) {
     return (
       <div className="py-12 text-center">
-        <p className="text-gray-500">No vehicle selected.</p>
+        <p className="text-stone-500">No vehicle selected.</p>
       </div>
     );
   }

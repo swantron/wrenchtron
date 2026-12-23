@@ -48,15 +48,15 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-800"
+        className="relative w-full max-w-sm rounded-lg bg-white p-6 shadow-xl dark:bg-stone-900"
       >
         <h2
           id="confirm-dialog-title"
-          className="text-lg font-bold text-gray-900 dark:text-white"
+          className="text-lg font-semibold text-stone-900 dark:text-white"
         >
           {title}
         </h2>
-        <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+        <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
           {description}
         </p>
         <div className="mt-6 flex justify-end gap-3">
@@ -64,17 +64,17 @@ export function ConfirmDialog({
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            className="rounded-lg px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+            className="rounded px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold text-white ${
+            className={`rounded px-4 py-2 text-sm font-semibold text-white ${
               destructive
                 ? "bg-red-600 hover:bg-red-700"
-                : "bg-blue-600 hover:bg-blue-700"
+                : "bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
             }`}
           >
             {confirmLabel}

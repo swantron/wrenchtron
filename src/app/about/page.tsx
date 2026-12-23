@@ -12,10 +12,10 @@ export default function AboutPage() {
             <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
                 <div className="space-y-12">
                     <section>
-                        <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
+                        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-white">
                             About Wrenchtron
                         </h1>
-                        <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-gray-600 dark:text-gray-300">
+                        <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-stone-600 dark:text-stone-300">
                             <p>
                                 Wrenchtron keeps the service history for everything you own,
                                 and tells you what&apos;s due. One app covers a household garage
@@ -32,15 +32,15 @@ export default function AboutPage() {
                     <InstallCard />
 
                     {user && (
-                        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200 p-6 dark:border-gray-800">
+                        <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stone-200 p-6 dark:border-stone-800">
                             <div>
-                                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Signed in</h2>
-                                <p className="mt-1 text-gray-600 dark:text-gray-300">{user.displayName || user.email}</p>
+                                <h2 className="text-lg font-semibold text-stone-900 dark:text-white">Signed in</h2>
+                                <p className="mt-1 text-stone-600 dark:text-stone-300">{user.displayName || user.email}</p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => void signOut()}
-                                className="inline-flex min-h-11 items-center rounded-xl border border-gray-300 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                                className="inline-flex min-h-11 items-center rounded border border-stone-300 px-4 text-sm font-semibold text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
                             >
                                 Sign out
                             </button>
@@ -48,16 +48,16 @@ export default function AboutPage() {
                     )}
 
                     <section>
-                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                        <h2 className="text-2xl font-semibold text-stone-900 dark:text-white">
                             Get in touch
                         </h2>
-                        <p className="mt-3 text-lg text-gray-900 dark:text-white">
+                        <p className="mt-3 text-lg text-stone-900 dark:text-white">
                             Joseph Swanson
                         </p>
                         <p className="mt-1">
                             <a
                                 href="mailto:joe@swantron.com"
-                                className="inline-flex min-h-11 items-center text-lg font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                className="inline-flex min-h-11 items-center text-lg font-semibold text-stone-900 underline underline-offset-4 dark:text-white decoration-accent"
                             >
                                 joe@swantron.com
                             </a>
@@ -67,7 +67,7 @@ export default function AboutPage() {
                                 href="https://swantron.com"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex min-h-11 items-center text-lg font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                className="inline-flex min-h-11 items-center text-lg font-semibold text-stone-900 underline underline-offset-4 dark:text-white decoration-accent"
                             >
                                 swantron.com
                             </a>
@@ -75,7 +75,7 @@ export default function AboutPage() {
                                 href="https://tronswan.com"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex min-h-11 items-center text-lg font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                className="inline-flex min-h-11 items-center text-lg font-semibold text-stone-900 underline underline-offset-4 dark:text-white decoration-accent"
                             >
                                 tronswan.com
                             </a>
@@ -89,8 +89,8 @@ export default function AboutPage() {
 
 const iosSteps = (
     <div>
-        <h3 className="font-semibold text-gray-900 dark:text-white">iOS (iPhone)</h3>
-        <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600 dark:text-gray-400">
+        <h3 className="font-semibold text-stone-900 dark:text-white">iOS (iPhone)</h3>
+        <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-stone-600 dark:text-stone-400">
             <li>Open Safari and go to wrenchtron.com</li>
             <li>Tap the &quot;Share&quot; icon (square with arrow)</li>
             <li>Scroll down and tap &quot;Add to Home Screen&quot;</li>
@@ -100,8 +100,8 @@ const iosSteps = (
 
 const androidSteps = (
     <div>
-        <h3 className="font-semibold text-gray-900 dark:text-white">Android</h3>
-        <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-gray-600 dark:text-gray-400">
+        <h3 className="font-semibold text-stone-900 dark:text-white">Android</h3>
+        <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-stone-600 dark:text-stone-400">
             <li>Open Chrome and go to wrenchtron.com</li>
             <li>Tap the three dots (menu)</li>
             <li>Tap &quot;Install app&quot; or &quot;Add to Home Screen&quot;</li>
@@ -119,9 +119,9 @@ function InstallCard() {
 
     if (installed) {
         return (
-            <section className="rounded-2xl bg-blue-50 p-6 dark:bg-blue-900/20 sm:p-8">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Installed</h2>
-                <p className="mt-2 text-gray-600 dark:text-gray-400">
+            <section className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-8">
+                <h2 className="text-2xl font-semibold text-stone-900 dark:text-white">Installed</h2>
+                <p className="mt-2 text-stone-600 dark:text-stone-400">
                     ✓ Running as an installed app on this device. Updates install on their own
                     when you open it.
                 </p>
@@ -130,19 +130,18 @@ function InstallCard() {
     }
 
     return (
-        <section className="rounded-2xl bg-blue-50 p-6 dark:bg-blue-900/20 sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+        <section className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-8">
+            <h2 className="text-2xl font-semibold text-stone-900 dark:text-white">
                 Add it to your home screen
             </h2>
-            <p className="mt-2 text-gray-600 dark:text-gray-400">
-                Open wrenchtron.com in Safari or Chrome, then add it to your
-                home screen. It opens like an app.
+            <p className="mt-2 text-stone-600 dark:text-stone-400">
+                It opens like an app.
             </p>
             {install && (
                 <button
                     type="button"
                     onClick={() => void install()}
-                    className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-700"
+                    className="mt-6 inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-5 text-sm font-semibold dark:hover:bg-accent"
                 >
                     Install Wrenchtron
                 </button>
@@ -153,7 +152,7 @@ function InstallCard() {
                 !install && <div className="mt-6">{androidSteps}</div>
             ) : platform === "other" ? (
                 !install && (
-                    <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
+                    <p className="mt-4 text-sm text-stone-600 dark:text-stone-400">
                         On a phone, open wrenchtron.com and add it to your home screen. On a
                         computer, Chrome and Edge offer an install icon in the address bar.
                     </p>

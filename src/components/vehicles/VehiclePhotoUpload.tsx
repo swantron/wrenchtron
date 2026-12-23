@@ -59,13 +59,13 @@ export function VehiclePhotoUpload({
 
     return (
         <div className="space-y-4">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300">
                 Vehicle Photo
             </label>
 
             <div
                 onClick={() => fileInputRef.current?.click()}
-                className="group relative flex aspect-video w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 transition-all hover:border-blue-400 dark:border-gray-700 dark:bg-gray-900"
+                className="group relative flex aspect-video w-full cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-stone-300 bg-stone-50 transition-all hover:border-stone-400 dark:border-stone-700 dark:bg-stone-900"
             >
                 {previewUrl ? (
                     <>
@@ -81,11 +81,11 @@ export function VehiclePhotoUpload({
                     </>
                 ) : (
                     <div className="flex flex-col items-center">
-                        <svg className="mb-2 h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="mb-2 h-10 w-10 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                        <p className="text-sm text-stone-500 dark:text-stone-400">
                             {uploading ? "Uploading..." : "Tap to add a photo of your vehicle"}
                         </p>
                     </div>

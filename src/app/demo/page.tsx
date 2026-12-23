@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import type { Vehicle, ServiceInterval } from "@/types/firestore";
-import { TimelineView } from "@/components/dashboard/TimelineView";
-import { MaintenanceHubOverview } from "@/components/dashboard/MaintenanceHubOverview";
+import { HubPanels, type HubPanel } from "@/components/dashboard/HubPanels";
 import { calculateActionItems, ActionItem } from "@/utils/maintenance";
 import { Timestamp } from "firebase/firestore";
 import type { MaintenanceLog, MaintenanceType } from "@/types/maintenance";
 import { AppShell } from "@/components/layout/AppShell";
+import { PRIMARY_BUTTON } from "@/components/layout/AppHeader";
 import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { VehicleDetailView } from "@/components/vehicles/VehicleDetailView";
 import { demoVehicles, demoLogs, demoDate, type DemoVehicle } from "@/data/demoData";
@@ -57,7 +57,7 @@ function toMaintenanceLogs(vehicleId: string): MaintenanceLog[] {
 const vehicleOilIntervals: Record<string, number> = {
   f150: 5000,
   yukon: 3000,
-  rzr: 50,
+  rzr: 1000,
 };
 
 /** Demo vehicles with their service schedules — shared by the cards, hub, and detail view. */
@@ -117,6 +117,7 @@ function getDemoVehicles(): Vehicle[] {
             name: "Winterize",
             type: "seasonal",
             season: "fall",
+            targetMaintenanceType: "winterize",
             notes: "Stabilize fuel, remove battery",
           }
         );
@@ -261,12 +262,8 @@ function DemoContent() {
   const router = useRouter();
   const tabParam = searchParams.get("tab");
   const activeTab = tabParam === "hub" || tabParam === "timeline" ? "hub" : "garage";
-  const hubPanel = tabParam === "timeline" ? "timeline" : "overview";
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const handleTabChange = (tab: "garage" | "hub" | "timeline") => {
-    router.push(`/demo?tab=${tab}`, { scroll: false });
-  };
+  const hubPanel: HubPanel = tabParam === "timeline" ? "timeline" : "overview";
+  const selectedId = searchParams.get("vehicle");
 
   const vehicles = getDemoVehicles();
   const actionItems = getDemoActionItems(vehicles);
@@ -276,54 +273,21 @@ function DemoContent() {
 
   return (
     <AppShell isDemo={true} demoActiveTab={activeTab === "hub" ? "hub" : "garage"}>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {selectedVehicle ? (
           <VehicleDetailView
             vehicleId={selectedVehicle.id!}
             vehicle={selectedVehicle}
             logs={selectedLogs}
-            onBack={() => setSelectedId(null)}
+            onBack={() => router.push("/demo?tab=garage")}
             readOnly
           />
         ) : (
-          <>
-            <div className="mb-8 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-              <div>
-                <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
-                  {activeTab === "garage" ? "Garage" : "Maintenance Hub"}
-                </h1>
-                <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">
-                  Demo Fleet
-                </p>
-              </div>
-              <Link
-                href="/demo/fleet"
-                className="inline-flex min-h-11 items-center text-sm font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400"
-              >
-                Running vans? See what was done to every one of them →
-              </Link>
-            </div>
-
-            {/* Tabs */}
-            <div className="mb-8 flex space-x-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800/50 sm:w-fit">
-              <button
-                onClick={() => handleTabChange("garage")}
-                className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-bold transition-all ${activeTab === "garage"
-                  ? "bg-white text-gray-900 shadow-sm dark:bg-gray-800 dark:text-white"
-                  : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                  }`}
-              >
-                Garage
-              </button>
-              <button
-                onClick={() => handleTabChange("hub")}
-                className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-bold transition-all ${activeTab === "hub"
-                  ? "bg-white text-gray-900 shadow-sm dark:bg-gray-800 dark:text-white"
-                  : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                  }`}
-              >
-                Hub
-              </button>
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+            <div className="mb-8">
+              <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">
+                {activeTab === "garage" ? "Garage" : "Hub"}
+              </h1>
+              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">Sample garage</p>
             </div>
 
             {activeTab === "garage" && (
@@ -333,76 +297,31 @@ function DemoContent() {
                   vehicles={vehicles}
                   layout="garage"
                   isDemo={true}
-                  onVehicleClick={(v) => setSelectedId(v.id || null)}
+                  onVehicleClick={(v) => router.push(`/demo?tab=garage&vehicle=${v.id}`)}
                 />
               </div>
             )}
 
             {activeTab === "hub" && (
-              <>
-                <div className="mb-8 flex space-x-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800/50 sm:w-fit">
-                  <button
-                    onClick={() => handleTabChange("hub")}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-bold transition-all ${hubPanel === "overview"
-                      ? "bg-white text-gray-900 shadow-sm dark:bg-gray-800 dark:text-white"
-                      : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                      }`}
-                  >
-                    Overview
-                  </button>
-                  <button
-                    onClick={() => handleTabChange("timeline")}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-bold transition-all ${hubPanel === "timeline"
-                      ? "bg-white text-gray-900 shadow-sm dark:bg-gray-800 dark:text-white"
-                      : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                      }`}
-                  >
-                    Timeline
-                  </button>
-                </div>
-                {hubPanel === "overview" ? (
-                  <MaintenanceHubOverview actionItems={actionItems} readOnly />
-                ) : (
-                  <TimelineView items={actionItems} readOnly />
-                )}
-              </>
+              <HubPanels
+                panel={hubPanel}
+                onPanel={(panel) => router.push(`/demo?tab=${panel === "timeline" ? "timeline" : "hub"}`, { scroll: false })}
+                items={actionItems}
+                readOnly
+              />
             )}
 
-            <div className="mt-16 overflow-hidden rounded-[2rem] bg-gray-900 p-1 shadow-2xl">
-              <div className="rounded-[1.8rem] bg-gray-800/50 p-12 text-center border border-white/5">
-                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-400">
-                  <svg
-                    className="h-8 w-8"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13 10V3L4 14h7v7l9-11h-7z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="text-2xl font-black text-white">
-                  Track your own vehicles
-                </h3>
-                <p className="mx-auto mt-4 max-w-sm text-lg font-medium text-gray-400">
-                  Sign in to log service with photos and receipts, and see
-                  what&apos;s due across everything you own.
-                </p>
-                <Link
-                  href="/login"
-                  className="mt-8 inline-block rounded-2xl bg-white px-10 py-4 text-sm font-black uppercase tracking-widest text-gray-900 transition-all hover:bg-gray-100 active:scale-95"
-                >
-                  Sign In
-                </Link>
-              </div>
+            <div className="mt-16 border-t border-stone-200 pt-8 dark:border-stone-800">
+              <h2 className="text-lg font-semibold text-stone-900 dark:text-white">Track your own vehicles</h2>
+              <p className="mt-1 max-w-xl text-stone-600 dark:text-stone-300">
+                Log service with photos and receipts, and see what&apos;s due across everything you own.
+              </p>
+              <Link href="/login" className={`mt-4 ${PRIMARY_BUTTON}`}>
+                Start your garage
+              </Link>
             </div>
-          </>
+          </div>
         )}
-      </main>
     </AppShell>
   );
 }
@@ -411,10 +330,10 @@ export default function DemoPage() {
   return (
     <Suspense fallback={
       <main className="mx-auto max-w-xl px-6 py-16">
-        <h1 className="text-4xl font-black tracking-tight text-gray-900 dark:text-white">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-white">
           A maintenance log for the garage
         </h1>
-        <p className="mt-6 text-lg leading-relaxed text-gray-600 dark:text-gray-300">
+        <p className="mt-6 text-lg leading-relaxed text-stone-600 dark:text-stone-300">
           Oil, tires, and the seasonal jobs, for the truck and the mower. The overdue work comes first.
           The sample garage loads here. Start your own with no call.
         </p>

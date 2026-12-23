@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function FleetDemoPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-stone-50 dark:bg-stone-950"><FleetPitch standalone /></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-paper"><FleetPitch standalone /></div>}>
       <FleetDemo />
     </Suspense>
   );

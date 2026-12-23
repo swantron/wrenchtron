@@ -66,15 +66,15 @@ function EditMaintenanceContent() {
     return (
         <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
             <div className="mb-8">
-                <h1 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white">
+                <h1 className="text-3xl font-semibold tracking-tight text-stone-900 dark:text-white">
                     Edit Maintenance
                 </h1>
-                <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mt-1">
+                <p className="text-sm font-semibold text-stone-400 mt-1">
                     {vehicleName ?? "Update your logs"}
                 </p>
             </div>
 
-            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-xl dark:border-gray-800 dark:bg-gray-900">
+            <div className="rounded-lg border border-stone-100 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
                 <MaintenanceForm
                     vehicleId={vehicleId}
                     vehicleType={vehicleType}

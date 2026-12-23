@@ -7,7 +7,7 @@ export function LoadingSpinner({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
 
   return (
     <div
-      className={`${sizeClasses[size]} animate-spin rounded-full border-2 border-gray-300 border-t-blue-600`}
+      className={`${sizeClasses[size]} animate-spin rounded-full border-2 border-stone-300 border-t-accent`}
       role="status"
     >
       <span className="sr-only">Loading...</span>

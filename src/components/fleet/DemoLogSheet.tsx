@@ -38,7 +38,11 @@ interface Draft {
 }
 
 const inputClass =
-  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300";
+  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-accent";
+
+function newLogId(): string {
+  return `demo-${Date.now()}`;
+}
 
 export function DemoLogSheet({
   vans,
@@ -58,11 +62,13 @@ export function DemoLogSheet({
   const van = vans.find((v) => v.id === vanId);
   const [jobKey, setJobKey] = useState<string | null>(null);
   const job = JOBS.find((j) => j.key === jobKey);
-  const [mileage, setMileage] = useState(van ? String(van.currentMileage) : "");
+  // Starts empty like the real sheet, so the last reading isn't saved unchanged
+  const [mileage, setMileage] = useState("");
   const [notes, setNotes] = useState("");
   const [photos, setPhotos] = useState<Draft[]>([]);
   const [offRoad, setOffRoad] = useState(true);
-  const [backOnRoad, setBackOnRoad] = useState(true);
+  // Off until someone says so: an oil change doesn't clear a damage hold
+  const [backOnRoad, setBackOnRoad] = useState(false);
 
   // Keep the page behind from scrolling while the sheet is open
   useEffect(() => {
@@ -75,8 +81,7 @@ export function DemoLogSheet({
 
   const pickVan = (id: string) => {
     setVanId(id);
-    const picked = vans.find((v) => v.id === id);
-    setMileage(picked ? String(picked.currentMileage) : "");
+    setBackOnRoad(false);
   };
 
   const addPhotos = (files: FileList | null) => {
@@ -98,7 +103,7 @@ export function DemoLogSheet({
 
   const save = () => {
     if (!van || !job || !canSave) return;
-    const id = `demo-${Date.now()}`;
+    const id = newLogId();
     const log: FleetLog = {
       id,
       maintenanceType: job.type,
@@ -236,7 +241,7 @@ export function DemoLogSheet({
               inputMode="numeric"
               value={mileage}
               onChange={(e) => setMileage(e.target.value)}
-              placeholder="Miles"
+              placeholder={van ? `Last ${van.currentMileage.toLocaleString()}` : "Miles"}
               className={inputClass}
             />
           </label>
@@ -256,13 +261,13 @@ export function DemoLogSheet({
 
           {isDamage && (
             <label className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300">
-              <input type="checkbox" checked={offRoad} onChange={(e) => setOffRoad(e.target.checked)} className="h-4 w-4 accent-stone-900" />
+              <input type="checkbox" checked={offRoad} onChange={(e) => setOffRoad(e.target.checked)} className="h-4 w-4 accent-accent" />
               Van can&apos;t run — take it off the road
             </label>
           )}
           {!isDamage && job && van && van.status !== "in_service" && (
             <label className="flex items-center gap-2 text-sm text-stone-700 dark:text-stone-300">
-              <input type="checkbox" checked={backOnRoad} onChange={(e) => setBackOnRoad(e.target.checked)} className="h-4 w-4 accent-stone-900" />
+              <input type="checkbox" checked={backOnRoad} onChange={(e) => setBackOnRoad(e.target.checked)} className="h-4 w-4 accent-accent" />
               Fixed — put {van.unit} back on the road
             </label>
           )}
@@ -270,7 +275,7 @@ export function DemoLogSheet({
           <button
             onClick={save}
             disabled={!canSave}
-            className="w-full rounded bg-stone-900 py-3 text-base font-medium text-white hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200"
+            className="w-full rounded bg-stone-900 py-3 text-base font-medium text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
           >
             Save
           </button>

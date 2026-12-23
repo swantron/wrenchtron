@@ -41,13 +41,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               ? "bg-green-600"
               : toast.type === "error"
               ? "bg-red-600"
-              : "bg-gray-800 dark:bg-gray-700";
+              : "bg-stone-800 dark:bg-stone-700";
           return (
             <div
               key={toast.id}
               role={toast.type === "error" ? "alert" : "status"}
               aria-live={toast.type === "error" ? "assertive" : "polite"}
-              className={`${styles} pointer-events-auto max-w-xs rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg`}
+              className={`${styles} pointer-events-auto max-w-xs rounded px-4 py-3 text-sm font-medium text-white shadow-lg`}
             >
               {toast.message}
             </div>

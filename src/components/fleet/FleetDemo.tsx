@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { AppHeader, PRIMARY_BUTTON, SECONDARY_LINK } from "@/components/layout/AppHeader";
 import { DemoLogSheet, type DemoLogEntry } from "@/components/fleet/DemoLogSheet";
 import {
   FleetOverview,
-  LOG_BUTTON,
   Lightbox,
   summarize,
   useBoardQuery,
@@ -20,31 +19,25 @@ import { generateFleet, FLEET_LOCATIONS, type FleetLocation, type FleetVan } fro
 
 const CONTACT_HREF = "mailto:joe@swantron.com?subject=Wrenchtron%20for%20our%20fleet";
 
+const DEMO_TABS = [
+  { href: "/demo/fleet", label: "Board", active: true },
+  { href: "/demo", label: "Garage", active: false },
+];
+
 function FleetHeader({ onLog }: { onLog: () => void }) {
   return (
-    <header className="border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-950">
-      <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
-        <div className="flex items-baseline gap-3">
-          {/* Stays in the demo: the home page is the household product */}
-          <Link href="/demo/fleet" className="font-semibold tracking-tight text-stone-900 dark:text-white">
-            Wrenchtron
-          </Link>
-          <span className="hidden text-sm text-stone-500 sm:inline dark:text-stone-400">Fleet demo</span>
-          <Link href="/demo" className="text-sm text-stone-500 underline-offset-4 hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white">
-            Garage
-          </Link>
-        </div>
-        <div className="flex items-center gap-3">
-          <button onClick={onLog} className={LOG_BUTTON}>
-            Log a job
-          </button>
-          <a href={CONTACT_HREF} onClick={() => track("contact")} className="inline-flex min-h-11 items-center text-sm font-medium text-stone-900 underline-offset-4 hover:underline dark:text-white">
-            Get in touch
-          </a>
-          <ThemeToggle className="flex h-11 w-11 items-center justify-center rounded text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-900 dark:hover:text-white" />
-        </div>
-      </div>
-    </header>
+    <AppHeader
+      home="/"
+      context={<span className="hidden text-sm text-stone-500 sm:inline dark:text-stone-400">Sample fleet</span>}
+      tabs={DEMO_TABS}
+    >
+      <a href={CONTACT_HREF} onClick={() => track("contact")} className={SECONDARY_LINK}>
+        Get in touch
+      </a>
+      <button onClick={onLog} className={PRIMARY_BUTTON}>
+        Log a job
+      </button>
+    </AppHeader>
   );
 }
 
@@ -58,10 +51,17 @@ const DEMO_FOOTER = (
     </p>
     <Link
       href="/login?next=/fleet/new"
-      className="mt-4 inline-flex min-h-11 items-center rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-stone-700 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200"
+      className="mt-4 inline-flex min-h-11 items-center rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
     >
       Start a fleet
     </Link>
+    <a
+      href={CONTACT_HREF}
+      onClick={() => track("contact")}
+      className="ml-5 inline-flex min-h-11 items-center text-sm font-medium text-stone-900 underline underline-offset-4 dark:text-white decoration-accent"
+    >
+      Get in touch
+    </a>
   </div>
 );
 
@@ -155,7 +155,7 @@ export function FleetDemo() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+    <div className="min-h-screen bg-paper text-stone-900 dark:text-stone-100">
       <FleetHeader onLog={() => openSheet(selected?.van.id)} />
       <main className="mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pt-10">
         {!isClient ? (

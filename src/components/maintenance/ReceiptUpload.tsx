@@ -42,7 +42,7 @@ export function ReceiptUpload({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+      <label className="block text-sm font-medium text-stone-700 dark:text-stone-300">
         Receipts
       </label>
 
@@ -56,12 +56,12 @@ export function ReceiptUpload({
         onClick={() => fileInputRef.current?.click()}
         className={`mt-1 flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 transition-colors ${
           dragActive
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-            : "border-gray-300 hover:border-gray-400 dark:border-gray-600"
+            ? "border-stone-900 bg-stone-100 dark:bg-stone-800 dark:border-white"
+            : "border-stone-300 hover:border-stone-400 dark:border-stone-600"
         }`}
       >
         <svg
-          className="mb-2 h-8 w-8 text-gray-400"
+          className="mb-2 h-8 w-8 text-stone-400"
           fill="none"
           viewBox="0 0 24 24"
           strokeWidth={1.5}
@@ -78,7 +78,7 @@ export function ReceiptUpload({
             d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z"
           />
         </svg>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="text-sm text-stone-500 dark:text-stone-400">
           {uploading ? "Uploading..." : "Tap to take photo or choose file"}
         </p>
         <input
@@ -101,9 +101,9 @@ export function ReceiptUpload({
           {receiptPaths.map((path, i) => (
             <div
               key={path}
-              className="flex items-center justify-between rounded-md bg-gray-50 px-3 py-2 text-sm dark:bg-gray-800"
+              className="flex items-center justify-between rounded bg-stone-50 px-3 py-2 text-sm dark:bg-stone-800"
             >
-              <span className="truncate text-gray-700 dark:text-gray-300">
+              <span className="truncate text-stone-700 dark:text-stone-300">
                 Receipt {i + 1}
               </span>
               <button

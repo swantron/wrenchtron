@@ -104,18 +104,18 @@ function ScheduleTable({ preset }: { preset: FleetSchedulePreset }) {
     <div className="overflow-x-auto">
       <table className="w-full text-left text-base">
         <thead>
-          <tr className="border-b border-gray-200 dark:border-gray-800">
-            <th className="py-2 pr-4 font-semibold text-gray-900 dark:text-white">Service</th>
-            <th className="py-2 font-semibold text-gray-900 dark:text-white">When</th>
+          <tr className="border-b border-stone-200 dark:border-stone-800">
+            <th className="py-2 pr-4 font-semibold text-stone-900 dark:text-white">Service</th>
+            <th className="py-2 font-semibold text-stone-900 dark:text-white">When</th>
           </tr>
         </thead>
         <tbody>
           {describe(preset).map((row) => (
-            <tr key={row.name} className="border-b border-gray-100 align-top dark:border-gray-800/60">
+            <tr key={row.name} className="border-b border-stone-100 align-top dark:border-stone-800/60">
               <td className="py-2 pr-4">{row.name}</td>
               <td className="py-2">
                 {row.when}
-                {row.note && <span className="block text-sm text-gray-500">{row.note}</span>}
+                {row.note && <span className="block text-sm text-stone-500">{row.note}</span>}
               </td>
             </tr>
           ))}

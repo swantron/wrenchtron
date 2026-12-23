@@ -1,4 +1,4 @@
-import { Vehicle, VehicleType } from "../types/firestore";
+import { ServiceInterval, Vehicle, VehicleType } from "../types/firestore";
 import { MaintenanceLog, MaintenanceDetails, MaintenanceType } from "../types/maintenance";
 
 // Maintenance types that don't apply to certain vehicle categories (gas/default).
@@ -107,6 +107,26 @@ export function calculateProjectedMileage(vehicle: Vehicle): number {
     return vehicle.currentMileage + projectedGrowth;
 }
 
+function logsMatching(interval: ServiceInterval, logs: MaintenanceLog[]): MaintenanceLog[] {
+    if (interval.targetMaintenanceType) {
+        return logs.filter(log => log.maintenanceType === interval.targetMaintenanceType);
+    }
+    // Fall back to name-based matching
+    const name = interval.name.toLowerCase();
+    return logs.filter(log =>
+        log.maintenanceType.replace(/_/g, " ") === name || log.notes?.toLowerCase().includes(name)
+    );
+}
+
+/** The most recent log that counts for this interval, including one from the service that covers it. */
+function latestLogFor(interval: ServiceInterval, vehicle: Vehicle, logs: MaintenanceLog[]): MaintenanceLog | undefined {
+    const covering = interval.coveredBy
+        ? vehicle.serviceIntervals?.find(i => i.id === interval.coveredBy)
+        : undefined;
+    return [...logsMatching(interval, logs), ...(covering ? logsMatching(covering, logs) : [])]
+        .sort((a, b) => b.date.toMillis() - a.date.toMillis())[0];
+}
+
 export function calculateActionItems(
     vehicle: Vehicle,
     logs: MaintenanceLog[]
@@ -122,36 +142,7 @@ export function calculateActionItems(
         // Recalls are safety issues tracked by RecallPanel, not mileage-based maintenance
         if (interval.name.toLowerCase() === "recall") continue;
 
-        // Find the latest log that matches this service interval
-        const relevantLogs = logs.filter(log => {
-            if (interval.targetMaintenanceType) {
-                return log.maintenanceType === interval.targetMaintenanceType;
-            }
-            // Fall back to name-based matching
-            const normalizedName = interval.name.toLowerCase();
-            const type = log.maintenanceType.replace(/_/g, " ");
-            return type === normalizedName || (log.notes && log.notes.toLowerCase().includes(normalizedName));
-        }).sort((a, b) => b.date.toMillis() - a.date.toMillis());
-
-        let lastLog = relevantLogs[0];
-        // coveredBy: if a covering interval's logs are more recent, use those
-        if (interval.coveredBy) {
-            const coveringInterval = vehicle.serviceIntervals?.find(i => i.id === interval.coveredBy);
-            if (coveringInterval) {
-                const coveringLogs = logs.filter(log => {
-                    if (coveringInterval.targetMaintenanceType) {
-                        return log.maintenanceType === coveringInterval.targetMaintenanceType;
-                    }
-                    const normalizedName = coveringInterval.name.toLowerCase();
-                    const logType = log.maintenanceType.replace(/_/g, " ");
-                    return logType === normalizedName || (log.notes && log.notes.toLowerCase().includes(normalizedName));
-                }).sort((a, b) => b.date.toMillis() - a.date.toMillis());
-                const coveringLast = coveringLogs[0];
-                if (coveringLast && (!lastLog || coveringLast.date.toMillis() > lastLog.date.toMillis())) {
-                    lastLog = coveringLast;
-                }
-            }
-        }
+        const lastLog = latestLogFor(interval, vehicle, logs);
         const lastDate = lastLog ? lastLog.date.toDate() : vehicle.createdAt.toDate();
         const lastMileage = lastLog ? lastLog.mileage : 0;
 
@@ -341,31 +332,37 @@ export function calculateActionItems(
         if (isMileageOverdue || isTimeOverdue) {
             status = "overdue";
             if (isMileageOverdue && isTimeOverdue) {
-                reason = `${optionalPrefix}Overdue by ${Math.abs(remainingMiles!)} miles and ${Math.abs(remainingDays!)} days`;
+                reason = `${optionalPrefix}Overdue by ${Math.abs(remainingMiles!).toLocaleString()} miles and ${Math.abs(remainingDays!).toLocaleString()} days`;
             } else if (isMileageOverdue) {
-                reason = `${optionalPrefix}Overdue by ${Math.abs(remainingMiles!)} miles`;
+                reason = `${optionalPrefix}Overdue by ${Math.abs(remainingMiles!).toLocaleString()} miles`;
             } else {
-                reason = `${optionalPrefix}Overdue by ${Math.abs(remainingDays!)} days`;
+                reason = `${optionalPrefix}Overdue by ${Math.abs(remainingDays!).toLocaleString()} days`;
             }
         } else if (isMileageDueSoon || isTimeDueSoon) {
             status = "due_soon";
             if (isMileageDueSoon) {
-                reason = remainingMiles === 0 ? `${optionalPrefix}Due now` : `${optionalPrefix}Due in ${remainingMiles} miles`;
+                reason = remainingMiles === 0 ? `${optionalPrefix}Due now` : `${optionalPrefix}Due in ${remainingMiles!.toLocaleString()} miles`;
             } else {
-                reason = remainingDays === 0 ? `${optionalPrefix}Due today` : `${optionalPrefix}Due in ${remainingDays} days`;
+                reason = remainingDays === 0 ? `${optionalPrefix}Due today` : `${optionalPrefix}Due in ${remainingDays!.toLocaleString()} days`;
             }
+        } else if (!lastLog && !hasMileageBase && interval.type !== "month") {
+            // Counting from the day the vehicle was added gives a date nobody
+            // knows to be true, so don't offer one until it's overdue or close.
+            status = "upcoming";
+            reason = `${optionalPrefix}No record yet — log the last one to start tracking`;
+            dueDate = undefined;
+            remainingDays = undefined;
+            isProjected = false;
         } else {
             status = "upcoming";
             if (remainingMiles !== undefined && remainingDays !== undefined) {
                 reason = remainingMiles === 0 && remainingDays === 0
                     ? `${optionalPrefix}Due today`
-                    : `${optionalPrefix}Due in ${remainingMiles} miles or ${remainingDays} days`;
+                    : `${optionalPrefix}Due in ${remainingMiles.toLocaleString()} miles or ${remainingDays.toLocaleString()} days`;
             } else if (remainingMiles !== undefined) {
-                reason = remainingMiles === 0 ? `${optionalPrefix}Due now` : `${optionalPrefix}Due in ${remainingMiles} miles`;
+                reason = remainingMiles === 0 ? `${optionalPrefix}Due now` : `${optionalPrefix}Due in ${remainingMiles.toLocaleString()} miles`;
             } else if (remainingDays !== undefined) {
-                reason = remainingDays === 0 ? `${optionalPrefix}Due today` : `${optionalPrefix}Due in ${remainingDays} days`;
-            } else if (usesMileage && !hasMileageBase) {
-                reason = `${optionalPrefix}No record yet — log the last one to start tracking`;
+                reason = remainingDays === 0 ? `${optionalPrefix}Due today` : `${optionalPrefix}Due in ${remainingDays.toLocaleString()} days`;
             }
         }
 
@@ -419,6 +416,8 @@ export interface ScheduleEntry {
     name: string;
     nextLabel: string;
     nextDate?: Date;
+    /** Comes round every spring or fall; no date to show */
+    seasonal?: boolean;
 }
 
 export function getFullSchedule(vehicle: Vehicle, logs: MaintenanceLog[]): ScheduleEntry[] {
@@ -441,6 +440,7 @@ export function getFullSchedule(vehicle: Vehicle, logs: MaintenanceLog[]): Sched
                 intervalId: interval.id,
                 name: interval.name,
                 nextLabel: `Every ${seasonLabel}`,
+                seasonal: true,
             });
             continue;
         }
@@ -463,16 +463,7 @@ export function getFullSchedule(vehicle: Vehicle, logs: MaintenanceLog[]): Sched
         }
 
         // mileage, time, composite
-        const relevantLogs = logs.filter(log => {
-            if (interval.targetMaintenanceType) {
-                return log.maintenanceType === interval.targetMaintenanceType;
-            }
-            const normalizedName = interval.name.toLowerCase();
-            const logType = log.maintenanceType.replace(/_/g, " ");
-            return logType === normalizedName || (log.notes && log.notes.toLowerCase().includes(normalizedName));
-        }).sort((a, b) => b.date.toMillis() - a.date.toMillis());
-
-        const lastLog = relevantLogs[0];
+        const lastLog = latestLogFor(interval, vehicle, logs);
         const lastDate = lastLog ? lastLog.date.toDate() : vehicle.createdAt.toDate();
         const lastMileage = lastLog ? lastLog.mileage : 0;
         // Same rule as calculateActionItems: no log means no known mileage to count from
@@ -485,9 +476,7 @@ export function getFullSchedule(vehicle: Vehicle, logs: MaintenanceLog[]): Sched
             nextDate = new Date(lastDate);
             nextDate.setMonth(nextDate.getMonth() + interval.timeIntervalMonths);
             nextLabel = `~${nextDate.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
-        } else if (interval.type === "mileage" && interval.mileageInterval && !hasMileageBase) {
-            nextLabel = "No record yet";
-        } else if (interval.type === "mileage" && interval.mileageInterval) {
+        } else if (interval.type === "mileage" && interval.mileageInterval && hasMileageBase) {
             const dueMileage = lastMileage + interval.mileageInterval;
             if (vehicle.estimatedAnnualMileage && vehicle.estimatedAnnualMileage > 0) {
                 const currentMileage = calculateProjectedMileage(vehicle);
@@ -507,6 +496,13 @@ export function getFullSchedule(vehicle: Vehicle, logs: MaintenanceLog[]): Sched
             }
             if (interval.mileageInterval && hasMileageBase) {
                 const dueMileage = lastMileage + interval.mileageInterval;
+                // Whichever limit comes first, same as nextDueDate
+                if (vehicle.estimatedAnnualMileage && vehicle.estimatedAnnualMileage > 0) {
+                    const daysUntilDue = (dueMileage - calculateProjectedMileage(vehicle)) / (vehicle.estimatedAnnualMileage / 365);
+                    const byMiles = new Date(now.getTime() + daysUntilDue * 24 * 60 * 60 * 1000);
+                    if (!timeNextDate || byMiles < timeNextDate) timeNextDate = byMiles;
+                    nextDate = timeNextDate;
+                }
                 if (timeNextDate) {
                     nextLabel = `~${timeNextDate.toLocaleDateString("en-US", { month: "short", year: "numeric" })} or @ ${dueMileage.toLocaleString()} mi`;
                 } else {
@@ -516,6 +512,8 @@ export function getFullSchedule(vehicle: Vehicle, logs: MaintenanceLog[]): Sched
                 nextLabel = `~${timeNextDate.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
             }
         }
+
+        if (!lastLog) nextLabel = "No record yet";
 
         entries.push({ intervalId: interval.id, name: interval.name, nextLabel, nextDate });
     }

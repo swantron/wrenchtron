@@ -14,7 +14,7 @@ A vehicle maintenance tracker for mixed fleets — cars, trucks, ATVs, mowers, s
 - **Smart service scheduling** — mileage-based, time-based, seasonal, and calendar-month intervals; composite (whichever comes first) also supported
 - **Maintenance history** — full log with cost tracking, receipt photo uploads, and typed detail sub-forms per service type (oil change, tires, brakes, etc.)
 - **Maintenance Hub** — cross-fleet overview of everything overdue, due soon, and upcoming; timeline view
-- **NHTSA recall integration** — automatic open-recall lookup by VIN on every vehicle detail page
+- **NHTSA recall integration** — automatic recall lookup by make, model, and year on every road vehicle's detail page
 - **Projected mileage** — estimates next-service dates based on annual mileage rate
 - **PWA** — installable on iOS and Android, with offline Firestore persistence via IndexedDB
 - **Dark mode** — system preference + manual toggle, persisted across sessions
@@ -56,6 +56,8 @@ src/types/          ← TypeScript interfaces (Vehicle, MaintenanceLog, ServiceI
 
 **Service interval engine** (`src/utils/maintenance.ts`) — calculates overdue/due-soon/upcoming status for each interval type, handles projected mileage, seasonal gating, and component-based life tracking. Fully pure — no React, no Firebase, easy to unit test.
 
+**Brand** — ink on paper with one rust accent, the nut in the logo. Colors are tokens in `src/app/globals.css` (`bg-paper`, `text-accent`, …) that switch with dark mode; red, amber and green are only for service status. The mark is `src/components/brand/Logo.tsx`, the app icon `public/icons/icon.svg`.
+
 **Cost tracking** — monetary values stored as integer cents in Firestore; converted to dollars only at display time.
 
 ---
@@ -68,7 +70,7 @@ src/
   components/
     auth/               # ProtectedRoute, sign-in
     dashboard/          # ActionableItems, fleet overview cards
-    layout/             # NavBar, MobileNav, AppShell, ThemeToggle
+    layout/             # AppHeader (shared by garage, fleet, public pages), NavBar, AppShell, ThemeToggle
     maintenance/        # Log list, form, typed sub-forms, receipt upload
     ui/                 # Toast, ConfirmDialog, LoadingSpinner
     vehicles/           # Detail view, form, photo upload, service panels

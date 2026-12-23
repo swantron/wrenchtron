@@ -30,7 +30,7 @@ export function TireFields({ details, onChange }: TireFieldsProps) {
     return (
         <div className="space-y-4">
             <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                <label className="mb-2 block text-sm font-medium text-stone-700 dark:text-stone-300">
                     Positions
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -39,9 +39,9 @@ export function TireFields({ details, onChange }: TireFieldsProps) {
                             key={pos.id}
                             type="button"
                             onClick={() => togglePosition(pos.id)}
-                            className={`rounded-md border px-3 py-2 text-xs font-medium transition-colors ${(details.positions || []).includes(pos.id)
-                                ? "border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                                : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                            className={`rounded border px-3 py-2 text-xs font-medium transition-colors ${(details.positions || []).includes(pos.id)
+                                ? "border-stone-900 bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-white dark:border-white"
+                                : "border-stone-300 bg-white text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-300"
                                 }`}
                         >
                             {pos.label}
@@ -52,7 +52,7 @@ export function TireFields({ details, onChange }: TireFieldsProps) {
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label htmlFor="tf-brand" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label htmlFor="tf-brand" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
                         Brand
                     </label>
                     <input
@@ -61,12 +61,12 @@ export function TireFields({ details, onChange }: TireFieldsProps) {
                         value={details.brand || ""}
                         onChange={(e) => update("brand", e.target.value)}
                         placeholder="e.g. Michelin"
-                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                     />
                 </div>
 
                 <div>
-                    <label htmlFor="tf-model" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label htmlFor="tf-model" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
                         Model / Type
                     </label>
                     <input
@@ -75,12 +75,12 @@ export function TireFields({ details, onChange }: TireFieldsProps) {
                         value={details.model || ""}
                         onChange={(e) => update("model", e.target.value)}
                         placeholder="e.g. Defender LTX"
-                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                     />
                 </div>
 
                 <div>
-                    <label htmlFor="tf-size" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label htmlFor="tf-size" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
                         Size
                     </label>
                     <input
@@ -89,12 +89,12 @@ export function TireFields({ details, onChange }: TireFieldsProps) {
                         value={details.size || ""}
                         onChange={(e) => update("size", e.target.value)}
                         placeholder="e.g. 235/65R17"
-                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                     />
                 </div>
 
                 <div>
-                    <label htmlFor="tf-tread" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label htmlFor="tf-tread" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
                         Tread Depth
                     </label>
                     <input
@@ -103,12 +103,12 @@ export function TireFields({ details, onChange }: TireFieldsProps) {
                         value={details.treadDepth || ""}
                         onChange={(e) => update("treadDepth", e.target.value)}
                         placeholder="e.g. 8/32"
-                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                     />
                 </div>
 
                 <div>
-                    <label htmlFor="tf-pressure" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label htmlFor="tf-pressure" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
                         Pressure (PSI)
                     </label>
                     <input
@@ -117,7 +117,7 @@ export function TireFields({ details, onChange }: TireFieldsProps) {
                         value={details.pressure || ""}
                         onChange={(e) => update("pressure", e.target.value ? parseInt(e.target.value) : undefined)}
                         placeholder="e.g. 32"
-                        className="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                        className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                     />
                 </div>
             </div>

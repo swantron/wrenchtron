@@ -36,32 +36,32 @@ function NewMaintenanceContent() {
   if (!vehicleId) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+        <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">
           Log Maintenance
         </h1>
-        <div className="mt-6 rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800">
-          <p className="text-gray-600 dark:text-gray-400">Select a vehicle to log maintenance.</p>
+        <div className="mt-6 rounded-lg border border-stone-200 bg-white p-8 text-center dark:border-stone-800 dark:bg-stone-900">
+          <p className="text-stone-600 dark:text-stone-400">Select a vehicle to log maintenance.</p>
           {vehiclesLoading ? (
-            <p className="mt-4 text-sm text-gray-500">Loading vehicles…</p>
+            <p className="mt-4 text-sm text-stone-500">Loading vehicles…</p>
           ) : vehicles.length === 0 ? (
             <div className="mt-6">
-              <p className="text-sm text-gray-500 dark:text-gray-400">No vehicles in your garage yet.</p>
+              <p className="text-sm text-stone-500 dark:text-stone-400">No vehicles in your garage yet.</p>
               <Link
                 href="/vehicles/new"
-                className="mt-4 inline-block rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold uppercase tracking-widest text-white transition-all hover:bg-blue-700"
+                className="mt-4 inline-block rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-6 py-3 text-sm font-semibold dark:hover:bg-accent"
               >
                 Add Vehicle
               </Link>
             </div>
           ) : (
             <div className="mt-6 space-y-2">
-              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Choose a vehicle:</p>
+              <p className="text-sm font-medium text-stone-700 dark:text-stone-300">Choose a vehicle:</p>
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
                 {vehicles.map((v) => (
                   <Link
                     key={v.id}
                     href={`/maintenance/new?vehicleId=${v.id}`}
-                    className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-800 transition-colors hover:border-blue-300 hover:bg-blue-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:border-blue-500 dark:hover:bg-blue-900/20"
+                    className="rounded border border-stone-200 bg-stone-50 px-4 py-2 text-sm font-medium text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-700 dark:text-stone-200 dark:hover:border-stone-500 dark:hover:bg-stone-700"
                   >
                     {v.name}
                   </Link>
@@ -69,7 +69,7 @@ function NewMaintenanceContent() {
               </div>
               <Link
                 href="/vehicles"
-                className="mt-4 inline-block text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                className="mt-4 inline-block text-sm font-medium text-stone-900 underline underline-offset-4 hover:text-stone-600 dark:text-white dark:hover:text-stone-300 decoration-accent"
               >
                 View all in Garage →
               </Link>
@@ -82,7 +82,7 @@ function NewMaintenanceContent() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+      <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">
         Log Maintenance{vehicle ? ` — ${vehicle.name}` : ""}
       </h1>
       <div className="mt-6">

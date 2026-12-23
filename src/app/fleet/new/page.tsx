@@ -8,7 +8,7 @@ import { useToast } from "@/components/ui/Toast";
 import { createFleet } from "@/lib/firebase/fleet";
 
 const inputClass =
-  "mt-1 w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300";
+  "mt-1 w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder-stone-400 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-accent";
 
 export default function NewFleetPage() {
   const { user } = useAuth();
@@ -84,7 +84,7 @@ export default function NewFleetPage() {
         <button
           type="submit"
           disabled={saving || !name.trim()}
-          className="rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200"
+          className="rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
         >
           {saving ? "Creating…" : "Create fleet"}
         </button>

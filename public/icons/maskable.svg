@@ -1,28 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1d4ed8"/>
-  <g transform="translate(256 256) scale(0.86) translate(-256 -256)">
-    
-  <path fill="#f7f8fa" d="
-    M216 392
-    C216 408 234 420 256 420
-    C278 420 296 408 296 392
-    V300
-    H336
-    C368 300 384 284 384 256
-    V168
-    C384 140 364 124 336 124
-    H308
-    C296 124 292 134 292 146
-    V198
-    C292 214 280 222 256 222
-    C232 222 220 214 220 198
-    V146
-    C220 134 216 124 204 124
-    H176
-    C148 124 128 140 128 168
-    V256
-    C128 284 144 300 176 300
-    H216
-    Z"/>
+  <rect width="512" height="512" fill="#f5f5f4"/>
+  <g transform="translate(256 256) scale(0.74) translate(-256 -250)">
+  <mask id="w" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><polyline points="122,152 180,390 256,250 332,390 390,152" fill="none" stroke="#fff" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(122 152) rotate(-13.69)" d="M-54 -50H54V15.0L32.0 50H-32.0L-54 15.0Z" fill="#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round"/><path transform="translate(390 152) rotate(13.69)" d="M-54 -50H54V15.0L32.0 50H-32.0L-54 15.0Z" fill="#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round"/><path transform="translate(122 152) rotate(-13.69)" d="M-27 -120V-5.0L-13.5 16.0H13.5L27 -5.0V-120Z" fill="#000"/><path transform="translate(390 152) rotate(13.69)" d="M-27 -120V-5.0L-13.5 16.0H13.5L27 -5.0V-120Z" fill="#000"/><polygon points="311.4,254.0 256.0,286.0 200.6,254.0 200.6,190.0 256.0,158.0 311.4,190.0" fill="#000"/></mask>
+  <mask id="n" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><circle cx="256" cy="222" r="20" fill="#000"/></mask>
+  <rect width="512" height="512" fill="#1c1917" mask="url(#w)"/>
+  <polygon points="299.3,247.0 256.0,272.0 212.7,247.0 212.7,197.0 256.0,172.0 299.3,197.0" fill="#c2410c" mask="url(#n)"/>
   </g>
 </svg>

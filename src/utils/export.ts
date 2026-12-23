@@ -166,17 +166,17 @@ export function printMaintenanceHistory(vehicle: Vehicle, logs: MaintenanceLog[]
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:system-ui,-apple-system,sans-serif;padding:32px;color:#111;font-size:14px;line-height:1.5}
     h1{font-size:22px;font-weight:800;letter-spacing:-0.01em}
-    .meta{color:#6b7280;font-size:13px;margin-top:4px;margin-bottom:24px}
-    .specs{display:flex;flex-wrap:wrap;gap:20px;padding:14px 16px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:24px}
-    .spec label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#9ca3af}
+    .meta{color:#78716c;font-size:13px;margin-top:4px;margin-bottom:24px}
+    .specs{display:flex;flex-wrap:wrap;gap:20px;padding:14px 16px;background:#f5f5f4;border:1px solid #e7e5e4;border-radius:8px;margin-bottom:24px}
+    .spec label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#a8a29e}
     .spec span{font-size:13px;font-weight:600;color:#111}
     table{width:100%;border-collapse:collapse}
-    th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#6b7280;padding:8px 12px;border-bottom:2px solid #e5e7eb}
-    td{padding:9px 12px;border-bottom:1px solid #f3f4f6;vertical-align:top;font-size:13px}
+    th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#78716c;padding:8px 12px;border-bottom:2px solid #e7e5e4}
+    td{padding:9px 12px;border-bottom:1px solid #f5f5f4;vertical-align:top;font-size:13px}
     tr:last-child td{border-bottom:none}
     .service{font-weight:600;color:#111}
-    .detail{font-size:12px;color:#6b7280;margin-top:2px}
-    .notes{color:#374151;font-style:italic;font-size:12px;max-width:220px}
+    .detail{font-size:12px;color:#78716c;margin-top:2px}
+    .notes{color:#44403c;font-style:italic;font-size:12px;max-width:220px}
     @media print{body{padding:0}@page{margin:1.5cm}}
   </style>
 </head><body>
@@ -187,7 +187,7 @@ export function printMaintenanceHistory(vehicle: Vehicle, logs: MaintenanceLog[]
     <thead><tr>
       <th>Date</th><th>Service</th><th>Odometer</th><th>Shop</th><th>Cost</th><th>Notes</th>
     </tr></thead>
-    <tbody>${rows || '<tr><td colspan="6" style="text-align:center;padding:24px;color:#9ca3af">No maintenance records</td></tr>'}</tbody>
+    <tbody>${rows || '<tr><td colspan="6" style="text-align:center;padding:24px;color:#a8a29e">No maintenance records</td></tr>'}</tbody>
   </table>
 </body></html>`;
 

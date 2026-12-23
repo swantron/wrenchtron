@@ -23,7 +23,7 @@ export function VehicleList({ archived = false }: { archived?: boolean }) {
     return (
       <div className="flex flex-col items-center py-16 text-center">
         <svg
-          className="mb-4 h-16 w-16 text-gray-300 dark:text-gray-600"
+          className="mb-4 h-16 w-16 text-stone-300 dark:text-stone-600"
           fill="none"
           viewBox="0 0 24 24"
           strokeWidth={1}
@@ -35,17 +35,17 @@ export function VehicleList({ archived = false }: { archived?: boolean }) {
             d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
           />
         </svg>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-stone-900 dark:text-white">
           {archived ? "No archived vehicles" : "Garage is empty"}
         </h2>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
           {archived
             ? "Archive a vehicle when you no longer own it to keep history without cluttering your garage."
             : "Add your first vehicle to start tracking maintenance."}
         </p>
         <Link
           href={archived ? "/vehicles" : "/vehicles/new"}
-          className="mt-4 inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="mt-4 inline-flex items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-medium dark:hover:bg-accent"
         >
           {archived ? "Back to Garage" : "Add to Garage"}
         </Link>

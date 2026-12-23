@@ -16,10 +16,10 @@ export function ActionableItems({ items, readOnly = false }: ActionableItemsProp
         <div className="mb-8">
             <div className="mb-4 flex items-center justify-between">
                 <div>
-                    <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                    <h2 className="text-lg font-semibold text-stone-900 dark:text-white">
                         Upcoming Maintenance
                     </h2>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-stone-500 dark:text-stone-400">
                         {needsAttention === 0
                             ? "Nothing needs attention right now"
                             : `${needsAttention} ${needsAttention === 1 ? "item needs" : "items need"} attention`}
@@ -31,33 +31,33 @@ export function ActionableItems({ items, readOnly = false }: ActionableItemsProp
                 {items.map((item) => (
                     <div
                         key={item.id}
-                        className={`relative overflow-hidden rounded-xl border p-4 shadow-sm transition-all hover:shadow-md ${item.status === "overdue"
+                        className={`relative overflow-hidden rounded-lg border p-4 transition-all ${item.status === "overdue"
                             ? "border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-900/10"
                             : item.status === "due_soon"
                                 ? "border-yellow-200 bg-yellow-50 dark:border-yellow-900/50 dark:bg-yellow-900/10"
-                                : "border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+                                : "border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900"
                             }`}
                     >
                         <div className="flex items-start justify-between">
                             <div>
-                                <h3 className="font-bold text-gray-900 dark:text-white">
+                                <h3 className="font-semibold text-stone-900 dark:text-white">
                                     {item.serviceName}
                                 </h3>
-                                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                                <p className="text-sm font-medium text-stone-600 dark:text-stone-300">
                                     {item.vehicleName}
                                     {item.isProjected && (
-                                        <span className="ml-2 inline-flex items-center rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10 dark:bg-blue-900/30 dark:text-blue-400">
+                                        <span className="ml-2 inline-flex items-center rounded-full bg-stone-100 px-2 py-1 text-[10px] font-medium text-stone-700 ring-1 ring-inset ring-stone-700/10 dark:bg-stone-800 dark:text-white">
                                             Est
                                         </span>
                                     )}
                                 </p>
                             </div>
                             <div
-                                className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${item.status === "overdue"
+                                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.status === "overdue"
                                     ? "bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200"
                                     : item.status === "due_soon"
                                         ? "bg-yellow-200 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                                        : "bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+                                        : "bg-stone-200 text-stone-800 dark:bg-stone-700 dark:text-stone-300"
                                     }`}
                             >
                                 {item.status.replace("_", " ")}
@@ -70,13 +70,13 @@ export function ActionableItems({ items, readOnly = false }: ActionableItemsProp
                                     ? "text-red-700 dark:text-red-300"
                                     : item.status === "due_soon"
                                         ? "text-yellow-700 dark:text-yellow-300"
-                                        : "text-gray-600 dark:text-gray-400"
+                                        : "text-stone-600 dark:text-stone-400"
                                     }`}
                             >
                                 {item.reason}
                             </p>
                             {nextDueDate(item) && (
-                                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
                                     Target Date: {nextDueDate(item)!.toLocaleDateString()}
                                 </p>
                             )}
@@ -87,11 +87,11 @@ export function ActionableItems({ items, readOnly = false }: ActionableItemsProp
                         <div className="mt-4 flex justify-end">
                             <Link
                                 href={`/maintenance/new?vehicleId=${item.vehicleId}&type=${item.targetMaintenanceType ?? item.serviceName.toLowerCase().replace(/ /g, "_")}`}
-                                className={`inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-bold uppercase tracking-wide transition-colors ${item.status === "overdue"
+                                className={`inline-flex min-h-11 items-center rounded px-3 text-sm font-semibold transition-colors ${item.status === "overdue"
                                     ? "bg-red-600 text-white hover:bg-red-700"
                                     : item.status === "due_soon"
                                         ? "bg-yellow-600 text-white hover:bg-yellow-700"
-                                        : "bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900"
+                                        : "bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
                                     }`}
                             >
                                 Log Service

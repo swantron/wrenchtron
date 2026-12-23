@@ -8,7 +8,7 @@ import { FLEET_SCHEDULE_PRESETS, scheduleFor } from "@/data/fleetSchedules";
 import type { FleetSite, FleetVehicle } from "@/types/fleet";
 
 const inputClass =
-  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-stone-300 sm:text-sm";
+  "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white sm:text-sm dark:focus:border-accent";
 const labelClass = "mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300";
 
 /** Managers: fix a van's unit, plate, site, odometer or schedule, or take it out of the fleet. */
@@ -127,7 +127,7 @@ export function VanEditor({
         <button
           type="submit"
           disabled={saving}
-          className="rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50 dark:bg-white dark:text-stone-900"
+          className="rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
         >
           {saving ? "Saving…" : "Save"}
         </button>

@@ -23,7 +23,7 @@ export function LoginButton() {
     <button
       onClick={handleLogin}
       disabled={loading}
-      className="flex items-center gap-3 rounded-lg bg-white px-6 py-3 text-sm font-medium text-gray-700 shadow-md transition-colors hover:bg-gray-50 disabled:opacity-60"
+      className="flex items-center gap-3 rounded border border-stone-300 bg-white px-6 py-3 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-60"
     >
       <svg className="h-5 w-5" viewBox="0 0 24 24">
         <path

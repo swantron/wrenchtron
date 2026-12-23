@@ -11,7 +11,7 @@ export interface NHTSARecall {
 }
 
 // Hoisted outside the hook so setState calls happen in callbacks, not the effect body.
-// NHTSA recallsByVehicle requires make/model/modelYear — it does not accept a VIN parameter.
+// NHTSA recallsByVehicle requires make/model/modelYear — it does not accept a VIN.
 function fetchRecallsByVehicle(
   make: string,
   model: string,
@@ -23,7 +23,8 @@ function fetchRecallsByVehicle(
   const url = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${year}`;
   fetch(url, { signal })
     .then(res => {
-      if (!res.ok) throw new Error(`NHTSA returned ${res.status}`);
+      // NHTSA answers 400 with an empty result list when it has nothing for that make/model/year
+      if (!res.ok && res.status !== 400) throw new Error(`NHTSA returned ${res.status}`);
       return res.json();
     })
     .then(data => { onResult(data.results ?? []); })
@@ -40,7 +41,6 @@ interface UseRecallsResult {
 }
 
 export function useRecalls(
-  vin: string | undefined,
   make: string,
   model: string,
   year: number,
@@ -50,15 +50,15 @@ export function useRecalls(
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!vin) return;
+    if (!make || !model || !year) return;
     const controller = new AbortController();
     fetchRecallsByVehicle(make, model, year, controller.signal, setRecalls, setError);
     return () => { controller.abort(); };
-  }, [vin, make, model, year]);
+  }, [make, model, year]);
 
   return {
     recalls: recalls ?? [],
-    loading: !!vin && recalls === null && error === null,
+    loading: !!make && !!model && !!year && recalls === null && error === null,
     error,
   };
 }

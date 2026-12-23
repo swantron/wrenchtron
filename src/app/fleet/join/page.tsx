@@ -14,7 +14,7 @@ import type { FleetInvite } from "@/types/fleet";
 const ROLE_WORDS = { manager: "a manager", tech: "a tech" } as const;
 
 const buttonClass =
-  "rounded bg-stone-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-stone-200";
+  "rounded bg-stone-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent";
 
 function JoinFleet() {
   const fleetId = useSearchParams().get("f") ?? "";
@@ -106,7 +106,7 @@ function JoinFleet() {
           <button onClick={() => signOut()} className={buttonClass}>
             Sign out
           </button>
-          <Link href="/fleet" className="text-sm text-stone-600 underline underline-offset-4 dark:text-stone-300">
+          <Link href="/fleet" className="text-sm text-stone-600 underline underline-offset-4 dark:text-stone-300 decoration-accent">
             Back to the board
           </Link>
         </div>
@@ -134,7 +134,7 @@ function JoinFleet() {
             maxLength={60}
             autoComplete="name"
             placeholder="Kayla S."
-            className="w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder-stone-400 focus:border-stone-900 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+            className="w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder-stone-400 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
           />
           <span className="mt-1 block text-xs text-stone-500 dark:text-stone-400">Goes on every job you log.</span>
         </label>

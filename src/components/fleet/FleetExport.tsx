@@ -28,7 +28,7 @@ export function FleetExport({ fleetId, fleet, vehicles }: { fleetId: string; fle
   };
 
   const linkClass =
-    "text-sm text-stone-600 underline underline-offset-4 hover:text-stone-900 disabled:opacity-50 dark:text-stone-300 dark:hover:text-white";
+    "text-sm text-stone-600 underline underline-offset-4 hover:text-stone-900 disabled:opacity-50 dark:text-stone-300 dark:hover:text-white decoration-accent";
 
   return (
     <div className="mt-16 border-t border-stone-200 pt-6 dark:border-stone-800">
