@@ -63,7 +63,7 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
               : "—";
 
             const lastLine = item.lastLog
-              ? `Last: ${item.lastLog.date.toLocaleDateString("default", { month: "short", day: "numeric", year: "numeric" })}${tracksMileage(vehicle.type) ? ` @ ${item.lastLog.mileage.toLocaleString()} mi` : ""}${item.lastLog.shop ? ` · ${item.lastLog.shop}` : ""}`
+              ? `Last: ${item.lastLog.date.toLocaleDateString("default", { month: "short", day: "numeric", year: "numeric" })}${tracksMileage(vehicle.type) && item.lastLog.mileage > 0 ? ` @ ${item.lastLog.mileage.toLocaleString()} mi` : ""}${item.lastLog.shop ? ` · ${item.lastLog.shop}` : ""}`
               : "Log the last one to start tracking";
 
             return (

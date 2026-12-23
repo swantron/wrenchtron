@@ -69,7 +69,7 @@ export interface MaintenanceLog {
   id?: string;
   maintenanceType: MaintenanceType;
   date: Timestamp;
-  mileage: number;
+  mileage: number; // 0 when not recorded
   cost: number; // in cents
   shop?: string;
   notes?: string;

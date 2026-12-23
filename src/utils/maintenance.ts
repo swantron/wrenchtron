@@ -180,8 +180,6 @@ export function calculateActionItems(
         // --- Component Life Logic (e.g. Tire Replacement) ---
         let baseMileage = lastMileage;
         let baseDate = lastDate;
-        // Without a log there is no known mileage to count from — don't assume 0 mi
-        let hasMileageBase = !!lastLog;
 
         if (interval.isComponentBased && interval.componentInstallationType) {
             // Find MOST RECENT installation log
@@ -192,9 +190,12 @@ export function calculateActionItems(
             if (installationLog) {
                 baseMileage = installationLog.mileage;
                 baseDate = installationLog.date.toDate();
-                hasMileageBase = true;
             }
         }
+
+        // Count from the last service, else from the installation. 0 means no mileage
+        // was recorded, so there is nothing to count from — don't assume 0 mi.
+        const countFromMileage = lastMileage || baseMileage;
 
         // --- Result Calculation ---
         let isMileageOverdue = false;
@@ -206,8 +207,8 @@ export function calculateActionItems(
         const usesTime = interval.type === "time" || interval.type === "composite";
 
         // Mileage Trigger
-        if (usesMileage && interval.mileageInterval && hasMileageBase) {
-            dueMileage = lastMileage + interval.mileageInterval;
+        if (usesMileage && interval.mileageInterval && countFromMileage > 0) {
+            dueMileage = countFromMileage + interval.mileageInterval;
             remainingMiles = dueMileage - currentMileage;
             isMileageOverdue = remainingMiles < 0;
             isMileageDueSoon = remainingMiles < 500;
@@ -224,7 +225,7 @@ export function calculateActionItems(
         }
 
         // Total Life Mileage (Component-based)
-        if (usesMileage && interval.totalLifeMileage && hasMileageBase) {
+        if (usesMileage && interval.totalLifeMileage && baseMileage > 0) {
             const lifeDueMileage = baseMileage + interval.totalLifeMileage;
             const lifeRemainingMiles = lifeDueMileage - currentMileage;
             if (lifeRemainingMiles < 0) {
@@ -345,7 +346,7 @@ export function calculateActionItems(
             } else {
                 reason = remainingDays === 0 ? `${optionalPrefix}Due today` : `${optionalPrefix}Due in ${remainingDays!.toLocaleString()} days`;
             }
-        } else if (!lastLog && !hasMileageBase && interval.type !== "month") {
+        } else if (!lastLog && countFromMileage === 0 && interval.type !== "month") {
             // Counting from the day the vehicle was added gives a date nobody
             // knows to be true, so don't offer one until it's overdue or close.
             status = "upcoming";
@@ -363,6 +364,8 @@ export function calculateActionItems(
                 reason = remainingMiles === 0 ? `${optionalPrefix}Due now` : `${optionalPrefix}Due in ${remainingMiles.toLocaleString()} miles`;
             } else if (remainingDays !== undefined) {
                 reason = remainingDays === 0 ? `${optionalPrefix}Due today` : `${optionalPrefix}Due in ${remainingDays.toLocaleString()} days`;
+            } else {
+                reason = `${optionalPrefix}Last one has no mileage — add it to track this`;
             }
         }
 
@@ -466,8 +469,8 @@ export function getFullSchedule(vehicle: Vehicle, logs: MaintenanceLog[]): Sched
         const lastLog = latestLogFor(interval, vehicle, logs);
         const lastDate = lastLog ? lastLog.date.toDate() : vehicle.createdAt.toDate();
         const lastMileage = lastLog ? lastLog.mileage : 0;
-        // Same rule as calculateActionItems: no log means no known mileage to count from
-        const hasMileageBase = !!lastLog;
+        // Same rule as calculateActionItems: no logged mileage means nothing to count from
+        const hasMileageBase = lastMileage > 0;
 
         let nextDate: Date | undefined;
         let nextLabel = "—";

@@ -150,12 +150,15 @@ export async function addMaintenanceLog(
     updatedAt: serverTimestamp(),
   });
 
-  // Auto-update vehicle currentMileage
+  // Move the vehicle's odometer forward, never back: a job can be logged late
   if (data.mileage) {
-    await updateDoc(vehicleDoc(userId, vehicleId), {
-      currentMileage: data.mileage,
-      updatedAt: serverTimestamp(),
-    });
+    const vehicle = await getDoc(vehicleDoc(userId, vehicleId));
+    if (data.mileage > (vehicle.data()?.currentMileage ?? 0)) {
+      await updateDoc(vehicleDoc(userId, vehicleId), {
+        currentMileage: data.mileage,
+        updatedAt: serverTimestamp(),
+      });
+    }
   }
 
   return logRef;

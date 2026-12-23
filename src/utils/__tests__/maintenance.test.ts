@@ -635,3 +635,26 @@ describe("due text", () => {
     expect(calculateActionItems(vehicle, [makeLog()])[0].reason).toBe("Due in 3,000 miles");
   });
 });
+
+describe("logs saved without a mileage", () => {
+  const oil = { id: "i1", name: "Oil Change", targetMaintenanceType: "oil_change" as const, mileageInterval: 5000 };
+
+  it("tracks a composite service by date alone", () => {
+    const vehicle = makeVehicle({ serviceIntervals: [{ ...oil, type: "composite", timeIntervalMonths: 6 }] });
+    const logs = [makeLog({ maintenanceType: "oil_change", mileage: 0, date: ts(monthsAgo(1)) })];
+    const [item] = calculateActionItems(vehicle, logs);
+    expect(item.status).toBe("upcoming");
+    expect(item.dueMileage).toBeUndefined();
+    expect(item.remainingMiles).toBeUndefined();
+    expect(getFullSchedule(vehicle, logs)[0].nextLabel).not.toContain("mi");
+  });
+
+  it("asks for the mileage on a mileage-only service instead of calling it overdue", () => {
+    const vehicle = makeVehicle({ serviceIntervals: [{ ...oil, type: "mileage" }] });
+    const logs = [makeLog({ maintenanceType: "oil_change", mileage: 0, date: ts(monthsAgo(1)) })];
+    const [item] = calculateActionItems(vehicle, logs);
+    expect(item.status).toBe("upcoming");
+    expect(item.reason).toContain("no mileage");
+    expect(getFullSchedule(vehicle, logs)[0].nextLabel).toBe("—");
+  });
+});

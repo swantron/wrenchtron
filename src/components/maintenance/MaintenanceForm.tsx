@@ -71,7 +71,7 @@ export function MaintenanceForm({
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const requiresMileage = tracksMileage(vehicleType ?? "auto");
+  const showMileage = tracksMileage(vehicleType ?? "auto");
   const vehicleMeta = { type: vehicleType ?? "auto", powertrain };
   const availableTypes = maintenanceTypes.filter(
     (mt) =>
@@ -83,7 +83,7 @@ export function MaintenanceForm({
   const [maintenanceType, setMaintenanceType] =
     useState<MaintenanceType>(initialData?.maintenanceType ?? initialType ?? "oil_change");
   const [date, setDate] = useState(localDate(initialData?.date ? (initialData.date as Timestamp).toDate() : new Date()));
-  const [mileage, setMileage] = useState(initialData?.mileage.toString() ?? "");
+  const [mileage, setMileage] = useState(initialData?.mileage ? initialData.mileage.toString() : "");
   const [cost, setCost] = useState(initialData?.cost ? (initialData.cost / 100).toString() : "");
   const [shop, setShop] = useState(initialData?.shop ?? "");
   const [notes, setNotes] = useState(initialData?.notes ?? "");
@@ -118,10 +118,6 @@ export function MaintenanceForm({
       return;
     }
 
-    if (requiresMileage && !mileage) {
-      setFieldErrors({ mileage: "Mileage is required" });
-      return;
-    }
     setFieldErrors({});
 
     setSaving(true);
@@ -218,10 +214,10 @@ export function MaintenanceForm({
           {fieldErrors.date && <p className="mt-1 text-xs text-red-600">{fieldErrors.date}</p>}
         </div>
 
-        {requiresMileage && (
+        {showMileage && (
           <div>
             <label htmlFor="mf-mileage" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
-              Mileage *
+              Mileage
             </label>
             <input
               id="mf-mileage"
@@ -230,9 +226,8 @@ export function MaintenanceForm({
               onChange={(e) => setMileage(e.target.value)}
               min="0"
               className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
-              required
+              placeholder="Leave blank if unknown"
             />
-            {fieldErrors.mileage && <p className="mt-1 text-xs text-red-600">{fieldErrors.mileage}</p>}
           </div>
         )}
 
