@@ -261,7 +261,7 @@ export function VehicleDetailView({
               </Link>
               <Link
                 href={`/maintenance/new?vehicleId=${vehicleId}`}
-                className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 text-sm font-medium dark:hover:bg-accent"
+                className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 text-sm font-medium dark:hover:bg-accent dark:hover:text-white"
               >
                 Log Service
               </Link>
@@ -342,7 +342,7 @@ export function VehicleDetailView({
               {!vehicle.isArchived && !readOnly && (
                 <Link
                   href={`/maintenance/new?vehicleId=${vehicleId}`}
-                  className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 text-sm font-medium dark:hover:bg-accent"
+                  className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 text-sm font-medium dark:hover:bg-accent dark:hover:text-white"
                 >
                   Log Service
                 </Link>

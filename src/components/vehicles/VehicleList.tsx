@@ -45,7 +45,7 @@ export function VehicleList({ archived = false }: { archived?: boolean }) {
         </p>
         <Link
           href={archived ? "/vehicles" : "/vehicles/new"}
-          className="mt-4 inline-flex items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-medium dark:hover:bg-accent"
+          className="mt-4 inline-flex items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-medium dark:hover:bg-accent dark:hover:text-white"
         >
           {archived ? "Back to Garage" : "Add to Garage"}
         </Link>

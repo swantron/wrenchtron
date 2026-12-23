@@ -206,7 +206,7 @@ function CopyDropdown({
                             <span className="text-sm text-stone-900 dark:text-white">{v.name}</span>
                             <button
                                 onClick={() => onCopy(v)}
-                                className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-3 py-1 text-xs font-semibold dark:hover:bg-accent"
+                                className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-3 py-1 text-xs font-semibold dark:hover:bg-accent dark:hover:text-white"
                             >
                                 Copy here
                             </button>
@@ -397,7 +397,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                         setIsAdding(!isAdding);
                         setError("");
                     }}
-                    className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-semibold transition-colors dark:hover:bg-accent"
+                    className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-semibold transition-colors dark:hover:bg-accent dark:hover:text-white"
                 >
                     {isAdding ? "Cancel" : "Add Service"}
                 </button>
@@ -594,7 +594,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                         <button
                             type="submit"
                             disabled={loading}
-                            className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-6 py-2 text-sm font-semibold disabled:opacity-50 dark:hover:bg-accent"
+                            className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-6 py-2 text-sm font-semibold disabled:opacity-50 dark:hover:bg-accent dark:hover:text-white"
                         >
                             {loading ? "Saving..." : editingId ? "Update" : "Save"}
                         </button>
@@ -695,7 +695,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                                     type="button"
                                     onClick={() => persistIntervals(starterIntervals(vehicle).map((interval) => ({ ...interval, id: crypto.randomUUID() })))}
                                     disabled={loading}
-                                    className="mt-4 rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-semibold disabled:opacity-50 dark:hover:bg-accent"
+                                    className="mt-4 rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-semibold disabled:opacity-50 dark:hover:bg-accent dark:hover:text-white"
                                 >
                                     {loading ? "Saving..." : "Save this schedule"}
                                 </button>

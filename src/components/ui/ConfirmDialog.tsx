@@ -74,7 +74,7 @@ export function ConfirmDialog({
             className={`rounded px-4 py-2 text-sm font-semibold text-white ${
               destructive
                 ? "bg-red-600 hover:bg-red-700"
-                : "bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
+                : "bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
             }`}
           >
             {confirmLabel}

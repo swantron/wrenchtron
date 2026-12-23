@@ -23,7 +23,7 @@ const subscribeNoop = () => () => {};
 const inputClass =
   "w-full rounded border border-stone-200 bg-white px-3 py-2.5 text-base text-stone-900 placeholder-stone-400 focus:border-accent focus:outline-none dark:border-stone-800 dark:bg-stone-950 dark:text-white";
 const submitClass =
-  "min-h-11 w-full rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-accent";
+  "min-h-11 w-full rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
 
 function linkErrorMessage(error: unknown): string {
   const code = (error as { code?: string })?.code;
@@ -195,7 +195,7 @@ export default function LoginPage() {
       <main className="flex flex-1 flex-col items-center px-4 py-10 sm:justify-center">
       <div className="w-full max-w-sm rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-8">
         <div className="mb-8 text-center">
-          <Logo className="mx-auto mb-4 h-16 w-16 text-stone-900 dark:text-white" />
+          <Logo className="mx-auto mb-4 h-16 w-16" />
           <h1 className="text-lg font-semibold text-stone-900 dark:text-white">
             {joining ? "Join your fleet" : fleetDest ? "Sign in to your fleet" : "Sign in to your garage"}
           </h1>

@@ -9,7 +9,7 @@ export interface HeaderTab {
 }
 
 export const PRIMARY_BUTTON =
-  "inline-flex min-h-11 items-center whitespace-nowrap rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent";
+  "inline-flex min-h-11 items-center whitespace-nowrap rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
 
 const HEADER_LINK =
   "min-h-11 items-center whitespace-nowrap text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline dark:text-stone-300 dark:hover:text-white";

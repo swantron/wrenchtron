@@ -602,7 +602,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:hover:bg-accent"
+          className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:hover:bg-accent dark:hover:text-white"
         >
           {saving ? "Saving..." : vehicle?.id ? "Save" : "Add to Garage"}
         </button>

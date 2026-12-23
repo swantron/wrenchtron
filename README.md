@@ -56,7 +56,7 @@ src/types/          ← TypeScript interfaces (Vehicle, MaintenanceLog, ServiceI
 
 **Service interval engine** (`src/utils/maintenance.ts`) — calculates overdue/due-soon/upcoming status for each interval type, handles projected mileage, seasonal gating, and component-based life tracking. Fully pure — no React, no Firebase, easy to unit test.
 
-**Brand** — ink on paper with one rust accent, the nut in the logo. Colors are tokens in `src/app/globals.css` (`bg-paper`, `text-accent`, …) that switch with dark mode; red, amber and green are only for service status. The mark is `src/components/brand/Logo.tsx`, the app icon `public/icons/icon.svg`.
+**Brand** — ink on paper with one rust accent, the nut in the logo. The mark is a W that is also an open-end wrench gripping that nut. Colors are tokens in `src/app/globals.css` (`bg-paper`, `text-accent`, …) that switch with dark mode; red, amber and green are only for service status. The logo is `src/components/brand/Logo.tsx` (ink tile in light mode, paper tile in dark), the app icon `public/icons/icon.svg`.
 
 **Cost tracking** — monetary values stored as integer cents in Firestore; converted to dollars only at display time.
 

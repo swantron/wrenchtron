@@ -141,7 +141,7 @@ function InstallCard() {
                 <button
                     type="button"
                     onClick={() => void install()}
-                    className="mt-6 inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-5 text-sm font-semibold dark:hover:bg-accent"
+                    className="mt-6 inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-5 text-sm font-semibold dark:hover:bg-accent dark:hover:text-white"
                 >
                     Install Wrenchtron
                 </button>

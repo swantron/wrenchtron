@@ -348,7 +348,7 @@ function Thumbs({
 // ---- Views ----
 
 export const LOG_BUTTON =
-  "inline-flex min-h-11 items-center rounded bg-stone-900 px-3 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent";
+  "inline-flex min-h-11 items-center rounded bg-stone-900 px-3 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
 
 function RecentWork({
   summaries,

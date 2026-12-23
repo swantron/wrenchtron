@@ -34,7 +34,7 @@ export default function HomePage() {
       </AppHeader>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-16">
-        <Logo className="-ml-1 mb-6 h-20 w-20 text-stone-900 sm:h-28 sm:w-28 dark:text-white" />
+        <Logo className="mb-6 h-20 w-20 sm:h-28 sm:w-28" />
         <h1 className="text-3xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-5xl">
           Know what&apos;s due on everything you own.
         </h1>

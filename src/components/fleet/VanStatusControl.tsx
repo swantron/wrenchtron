@@ -100,7 +100,7 @@ export function VanStatusControl({
             <button
               type="submit"
               disabled={saving}
-              className="rounded bg-stone-900 px-3 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
+              className="rounded bg-stone-900 px-3 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
             >
               Save
             </button>

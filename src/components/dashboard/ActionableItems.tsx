@@ -91,7 +91,7 @@ export function ActionableItems({ items, readOnly = false }: ActionableItemsProp
                                     ? "bg-red-600 text-white hover:bg-red-700"
                                     : item.status === "due_soon"
                                         ? "bg-yellow-600 text-white hover:bg-yellow-700"
-                                        : "bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
+                                        : "bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
                                     }`}
                             >
                                 Log Service

@@ -378,7 +378,7 @@ export function LogVisitSheet({
           <button
             onClick={save}
             disabled={!canSave}
-            className="w-full rounded bg-stone-900 py-3 text-base font-medium text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
+            className="w-full rounded bg-stone-900 py-3 text-base font-medium text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
           >
             {saving ? (photos.length ? `Uploading ${photos.length} ${photos.length === 1 ? "photo" : "photos"}…` : "Saving…") : "Save"}
           </button>

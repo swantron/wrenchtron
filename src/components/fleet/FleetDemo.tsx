@@ -51,7 +51,7 @@ const DEMO_FOOTER = (
     </p>
     <Link
       href="/login?next=/fleet/new"
-      className="mt-4 inline-flex min-h-11 items-center rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
+      className="mt-4 inline-flex min-h-11 items-center rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
     >
       Start a fleet
     </Link>

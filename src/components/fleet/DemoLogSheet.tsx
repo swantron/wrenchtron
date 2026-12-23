@@ -275,7 +275,7 @@ export function DemoLogSheet({
           <button
             onClick={save}
             disabled={!canSave}
-            className="w-full rounded bg-stone-900 py-3 text-base font-medium text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
+            className="w-full rounded bg-stone-900 py-3 text-base font-medium text-white hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
           >
             Save
           </button>

@@ -50,7 +50,7 @@ function FleetHome() {
         </p>
         <Link
           href="/fleet/new"
-          className="mt-6 inline-block rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
+          className="mt-6 inline-block rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
         >
           Set up a fleet
         </Link>

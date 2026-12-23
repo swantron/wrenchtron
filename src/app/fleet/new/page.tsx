@@ -84,7 +84,7 @@ export default function NewFleetPage() {
         <button
           type="submit"
           disabled={saving || !name.trim()}
-          className="rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent"
+          className="rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
         >
           {saving ? "Creating…" : "Create fleet"}
         </button>

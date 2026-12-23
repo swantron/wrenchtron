@@ -216,7 +216,7 @@ export function VehicleCard({ vehicle, items, layout, onClick, href, isDemo, sho
       {!isDemo && (
       <Link
         href={`/maintenance/new?vehicleId=${vehicle.id}`}
-        className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 transition-transform dark:hover:bg-accent"
+        className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 transition-transform dark:hover:bg-accent dark:hover:text-white"
         aria-label="Quick log maintenance"
         title="Quick Log"
       >

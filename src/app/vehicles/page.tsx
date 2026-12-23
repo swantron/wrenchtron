@@ -29,7 +29,7 @@ export default function VehiclesPage() {
               </Link>
               <Link
                 href="/vehicles/new"
-                className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 inline-flex min-h-11 items-center px-4 text-sm font-semibold dark:hover:bg-accent"
+                className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 inline-flex min-h-11 items-center px-4 text-sm font-semibold dark:hover:bg-accent dark:hover:text-white"
               >
                 Add to Garage
               </Link>

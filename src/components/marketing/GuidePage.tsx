@@ -49,7 +49,7 @@ export function GuidePage({ children }: { children: React.ReactNode }) {
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/demo/fleet"
-              className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-5 font-semibold dark:hover:bg-accent"
+              className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-5 font-semibold dark:hover:bg-accent dark:hover:text-white"
             >
               Open the fleet demo
             </Link>

@@ -48,7 +48,7 @@ function NewMaintenanceContent() {
               <p className="text-sm text-stone-500 dark:text-stone-400">No vehicles in your garage yet.</p>
               <Link
                 href="/vehicles/new"
-                className="mt-4 inline-block rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-6 py-3 text-sm font-semibold dark:hover:bg-accent"
+                className="mt-4 inline-block rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-6 py-3 text-sm font-semibold dark:hover:bg-accent dark:hover:text-white"
               >
                 Add Vehicle
               </Link>
