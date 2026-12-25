@@ -3,7 +3,7 @@
 > **Not published.** Fill in every `[bracketed]` item once the LLC exists, and have
 > a Montana attorney read it before a business signs up. This is a plain-language
 > starting point, not legal advice. When final, publish it as `/terms` and link it
-> from the login page and the fleet pilot agreement.
+> from the login page and the pilot agreement.
 
 **Effective:** [date]
 **Provider:** [Wrenchtron LLC], a Montana limited liability company ("we", "us")
@@ -13,8 +13,7 @@
 
 Wrenchtron is software for recording vehicle maintenance — what was done, when,
 at what mileage, with photos and receipts — and for estimating when the next
-service is due. It is offered to households (free) and to businesses operating
-vehicle fleets (paid plans).
+service is due. It is free up to a set number of vehicles, with paid plans above that.
 
 ## 2. It is a record-keeping tool, not a safety system
 
@@ -25,13 +24,12 @@ vehicle is safe to operate, and for meeting any manufacturer, lease, insurance,
 or regulatory requirements. Wrenchtron does not replace pre-trip inspections,
 a mechanic's judgment, or recall notices from the manufacturer.
 
-## 3. Accounts and fleet members
+## 3. Accounts and garage members
 
 - You're responsible for activity under your account and for keeping access to
   your sign-in method (Google account or email) secure.
-- For fleet accounts, the **owner** controls who is invited and their role.
-  The fleet's data belongs to the business that owns the fleet account, not to
-  individual members. Removing a member ends their access.
+- A garage's **owner** controls who is invited and their role. Its data belongs
+  to the owner (or the business they own it for), not to individual members. Removing a member ends their access.
 
 ## 4. Your data
 
@@ -57,14 +55,14 @@ a mechanic's judgment, or recall notices from the manufacturer.
 ## 6. Acceptable use
 
 Don't use Wrenchtron to break the law, upload content you don't have the right to
-share, attempt to access other accounts or fleets, or interfere with the service.
+share, attempt to access other accounts or garages, or interfere with the service.
 
 ## 7. Availability and changes
 
 We work to keep Wrenchtron available but don't guarantee uninterrupted service.
-We may change features; for paid fleet plans we'll give [30] days' notice of
+We may change features; for paid plans we'll give [30] days' notice of
 changes that materially reduce what you're paying for. We'll post updates to
-these terms and notify fleet owners by email.
+these terms and notify garage owners by email.
 
 ## 8. Disclaimers and limit of liability
 

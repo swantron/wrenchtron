@@ -11,13 +11,22 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
 
-      // Vehicles
+      // Where vehicles lived before garages (see GARAGES.md). Once a user's own
+      // garage exists, this copy is frozen: it's what the move reads from, and an
+      // app still running the old version fails loudly instead of writing to a
+      // place nothing reads any more.
+      function notMoved() {
+        return !exists(/databases/$(database)/documents/users/$(userId)/fleetMemberships/$(userId));
+      }
+
       match /vehicles/{vehicleId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if request.auth != null && request.auth.uid == userId && notMoved();
 
         // Maintenance logs
         match /maintenanceLogs/{logId} {
-          allow read, write: if request.auth != null && request.auth.uid == userId;
+          allow read: if request.auth != null && request.auth.uid == userId;
+          allow write: if request.auth != null && request.auth.uid == userId && notMoved();
         }
 
         // Ride sessions (utvtron) — readings/route/impacts for one finished ride
@@ -36,11 +45,17 @@ service cloud.firestore {
                       && request.auth.uid == userId
                       && existsAfter(/databases/$(database)/documents/fleets/$(fleetId)/members/$(userId))
                       && request.resource.data.role
-                           == getAfter(/databases/$(database)/documents/fleets/$(fleetId)/members/$(userId)).data.role;
+                           == getAfter(/databases/$(database)/documents/fleets/$(fleetId)/members/$(userId)).data.role
+                      // "moving" lifts the vehicle limit while old data is copied
+                      // in, so it can only start with a brand-new own garage
+                      && (!('moving' in request.resource.data)
+                          || (fleetId == userId
+                              && !exists(/databases/$(database)/documents/fleets/$(fleetId)))
+                          || (resource != null && 'moving' in resource.data));
       }
     }
 
-    // ---- Fleets (see FLEET.md) ----
+    // ---- Garages (see GARAGES.md). Stored under fleets/, the original name. ----
 
     function signedIn() {
       return request.auth != null;
@@ -74,17 +89,59 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
     }
 
+    function vehiclePath(fleetId, vehicleId) {
+      return /databases/$(database)/documents/fleets/$(fleetId)/vehicles/$(vehicleId);
+    }
+
+    /** The user's own garage, while their old vehicles are being copied into it. */
+    function isMoving(fleetId) {
+      return fleetId == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)/fleetMemberships/$(fleetId)).data.get('moving', false) == true;
+    }
+
+    // Vehicles allowed by the plan. 10 is FREE_VEHICLE_LIMIT in src/utils/plan.ts.
+    function vehicleLimit(garage) {
+      return 'plan' in garage && garage.plan.status != 'lapsed' && garage.plan.vanLimit > 10
+        ? garage.plan.vanLimit : 10;
+    }
+
+    // Rules can't count a collection, so the garage lists its vehicles. A vehicle
+    // has to be on the list to exist unarchived, the list can't outgrow the plan,
+    // and an entry only comes off when that vehicle is deleted or archived.
+    function vehicleListOk(fleetId) {
+      let before = resource.data.get('vehicleIds', []);
+      let after = request.resource.data.get('vehicleIds', []);
+      let removed = before.removeAll(after);
+      return (after.removeAll(before).size() == 0
+              || after.size() <= vehicleLimit(resource.data)
+              || isMoving(fleetId))
+        && (removed.size() == 0
+            || (removed.size() == 1
+                && (!existsAfter(vehiclePath(fleetId, removed[0]))
+                    || getAfter(vehiclePath(fleetId, removed[0])).data.get('isArchived', false) == true)));
+    }
+
+    function isListed(fleetId, vehicleId) {
+      return vehicleId in getAfter(/databases/$(database)/documents/fleets/$(fleetId)).data.get('vehicleIds', []);
+    }
+
     match /fleets/{fleetId} {
       allow read: if isMember(fleetId);
 
       // Created in one batch with the owner's member doc. `plan` is billing
-      // state and is only ever set by an admin from the console.
+      // state and is only ever set by an admin from the console. A user's own
+      // garage has their uid as its id; nobody else can take that id (uids are
+      // 28 characters, generated ids 20).
       allow create: if signedIn()
+                    && (fleetId == request.auth.uid || fleetId.size() < 28)
                     && request.resource.data.ownerUid == request.auth.uid
                     && !('plan' in request.resource.data)
+                    && request.resource.data.get('vehicleIds', []).size() == 0
                     && getAfter(memberPath(fleetId)).data.role == 'owner';
 
-      allow update: if isManager(fleetId) && changedOnly(['name', 'sites', 'updatedAt']);
+      allow update: if isManager(fleetId)
+                    && changedOnly(['name', 'sites', 'vehicleIds', 'updatedAt'])
+                    && vehicleListOk(fleetId);
       allow delete: if false;
 
       match /members/{uid} {
@@ -140,18 +197,25 @@ service cloud.firestore {
 
       match /vehicles/{vehicleId} {
         allow read: if isMember(fleetId);
-        allow create, delete: if isManager(fleetId);
-        // Techs can record what they saw (odometer, van status) and keep the
-        // per-type service summary and last visit in step with the logs they write.
-        allow update: if isManager(fleetId)
+        allow create: if isManager(fleetId)
+                      && (request.resource.data.get('isArchived', false) == true || isListed(fleetId, vehicleId));
+        allow delete: if isManager(fleetId);
+        // Techs can record what they saw (odometer, status) and keep the
+        // service summaries and last visit in step with the logs they write.
+        allow update: if (isManager(fleetId)
+                          // Coming back from the archive takes a place on the plan again
+                          && (resource.data.get('isArchived', false) == false
+                              || request.resource.data.get('isArchived', false) == true
+                              || isListed(fleetId, vehicleId)))
                       || (isMember(fleetId)
-                          && changedOnly(['currentMileage', 'status', 'statusNote', 'statusVisitId', 'statusBefore', 'serviceSummary', 'lastVisit', 'updatedAt']));
+                          && changedOnly(['currentMileage', 'status', 'statusNote', 'statusVisitId', 'statusBefore', 'serviceSummary', 'intervalSummary', 'lastVisit', 'updatedAt']));
 
         match /maintenanceLogs/{logId} {
           allow read: if isMember(fleetId);
           allow create: if isMember(fleetId)
                         && request.resource.data.loggedBy.uid == request.auth.uid
-                        && request.resource.data.createdAt == request.time;
+                        // Logs copied from the old location keep the time they were made
+                        && (request.resource.data.createdAt == request.time || isMoving(fleetId));
           // Authors can fix their own entry for a day; after that it's the record.
           allow update: if isManager(fleetId) || (
             isMember(fleetId)

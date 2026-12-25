@@ -4,16 +4,18 @@
 
 **Live app:** [wrenchtron.com](https://wrenchtron.com) · [Demo (no login required)](https://wrenchtron.com/demo)
 
-A vehicle maintenance tracker for mixed fleets — cars, trucks, ATVs, mowers, snowblowers, boats. Tracks service history, calculates what's due next, and surfaces NHTSA safety recalls automatically.
+A maintenance log for every vehicle you look after, from two cars and a mower to a yard of delivery vans. Tracks service history with photos, works out what's due next, and surfaces NHTSA safety recalls.
 
 ---
 
 ## Features
 
-- **Multi-vehicle fleet** — 8 vehicle types, each with type-appropriate service intervals and fields
+- **One garage at any size** — cards for a handful of vehicles, a searchable table with sites and status for a lot of them
+- **Shared** — invite people as managers or members; everyone logs from their own phone
+- **8 vehicle types**, each with type-appropriate service intervals and fields; paste a list to import
 - **Smart service scheduling** — mileage-based, time-based, seasonal, and calendar-month intervals; composite (whichever comes first) also supported
-- **Maintenance history** — full log with cost tracking, receipt photo uploads, and typed detail sub-forms per service type (oil change, tires, brakes, etc.)
-- **Maintenance Hub** — cross-fleet overview of everything overdue, due soon, and upcoming; timeline view
+- **Maintenance history** — several services per visit, with cost, labelled photos, and typed details (oil change, tires, brakes, etc.); CSV export
+- **Maintenance Hub** — everything overdue, due soon, and upcoming; timeline view
 - **NHTSA recall integration** — automatic recall lookup by make, model, and year on every road vehicle's detail page
 - **Projected mileage** — estimates next-service dates based on annual mileage rate
 - **PWA** — installable on iOS and Android, with offline Firestore persistence via IndexedDB
@@ -27,9 +29,9 @@ A vehicle maintenance tracker for mixed fleets — cars, trucks, ATVs, mowers, s
 |---|---|
 | Framework | Next.js 15, App Router, `output: 'export'` (fully static) |
 | Styling | Tailwind CSS v4 |
-| Auth | Firebase Authentication (Google sign-in) |
+| Auth | Firebase Authentication (Google or an email link) |
 | Database | Firestore (client SDK, real-time subscriptions) |
-| Storage | Firebase Cloud Storage (vehicle photos, receipt scans) |
+| Storage | Firebase Cloud Storage (vehicle and service photos) |
 | PWA | @serwist/next (service worker + offline cache) |
 | Hosting | Firebase Hosting (free tier) |
 
@@ -43,6 +45,8 @@ A vehicle maintenance tracker for mixed fleets — cars, trucks, ATVs, mowers, s
 
 **Lazy Firebase initialization** — `getAuth()`, `getFirestore()`, etc. are called inside getter functions in `src/lib/firebase/config.ts`, never at module top level. This prevents prerender-time crashes during `next build`.
 
+**One data shape** — households and fleets are the same thing, a garage. The data model, security rules, scaling approach and the one-time move of old household data are in [GARAGES.md](GARAGES.md).
+
 **Separation of concerns:**
 ```
 src/lib/firebase/   ← pure SDK calls, not React-aware
@@ -52,7 +56,7 @@ src/utils/          ← pure functions (interval calculation, vehicle formatting
 src/types/          ← TypeScript interfaces (Vehicle, MaintenanceLog, ServiceInterval)
 ```
 
-**Real-time subscriptions** — `subscribeToVehicles()` and `subscribeToMaintenanceLogs()` return Firestore unsubscribe functions. Hooks return the unsubscribe from `useEffect` cleanup. State updates go through subscription callbacks, not direct `setState` in effect bodies (enforced by ESLint).
+**Real-time subscriptions** — `subscribeToVehicles()` and `subscribeToLogs()` return Firestore unsubscribe functions. Hooks return the unsubscribe from `useEffect` cleanup. State updates go through subscription callbacks, not direct `setState` in effect bodies (enforced by ESLint).
 
 **Service interval engine** (`src/utils/maintenance.ts`) — calculates overdue/due-soon/upcoming status for each interval type, handles projected mileage, seasonal gating, and component-based life tracking. Fully pure — no React, no Firebase, easy to unit test.
 
@@ -69,17 +73,19 @@ src/
   app/                  # Pages (static export, all client-rendered)
   components/
     auth/               # ProtectedRoute, sign-in
-    dashboard/          # ActionableItems, fleet overview cards
-    layout/             # AppHeader (shared by garage, fleet, public pages), NavBar, AppShell, ThemeToggle
-    maintenance/        # Log list, form, typed sub-forms, receipt upload
+    dashboard/          # Hub panels
+    demo/               # The sample garages (same screens, data in the page)
+    garage/             # GarageProvider, the board (cards/table), history, photos, status
+    layout/             # AppHeader (app, demos, public pages), NavBar, AppShell, ThemeToggle
+    maintenance/        # Log form, edit form, typed sub-forms, photo picker
     ui/                 # Toast, ConfirmDialog, LoadingSpinner
     vehicles/           # Detail view, form, photo upload, service panels
-  hooks/                # useAuth, useVehicles, useMaintenanceLogs, useActionableItems, useRecalls
+  hooks/                # useAuth, useGarageDue, useVehicleLogs, useVehiclePhoto, useRecalls
   lib/
-    firebase/           # config, auth, firestore, storage
+    firebase/           # config, auth, garage, firestore (vehicles, logs), moveGarage, storage
     image/              # Client-side compression before upload
-    validation/         # Zod schemas for vehicle and maintenance forms
-  types/                # firestore.ts (Vehicle, ServiceInterval), maintenance.ts
+    validation/         # Zod schema for the vehicle form
+  types/                # firestore.ts (Vehicle, ServiceInterval), garage.ts, maintenance.ts
   utils/                # maintenance.ts (interval engine), vehicleUtils.ts
 ```
 
@@ -90,15 +96,22 @@ src/
 | Path | Description |
 |---|---|
 | `/` | Landing page (redirects to `/vehicles` if signed in) |
-| `/login` | Google sign-in |
-| `/demo` | Read-only demo with sample data (no login required) |
-| `/vehicles` | Fleet overview with inline service status |
+| `/login` | Google or email-link sign-in |
+| `/demo` | Sample household (no login required) |
+| `/demo/fleet` | Sample delivery company, 80 vans |
+| `/vehicles` | The garage: cards or table, with what's due |
 | `/vehicles/new` | Add vehicle |
+| `/vehicles/import` | Paste a list of vehicles |
+| `/vehicles/archived` | Archived vehicles |
 | `/vehicles/detail?id=xxx` | Vehicle detail, maintenance history, service schedule, recalls |
 | `/vehicles/edit?id=xxx` | Edit vehicle |
 | `/maintenance/new?vehicleId=xxx` | Log a service |
 | `/maintenance/edit?logId=xxx&vehicleId=xxx` | Edit a log entry |
-| `/hub` | Maintenance Hub — cross-fleet schedule and timeline |
+| `/hub` | Hub — everything due, and a timeline |
+| `/people` | Members, invites, garage name and sites |
+| `/garage/new` | Start another garage |
+| `/join?g=xxx` | Accept an invite |
+| `/fleet/*` | Redirects from old links |
 | `/about` | PWA install guide + contact |
 
 ---
@@ -118,5 +131,7 @@ npm install
 npm run dev        # dev server at localhost:3000
 npm run build      # static export to out/
 npm run lint       # ESLint check
+npm test           # unit tests
+npm run test:rules # security rules, on the Firebase emulators
 firebase deploy    # deploy to Firebase Hosting
 ```

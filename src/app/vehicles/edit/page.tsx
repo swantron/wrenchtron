@@ -1,35 +1,36 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { AppShell } from "@/components/layout/AppShell";
-import { EditVehicleView } from "@/components/vehicles/EditVehicleView";
-import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { useSearchParams } from "next/navigation";
+import { GaragePage } from "@/components/garage/GarageGate";
+import { useGarage } from "@/components/garage/GarageProvider";
+import { ManagersOnly } from "@/components/garage/ManagersOnly";
+import { BackLink } from "@/components/layout/BackLink";
+import { VehicleForm } from "@/components/vehicles/VehicleForm";
 
-function EditVehicleContent() {
-  const searchParams = useSearchParams();
-  const vehicleId = searchParams.get("id");
-
-  if (!vehicleId) {
-    return (
-      <div className="py-12 text-center">
-        <p className="text-stone-500">No vehicle selected.</p>
-      </div>
-    );
-  }
-
-  return <EditVehicleView vehicleId={vehicleId} />;
+function EditVehicle() {
+  const vehicleId = useSearchParams().get("id");
+  const { vehicles } = useGarage();
+  const vehicle = vehicles?.find((v) => v.id === vehicleId);
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+      <BackLink href={vehicle ? `/vehicles/detail?id=${vehicle.id}` : "/vehicles"}>{vehicle?.name ?? "Garage"}</BackLink>
+      <h1 className="mb-6 mt-2 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">
+        {vehicle ? "Edit vehicle" : "That vehicle isn't in this garage"}
+      </h1>
+      {vehicle && <VehicleForm key={vehicle.id} vehicle={vehicle} />}
+    </div>
+  );
 }
 
 export default function EditVehiclePage() {
   return (
-    <ProtectedRoute>
-      <AppShell>
-        <Suspense fallback={<div className="flex justify-center py-12"><LoadingSpinner /></div>}>
-          <EditVehicleContent />
+    <GaragePage>
+      <ManagersOnly>
+        <Suspense>
+          <EditVehicle />
         </Suspense>
-      </AppShell>
-    </ProtectedRoute>
+      </ManagersOnly>
+    </GaragePage>
   );
 }

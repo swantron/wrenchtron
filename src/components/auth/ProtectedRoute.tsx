@@ -11,7 +11,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!loading && !user) {
-      // Come back here after signing in (e.g. /fleet, not the household garage)
+      // Come back here after signing in (an invite link, a vehicle)
       const next = window.location.pathname + window.location.search;
       router.push(`/login?next=${encodeURIComponent(next)}`);
     }

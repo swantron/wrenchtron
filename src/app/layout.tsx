@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { GarageProvider } from "@/components/garage/GarageProvider";
 
 export const metadata: Metadata = {
   // Lets link previews resolve relative image paths
   metadataBase: new URL("https://wrenchtron.com"),
   title: "Wrenchtron",
   description:
-    "A maintenance log for your vehicles and a small fleet. See what's due, try the demo, and start on your own.",
+    "A maintenance log for every vehicle you look after, from the family car to a fleet of vans. See what's due, with photos of the work.",
   // public/manifest.json. A manifest.ts route does not work with static export.
   manifest: "/manifest.json",
   appleWebApp: {
@@ -60,7 +61,9 @@ export default function RootLayout({
         <AuthProvider>
           <ChunkLoadErrorHandler />
           <ThemeProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              <GarageProvider>{children}</GarageProvider>
+            </ToastProvider>
           </ThemeProvider>
         </AuthProvider>
       </body>

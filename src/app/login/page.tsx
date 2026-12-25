@@ -10,8 +10,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** Only same-site paths — never an open redirect to another host. */
 function safeNext(next: string | null): string {
-  // No destination: "/" picks the garage or the fleet
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/vehicles";
 }
 
 function readNext(): string {
@@ -40,12 +39,7 @@ export default function LoginPage() {
 
   // Client-only facts about the URL; the static prerender sees neither.
   const isLink = useSyncExternalStore(subscribeNoop, () => isEmailSignInLink(window.location.href), () => false);
-  const joining = useSyncExternalStore(subscribeNoop, () => readNext().startsWith("/fleet/join"), () => false);
-  const fleetDest = useSyncExternalStore(
-    subscribeNoop,
-    () => readNext().startsWith("/fleet") || readNext().startsWith("/demo/fleet"),
-    () => false
-  );
+  const joining = useSyncExternalStore(subscribeNoop, () => /^\/(join|fleet\/join)/.test(readNext()), () => false);
 
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -120,7 +114,7 @@ export default function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={fleetDest ? "you@company.com" : "you@example.com"}
+              placeholder="you@example.com"
               required
               className={inputClass}
             />
@@ -176,7 +170,7 @@ export default function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={fleetDest ? "you@company.com" : "you@example.com"}
+              placeholder="you@example.com"
               required
               className={inputClass}
             />
@@ -197,17 +191,15 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <Logo className="mx-auto mb-4 h-16 w-16" />
           <h1 className="text-lg font-semibold text-stone-900 dark:text-white">
-            {joining ? "Join your fleet" : fleetDest ? "Sign in to your fleet" : "Sign in to your garage"}
+            {joining ? "Join a garage" : "Sign in to your garage"}
           </h1>
           <p className="mt-1 text-balance text-sm text-stone-500 dark:text-stone-400">
             {joining
               ? "Use the email address your invite was sent to"
-              : fleetDest
-              ? "See every van, and the proof of the work."
-              : "See what’s due across the vehicles you own."}
+              : "See what’s due on every vehicle you look after."}
           </p>
           <p className="mt-3 text-balance text-sm text-stone-500 dark:text-stone-400">
-            Google or an email link. A garage is visible only to you. A fleet is visible only to its members.
+            Google or an email link. A garage is visible only to you and the people you invite.
           </p>
         </div>
         {body}

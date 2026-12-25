@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { FleetDemo } from "@/components/fleet/FleetDemo";
-import { FleetPitch } from "@/components/fleet/FleetPitch";
+import { SampleGarage } from "@/components/demo/SampleGarage";
+import { SamplePitch } from "@/components/demo/SamplePitch";
 
 const TITLE = "Van maintenance log with photo proof — Wrenchtron";
 const DESCRIPTION =
-  "Know what was done to every van, and see the proof: photo-verified maintenance across every site. Try the sample fleet, or start your own.";
+  "Know what was done to every van, and see the proof: photo-verified maintenance across every site. Try it on 80 sample vans, or start your own.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
 
 export default function FleetDemoPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-paper"><FleetPitch standalone /></div>}>
-      <FleetDemo />
+    <Suspense fallback={<div className="min-h-screen bg-paper"><SamplePitch sample="delivery" /></div>}>
+      <SampleGarage sample="delivery" />
     </Suspense>
   );
 }

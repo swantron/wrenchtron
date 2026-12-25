@@ -11,12 +11,15 @@ export interface HeaderTab {
 export const PRIMARY_BUTTON =
   "inline-flex min-h-11 items-center whitespace-nowrap rounded bg-stone-900 px-4 text-sm font-medium text-white hover:bg-accent dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
 
+export const SECONDARY_BUTTON =
+  "inline-flex min-h-11 items-center whitespace-nowrap rounded border border-stone-300 px-4 text-sm font-medium text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300";
+
 const HEADER_LINK =
   "min-h-11 items-center whitespace-nowrap text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline dark:text-stone-300 dark:hover:text-white";
 /** Text link in the header. Phones only have room for the main action, so these start at `sm`. */
 export const SECONDARY_LINK = `hidden sm:inline-flex ${HEADER_LINK}`;
 
-/** The one header: garage, fleet, both demos, and the public pages. */
+/** The one header: the app, the demos, and the public pages. */
 export function AppHeader({
   home,
   context,
@@ -25,7 +28,7 @@ export function AppHeader({
 }: {
   /** Where the logo goes */
   home: string;
-  /** Beside the logo: the fleet's name, or a fleet switcher */
+  /** Beside the logo: which garage this is, or a switcher */
   context?: React.ReactNode;
   tabs?: HeaderTab[];
   /** Actions on the right, before the theme toggle */

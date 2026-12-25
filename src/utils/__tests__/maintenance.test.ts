@@ -63,6 +63,11 @@ function makeLog(overrides: Partial<MaintenanceLog> = {}): MaintenanceLog {
 // ---- calculateProjectedMileage ----
 
 describe("calculateProjectedMileage", () => {
+  it("copes with a save the server hasn't stamped yet", () => {
+    const vehicle = { currentMileage: 30000, estimatedAnnualMileage: 12000, updatedAt: null } as unknown as Vehicle;
+    expect(calculateProjectedMileage(vehicle)).toBe(30000);
+  });
+
   it("returns currentMileage when no estimatedAnnualMileage", () => {
     const vehicle = makeVehicle({ currentMileage: 30000 });
     expect(calculateProjectedMileage(vehicle)).toBe(30000);
@@ -522,7 +527,7 @@ describe("mileage interval with no service history", () => {
     }
   });
 
-  it("still applies the time limit of a composite interval from when the vehicle was added", () => {
+  it("never calls a service overdue when nothing was ever logged, however long ago the vehicle was added", () => {
     const vehicle = makeVehicle({
       currentMileage: 187432,
       createdAt: ts(monthsAgo(8)),
@@ -531,7 +536,9 @@ describe("mileage interval with no service history", () => {
       ],
     });
     const [item] = calculateActionItems(vehicle, []);
-    expect(item.status).toBe("overdue");
+    expect(item.status).toBe("upcoming");
+    expect(item.reason).toMatch(/No record yet/);
+    expect(item.remainingDays).toBeUndefined();
     expect(item.remainingMiles).toBeUndefined();
   });
 });

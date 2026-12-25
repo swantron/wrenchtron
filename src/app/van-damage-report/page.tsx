@@ -28,7 +28,7 @@ export default function Page() {
       <H2>How it works in Wrenchtron</H2>
       <p>
         A tech or manager opens the van on their phone and logs a damage report with photos. If the van shouldn&apos;t
-        run, it&apos;s marked down with the note, and it shows at the top of the fleet board until someone fixes it.
+        run, it&apos;s marked down with the note, and it shows at the top of the list until someone fixes it.
         If a report was logged by mistake, deleting it puts the van&apos;s status back the way it was.
       </p>
       <p>
@@ -40,7 +40,7 @@ export default function Page() {
       <H2>Part of the maintenance log</H2>
       <p>
         Damage reports are one piece of <A href="/van-fleet-maintenance">maintenance tracking for a delivery fleet</A>.
-        Open the <A href="/demo/fleet">fleet demo</A> to see a van that&apos;s down with a damage report.
+        Open the <A href="/demo/fleet">demo</A> to see a van that&apos;s down with a damage report.
       </p>
     </GuidePage>
   );

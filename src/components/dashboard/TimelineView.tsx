@@ -1,11 +1,13 @@
 import { ActionItem, nextDueDate } from "@/utils/maintenance";
 import Link from "next/link";
+import { ShowMore } from "@/components/ui/ShowMore";
 import { useMemo } from "react";
 
 interface TimelineViewProps {
     items: ActionItem[];
-    /** Sample data: no Log Service buttons. */
-    readOnly?: boolean;
+    /** Sample data: no Log service buttons. */
+    /** Where logging an item goes. */
+    hrefFor: (item: ActionItem) => string;
 }
 
 interface TimelineGroup {
@@ -16,7 +18,7 @@ interface TimelineGroup {
     folded?: boolean;
 }
 
-export function TimelineView({ items, readOnly = false }: TimelineViewProps) {
+export function TimelineView({ items, hrefFor }: TimelineViewProps) {
     const groups = useMemo(() => {
         const overdue: ActionItem[] = [];
         const upcoming: Record<string, ActionItem[]> = {};
@@ -113,7 +115,7 @@ export function TimelineView({ items, readOnly = false }: TimelineViewProps) {
                                 <span aria-hidden className="text-sm transition-transform group-open/fold:rotate-180">▾</span>
                             </summary>
                             <div className="mt-4">
-                                <TimelineCards items={group.items} readOnly={readOnly} />
+                                <TimelineCards items={group.items} hrefFor={hrefFor} />
                             </div>
                         </details>
                     ) : (
@@ -121,7 +123,7 @@ export function TimelineView({ items, readOnly = false }: TimelineViewProps) {
                             <h3 className={`mb-4 text-lg font-semibold ${group.isOverdue ? "text-red-600 dark:text-red-400" : "text-stone-900 dark:text-white"}`}>
                                 {group.title}
                             </h3>
-                            <TimelineCards items={group.items} readOnly={readOnly} />
+                            <TimelineCards items={group.items} hrefFor={hrefFor} />
                         </>
                     )}
                 </div>
@@ -130,10 +132,10 @@ export function TimelineView({ items, readOnly = false }: TimelineViewProps) {
     );
 }
 
-function TimelineCards({ items, readOnly }: { items: ActionItem[]; readOnly: boolean }) {
+function TimelineCards({ items, hrefFor }: { items: ActionItem[]; hrefFor: (item: ActionItem) => string }) {
     return (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => (
+            <ShowMore items={items}>{(item) => (
                 <div
                     key={item.id}
                     className="group relative flex flex-col justify-between rounded-lg border border-stone-200 bg-white p-4 transition-all hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-500"
@@ -160,18 +162,16 @@ function TimelineCards({ items, readOnly }: { items: ActionItem[]; readOnly: boo
                         )}
                     </div>
 
-                    {!readOnly && (
                     <div className="mt-4 pt-4 border-t border-stone-100 dark:border-stone-700/50">
                         <Link
-                            href={`/maintenance/new?vehicleId=${item.vehicleId}&type=${item.targetMaintenanceType ?? item.serviceName.toLowerCase().replace(/ /g, "_")}`}
+                            href={hrefFor(item)}
                             className="flex min-h-11 w-full items-center justify-center rounded-lg bg-stone-50 text-xs font-semibold text-stone-600 transition-colors hover:bg-stone-100 dark:bg-stone-700/50 dark:text-stone-300 dark:hover:bg-stone-700"
                         >
-                            Log Service
+                            Log service
                         </Link>
                     </div>
-                    )}
                 </div>
-            ))}
+            )}</ShowMore>
         </div>
     );
 }

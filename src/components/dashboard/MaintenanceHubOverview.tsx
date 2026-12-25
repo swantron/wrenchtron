@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { ShowMore } from "@/components/ui/ShowMore";
 import type { ActionItem } from "@/utils/maintenance";
 
 interface MaintenanceHubOverviewProps {
   actionItems: ActionItem[];
-  /** Sample data: logging goes to sign-in. */
-  readOnly?: boolean;
+  /** Where logging an item goes. */
+  hrefFor: (item: ActionItem) => string;
 }
 
 function formatSupplyLine(item: ActionItem): string | null {
@@ -23,15 +24,7 @@ function formatSupplyLine(item: ActionItem): string | null {
   return parts.length ? parts.join(" · ") : null;
 }
 
-function logHref(item: ActionItem, readOnly: boolean): string {
-  if (readOnly) return "/login";
-  const type = item.targetMaintenanceType;
-  const query = new URLSearchParams({ vehicleId: item.vehicleId });
-  if (type) query.set("type", type);
-  return `/maintenance/new?${query.toString()}`;
-}
-
-export function MaintenanceHubOverview({ actionItems, readOnly = false }: MaintenanceHubOverviewProps) {
+export function MaintenanceHubOverview({ actionItems, hrefFor }: MaintenanceHubOverviewProps) {
   const overdue = actionItems.filter((i) => i.status === "overdue");
   const dueSoon = actionItems.filter((i) => i.status === "due_soon");
   // A schedule with nothing logged is setup, not a healthy upcoming service.
@@ -56,7 +49,8 @@ export function MaintenanceHubOverview({ actionItems, readOnly = false }: Mainte
   return (
     <div className="space-y-8">
       <div>
-        {attentionCount === 0 && (
+        {/* Green only means something once there are records to go by */}
+        {attentionCount === 0 && actionItems.some((i) => i.lastLog) && (
           <div className="rounded-lg border border-green-200 bg-green-50 p-6 text-center dark:border-green-800/50 dark:bg-green-900/20">
             <p className="text-sm font-semibold text-green-700 dark:text-green-400">
               Nothing overdue or due soon
@@ -64,10 +58,10 @@ export function MaintenanceHubOverview({ actionItems, readOnly = false }: Mainte
           </div>
         )}
 
-        {overdue.length > 0 && <ScheduleSection label="Overdue" items={overdue} readOnly={readOnly} />}
+        {overdue.length > 0 && <ScheduleSection label="Overdue" items={overdue} hrefFor={hrefFor} />}
         {dueSoon.length > 0 && (
           <div className={overdue.length > 0 ? "mt-6" : ""}>
-            <ScheduleSection label="Due soon" items={dueSoon} readOnly={readOnly} />
+            <ScheduleSection label="Due soon" items={dueSoon} hrefFor={hrefFor} />
           </div>
         )}
       </div>
@@ -84,7 +78,7 @@ export function MaintenanceHubOverview({ actionItems, readOnly = false }: Mainte
             Log the last time each was done to start the clock.
           </p>
           <div className="divide-y divide-stone-100 border-t border-stone-100 dark:divide-stone-700/50 dark:border-stone-800">
-            {needsLog.map((item) => (
+            <ShowMore items={needsLog}>{(item) => (
               <div key={item.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="h-2 w-2 shrink-0 rounded-full bg-stone-300 dark:bg-stone-600" />
                 <div className="min-w-0 flex-1">
@@ -92,13 +86,13 @@ export function MaintenanceHubOverview({ actionItems, readOnly = false }: Mainte
                   <p className="text-xs leading-snug text-stone-500 dark:text-stone-400">{item.vehicleName}</p>
                 </div>
                 <Link
-                  href={logHref(item, readOnly)}
+                  href={hrefFor(item)}
                   className="inline-flex min-h-11 shrink-0 items-center rounded px-3 text-sm font-semibold text-stone-600 hover:bg-stone-50 dark:text-stone-300 dark:hover:bg-stone-700"
                 >
-                  {readOnly ? "Sign in to log" : "Log the last one"}
+                  Log the last one
                 </Link>
               </div>
-            ))}
+            )}</ShowMore>
           </div>
         </details>
       )}
@@ -106,10 +100,10 @@ export function MaintenanceHubOverview({ actionItems, readOnly = false }: Mainte
       {supplyByVehicle.size > 0 && (
         <div>
           <h2 className="mb-4 text-sm font-semibold text-stone-400">
-            What You&apos;ll Need
+            What you&apos;ll need
           </h2>
           <div className="space-y-4">
-            {Array.from(supplyByVehicle.values()).map(({ vehicleName, items }) => (
+            <ShowMore items={Array.from(supplyByVehicle.values())} step={10}>{({ vehicleName, items }) => (
               <div key={vehicleName} className="rounded-lg border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
                 <p className="mb-3 text-xs font-semibold text-stone-400">{vehicleName}</p>
                 <div className="space-y-2">
@@ -127,7 +121,7 @@ export function MaintenanceHubOverview({ actionItems, readOnly = false }: Mainte
                   })}
                 </div>
               </div>
-            ))}
+            )}</ShowMore>
           </div>
         </div>
       )}
@@ -135,12 +129,12 @@ export function MaintenanceHubOverview({ actionItems, readOnly = false }: Mainte
   );
 }
 
-function ScheduleSection({ label, items, readOnly }: { label: string; items: ActionItem[]; readOnly: boolean }) {
+function ScheduleSection({ label, items, hrefFor }: { label: string; items: ActionItem[]; hrefFor: (item: ActionItem) => string }) {
   return (
     <div>
       <p className="mb-2 text-xs font-semibold text-stone-400">{label}</p>
       <div className="divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white dark:divide-stone-700/50 dark:border-stone-800 dark:bg-stone-900">
-        {items.map((item) => {
+        <ShowMore items={items}>{(item) => {
           const dot = item.status === "overdue" ? "bg-red-500" : "bg-amber-500";
           return (
             <div key={item.id} className="flex items-center gap-3 px-4 py-3">
@@ -152,14 +146,14 @@ function ScheduleSection({ label, items, readOnly }: { label: string; items: Act
                 </p>
               </div>
               <Link
-                href={logHref(item, readOnly)}
+                href={hrefFor(item)}
                 className="inline-flex min-h-11 shrink-0 items-center rounded bg-stone-100 px-3 text-sm font-semibold text-stone-900 hover:bg-stone-200 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700"
               >
-                {readOnly ? "Sign in to log" : "Log Service"}
+                Log service
               </Link>
             </div>
           );
-        })}
+        }}</ShowMore>
       </div>
     </div>
   );

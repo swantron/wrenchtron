@@ -1,53 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import { hasFleetMembership } from "@/lib/firebase/fleet";
+import { useGarage } from "@/components/garage/GarageProvider";
 import { AccountMenu } from "./AccountMenu";
-import { AppHeader, PRIMARY_BUTTON, SECONDARY_LINK } from "./AppHeader";
+import { AppHeader, PRIMARY_BUTTON } from "./AppHeader";
 
-function useInFleet(uid: string | undefined): boolean {
-  const [fleetUid, setFleetUid] = useState<string | null>(null);
-  useEffect(() => {
-    if (!uid) return;
-    let active = true;
-    hasFleetMembership(uid).then(
-      (inFleet) => active && setFleetUid(inFleet ? uid : null),
-      () => {}
-    );
-    return () => {
-      active = false;
-    };
-  }, [uid]);
-  return !!uid && fleetUid === uid;
+/** Which garage you're in, and a way to switch when you belong to several. */
+function GarageName() {
+  const { memberships, garageId, garage, setActiveGarage } = useGarage();
+  const router = useRouter();
+  const pathname = usePathname();
+  if (memberships.length < 2) return null;
+  return (
+    <select
+      value={garageId ?? ""}
+      onChange={(e) => {
+        setActiveGarage(e.target.value);
+        // A vehicle's page means nothing in another garage
+        if (!/^\/(vehicles|hub|people)$/.test(pathname)) router.push("/vehicles");
+      }}
+      aria-label="Switch garage"
+      className="min-h-9 min-w-0 truncate rounded border border-stone-300 bg-white px-2 text-sm dark:border-stone-700 dark:bg-stone-900"
+    >
+      {memberships.map((m) => (
+        <option key={m.fleetId} value={m.fleetId}>
+          {m.fleetId === garageId && garage ? garage.name : m.fleetName || "Garage"}
+        </option>
+      ))}
+    </select>
+  );
 }
 
-export function NavBar({ isDemo, demoActiveTab = "garage" }: { isDemo?: boolean; demoActiveTab?: string }) {
+export function NavBar() {
   const { user, loading } = useAuth();
   const pathname = usePathname();
-  const inFleet = useInFleet(isDemo ? undefined : user?.uid);
-
-  if (isDemo) {
-    return (
-      <AppHeader
-        home="/"
-        tabs={[
-          { href: "/demo?tab=garage", label: "Garage", active: demoActiveTab === "garage" },
-          { href: "/demo?tab=hub", label: "Hub", active: demoActiveTab === "hub" },
-          { href: "/demo/fleet", label: "Fleet", active: false },
-        ]}
-      >
-        <Link href="/about" className={SECONDARY_LINK}>
-          About
-        </Link>
-        <Link href="/login" className={PRIMARY_BUTTON}>
-          Sign in
-        </Link>
-      </AppHeader>
-    );
-  }
 
   if (!user) {
     return (
@@ -64,10 +52,11 @@ export function NavBar({ isDemo, demoActiveTab = "garage" }: { isDemo?: boolean;
   return (
     <AppHeader
       home="/vehicles"
+      context={<GarageName />}
       tabs={[
-        { href: "/vehicles", label: "Garage", active: pathname.startsWith("/vehicles") },
+        { href: "/vehicles", label: "Garage", active: /^\/(vehicles|maintenance)/.test(pathname) },
         { href: "/hub", label: "Hub", active: pathname.startsWith("/hub") },
-        ...(inFleet ? [{ href: "/fleet", label: "Fleet", active: false }] : []),
+        { href: "/people", label: "People", active: pathname.startsWith("/people") },
       ]}
     >
       <AccountMenu name={user.displayName || user.email || "Account"} />

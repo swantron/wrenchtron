@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader, PRIMARY_BUTTON } from "@/components/layout/AppHeader";
 
-/** Static, crawlable pages written for one search each. They link into the fleet demo. */
+/** Static, crawlable pages written for one search each. They link into the delivery demo. */
 
 export const GUIDES = [
   { href: "/van-fleet-maintenance", label: "Delivery van fleets" },
@@ -41,7 +41,7 @@ export function GuidePage({ children }: { children: React.ReactNode }) {
         <article className="guide space-y-5 text-lg leading-relaxed text-stone-700 dark:text-stone-300">{children}</article>
 
         <section className="mt-14 rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-8">
-          <h2 className="text-2xl font-semibold text-stone-900 dark:text-white">See it on a sample fleet</h2>
+          <h2 className="text-2xl font-semibold text-stone-900 dark:text-white">See it with 80 vans</h2>
           <p className="mt-2 text-stone-600 dark:text-stone-400">
             The demo is a made-up delivery company with vans that are down, overdue, and due soon. Tap a van to see
             every visit, with the photos. No sign-up, no call.
@@ -51,13 +51,13 @@ export function GuidePage({ children }: { children: React.ReactNode }) {
               href="/demo/fleet"
               className="inline-flex min-h-11 items-center rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-5 font-semibold dark:hover:bg-accent dark:hover:text-white"
             >
-              Open the fleet demo
+              Open the demo
             </Link>
             <Link
-              href="/login?next=/fleet/new"
+              href="/login?next=/garage/new"
               className="inline-flex min-h-11 items-center rounded border border-stone-300 bg-white px-5 font-semibold text-stone-800 hover:bg-stone-50 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-200"
             >
-              Start a fleet
+              Start your garage
             </Link>
           </div>
         </section>

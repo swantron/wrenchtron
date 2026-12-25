@@ -1,36 +1,33 @@
 "use client";
 
-import Link from "next/link";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { AppShell } from "@/components/layout/AppShell";
-import { VehicleList } from "@/components/vehicles/VehicleList";
+import { GaragePage } from "@/components/garage/GarageGate";
+import { useGarage } from "@/components/garage/GarageProvider";
+import { BackLink } from "@/components/layout/BackLink";
+import { VehicleCard } from "@/components/vehicles/VehicleCard";
+
+function Archived() {
+  const { archived } = useGarage();
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <BackLink href="/vehicles">Garage</BackLink>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">Archived</h1>
+      <p className="mb-8 mt-1 text-sm text-stone-500 dark:text-stone-400">
+        Vehicles you no longer have. Their history stays. Open one to restore it.
+      </p>
+      {archived.length === 0 && <p className="text-stone-600 dark:text-stone-300">Nothing archived.</p>}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {archived.map((vehicle) => (
+          <VehicleCard key={vehicle.id} vehicle={vehicle} href={`/vehicles/detail?id=${vehicle.id}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function ArchivedVehiclesPage() {
   return (
-    <ProtectedRoute>
-      <AppShell>
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-white">
-                Archived
-              </h1>
-              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-                Vehicles you no longer own — history preserved
-              </p>
-            </div>
-            <Link
-              href="/vehicles"
-              className="rounded border border-stone-200 inline-flex min-h-11 items-center px-4 text-sm font-semibold text-stone-700 transition-all hover:bg-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
-            >
-              Back to Garage
-            </Link>
-          </div>
-          <div className="mt-6">
-            <VehicleList archived />
-          </div>
-        </div>
-      </AppShell>
-    </ProtectedRoute>
+    <GaragePage>
+      <Archived />
+    </GaragePage>
   );
 }

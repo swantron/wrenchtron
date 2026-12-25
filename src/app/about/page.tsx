@@ -18,13 +18,13 @@ export default function AboutPage() {
                         <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-stone-600 dark:text-stone-300">
                             <p>
                                 Wrenchtron keeps the service history for everything you own,
-                                and tells you what&apos;s due. One app covers a household garage
-                                and a delivery fleet.
+                                and tells you what&apos;s due. It&apos;s the same app for two cars and a
+                                mower or a yard of delivery vans.
                             </p>
                             <p>
                                 You sign in with Google or an email link. Records, photos, and receipts stay
                                 on Google&apos;s infrastructure, encrypted in transit and at rest.
-                                A garage is visible only to you. A fleet is visible only to its members.
+                                A garage is visible only to you and the people you invite.
                             </p>
                         </div>
                     </section>

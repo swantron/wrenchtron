@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import { useGarage } from "@/components/garage/GarageProvider";
+import { useToast } from "@/components/ui/Toast";
+import { SEVERE_ANNUAL_MILES, severeDuty } from "@/data/schedulePresets";
 import { useRouter } from "next/navigation";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
-import { addVehicle, updateVehicle } from "@/lib/firebase/firestore";
+import { addVehicles, newVehicleId, updateVehicle, type NewVehicle } from "@/lib/firebase/firestore";
 import { uploadVehiclePhoto } from "@/lib/firebase/storage";
-import { compressImage } from "@/lib/image/compress";
 import type { Vehicle, VehicleType, Powertrain } from "@/types/firestore";
 import { VehiclePhotoUpload } from "./VehiclePhotoUpload";
 import { tracksMileage, isRoadVehicle } from "@/utils/vehicleUtils";
@@ -63,12 +64,16 @@ const MODEL_PLACEHOLDERS: Partial<Record<VehicleType, string>> = {
   boat: "e.g. 115 HP, 9.9",
 };
 
+const SELECT =
+  "mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm font-normal focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent";
+
 interface VehicleFormProps {
   vehicle?: Vehicle;
 }
 
 export function VehicleForm({ vehicle }: VehicleFormProps) {
-  const { user } = useAuth();
+  const { garageId, garage } = useGarage();
+  const { showToast } = useToast();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -103,7 +108,9 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
   const [estimatedAnnualMileage, setEstimatedAnnualMileage] = useState(
     vehicle?.estimatedAnnualMileage?.toString() ?? ""
   );
-  const [photoPath, setPhotoPath] = useState(vehicle?.photoPath ?? "");
+  const [siteId, setSiteId] = useState(vehicle?.siteId ?? "");
+  // "keep" leaves whatever the vehicle's schedule has become
+  const [schedule, setSchedule] = useState<"keep" | "standard" | "severe">(vehicle ? "keep" : "standard");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [vinDecoding, setVinDecoding] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -202,9 +209,13 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
           : "border-red-500 focus:border-red-500 focus:ring-red-500"
         : "border-stone-300 dark:border-stone-600";
 
+  // An import can leave these empty when the VIN isn't on file. Editing the
+  // plate shouldn't demand a year nobody has.
+  const wasBlank = (key: string) => !!vehicle && !vehicle[key as keyof Vehicle];
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!garageId) return;
 
     const requiresMileage = tracksMileage(type);
     const rawData = {
@@ -229,13 +240,16 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
       const errors: Record<string, string> = {};
       for (const issue of result.error.issues) {
         const key = String(issue.path[0]);
+        if (wasBlank(key) && !rawData[key as keyof typeof rawData]) continue;
         if (!errors[key]) errors[key] = issue.message;
       }
-      if (requiresMileage && !currentMileage) {
+      if (requiresMileage && !currentMileage && !wasBlank("currentMileage")) {
         errors.currentMileage = "Mileage is required";
       }
-      setFieldErrors(errors);
-      return;
+      if (Object.keys(errors).length > 0) {
+        setFieldErrors(errors);
+        return;
+      }
     }
     setFieldErrors({});
 
@@ -244,45 +258,52 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
     setDirty(false);
 
     try {
-      const data: Omit<Vehicle, "id" | "createdAt" | "updatedAt"> = {
-        name,
+      const data: NewVehicle = {
+        name: name.trim(),
         type,
-        year: parseInt(year),
-        make,
-        model,
+        year: parseInt(year) || 0,
+        make: make.trim(),
+        model: model.trim(),
         currentMileage: currentMileage ? parseInt(currentMileage) : 0,
+        estimatedAnnualMileage: estimatedAnnualMileage ? parseInt(estimatedAnnualMileage) : undefined,
+        trim: trim || undefined,
+        engine: engine || undefined,
+        transmission: transmission || undefined,
+        drivetrain: drivetrain || undefined,
+        vin: vin || undefined,
+        licensePlate: licensePlate || undefined,
+        siteId: siteId || undefined,
+        powertrain,
         isActive: true,
       };
-      if (estimatedAnnualMileage) data.estimatedAnnualMileage = parseInt(estimatedAnnualMileage);
-      if (trim) data.trim = trim;
-      if (engine) data.engine = engine;
-      if (transmission) data.transmission = transmission;
-      if (drivetrain) data.drivetrain = drivetrain;
-      if (vin) data.vin = vin;
-      if (licensePlate) data.licensePlate = licensePlate;
-      if (photoPath) data.photoPath = photoPath;
-      data.powertrain = powertrain;
-      if (!vehicle?.id) data.serviceIntervals = starterIntervals({ type, powertrain });
-
-      if (vehicle?.id) {
-        await updateVehicle(user.uid, vehicle.id, data);
-        router.push(`/vehicles/detail?id=${vehicle.id}`);
-      } else {
-        const ref = await addVehicle(user.uid, data);
-
-        // If we have a pending photo, upload it now that we have a vehicleId
-        if (pendingFile) {
-          try {
-            const compressed = await compressImage(pendingFile);
-            const path = await uploadVehiclePhoto(user.uid, ref.id, compressed);
-            await updateVehicle(user.uid, ref.id, { photoPath: path });
-          } catch (err) {
-            console.error("Deferred photo upload failed:", err);
-          }
-        }
-
-        router.push(`/vehicles/detail?id=${ref.id}`);
+      if (schedule !== "keep") {
+        const preset = schedule === "severe" && type === "auto" ? severeDuty(powertrain) : null;
+        data.serviceIntervals = preset ? preset.intervals : starterIntervals({ type, powertrain });
+        data.scheduleId = preset?.id;
+        // Only holds services tracked by name, and neither schedule has any
+        data.intervalSummary = {};
+        if (preset && !data.estimatedAnnualMileage) data.estimatedAnnualMileage = SEVERE_ANNUAL_MILES;
       }
+
+      const id = vehicle?.id ?? newVehicleId(garageId);
+      if (pendingFile) {
+        try {
+          const photo = await uploadVehiclePhoto(garageId, id, pendingFile);
+          data.photoPath = photo.path;
+          data.photoUrl = photo.url;
+        } catch (err) {
+          console.error("Photo upload failed:", err);
+          showToast("The photo didn't upload. Everything else is being saved; add the photo again later.", "error");
+        }
+      }
+
+      const sent = vehicle?.id
+        ? await updateVehicle(garageId, id, data)
+        : await addVehicles(garageId, [
+            { id, data: Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined)) as NewVehicle },
+          ]);
+      if (!sent) showToast("Saved on this device. It syncs once you have signal.", "info");
+      router.push(`/vehicles/detail?id=${id}`);
     } catch (err) {
       setError("Failed to save vehicle. Please try again.");
       console.error(err);
@@ -373,7 +394,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             min="1900"
             max="2100"
             className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
-            required
+            required={!wasBlank("year")}
           />
           {fieldErrors.year && <p className="mt-1 text-xs text-red-600">{fieldErrors.year}</p>}
         </div>
@@ -389,7 +410,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             onChange={(e) => setMake(e.target.value)}
             placeholder={MAKE_PLACEHOLDERS[type] ?? "e.g. Toyota"}
             className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
-            required
+            required={!wasBlank("make")}
           />
           {fieldErrors.make && <p className="mt-1 text-xs text-red-600">{fieldErrors.make}</p>}
         </div>
@@ -405,7 +426,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             onChange={(e) => setModel(e.target.value)}
             placeholder={MODEL_PLACEHOLDERS[type] ?? "e.g. Camry"}
             className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
-            required
+            required={!wasBlank("model")}
           />
           {fieldErrors.model && <p className="mt-1 text-xs text-red-600">{fieldErrors.model}</p>}
         </div>
@@ -438,7 +459,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
               onChange={(e) => setCurrentMileage(e.target.value)}
               min="0"
               className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
-              required
+              required={!wasBlank("currentMileage")}
             />
             {fieldErrors.currentMileage && <p className="mt-1 text-xs text-red-600">{fieldErrors.currentMileage}</p>}
           </div>
@@ -470,7 +491,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
           <div className="sm:col-span-2">
             <div className="rounded-lg bg-stone-100 p-3 dark:bg-stone-800">
               <p className="text-sm text-stone-700 dark:text-white">
-                💡 {type === "mower" ? "Mowers" : type === "snowblower" ? "Snowblowers" : "This equipment"} typically don&apos;t track mileage. You can track maintenance by date and service type instead.
+                {type === "mower" ? "Mowers" : type === "snowblower" ? "Snowblowers" : "This equipment"} typically don&apos;t track mileage. You can track maintenance by date and service type instead.
               </p>
             </div>
           </div>
@@ -588,15 +609,35 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
         )}
       </div>
 
-      {user && (
-        <VehiclePhotoUpload
-          userId={user.uid}
-          vehicleId={vehicle?.id}
-          currentPhotoPath={photoPath}
-          onUpload={setPhotoPath}
-          onFileSelect={setPendingFile}
-        />
+      {(!!garage?.sites.length || type === "auto") && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {!!garage?.sites.length && (
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300">
+              Site
+              <select value={siteId} onChange={(e) => setSiteId(e.target.value)} className={SELECT}>
+                <option value="">No site</option>
+                {garage.sites.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {type === "auto" && (
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300">
+              Service schedule
+              <select value={schedule} onChange={(e) => setSchedule(e.target.value as typeof schedule)} className={SELECT}>
+                {vehicle && <option value="keep">Keep the current one</option>}
+                <option value="standard">Standard</option>
+                <option value="severe">Severe duty (delivery, stop-and-go)</option>
+              </select>
+            </label>
+          )}
+        </div>
       )}
+
+      <VehiclePhotoUpload vehicle={vehicle} onFileSelect={setPendingFile} />
 
       <div className="flex gap-3">
         <button
@@ -604,7 +645,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
           disabled={saving}
           className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:hover:bg-accent dark:hover:text-white"
         >
-          {saving ? "Saving..." : vehicle?.id ? "Save" : "Add to Garage"}
+          {saving ? "Saving..." : vehicle?.id ? "Save" : "Add vehicle"}
         </button>
         <button
           type="button"

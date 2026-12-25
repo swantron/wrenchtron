@@ -40,8 +40,8 @@ self.addEventListener("fetch", (event) => {
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   precacheOptions: {
-    // Query strings carry ids (/fleet?van=…, /vehicles/detail?id=…), not
-    // different pages, so /fleet?van=x is served the precached /fleet.
+    // Query strings carry ids (/vehicles/detail?id=…, /join?g=…), not
+    // different pages, so /vehicles/detail?id=x is served the precached /vehicles/detail.
     ignoreURLParametersMatching: [/.*/],
   },
   skipWaiting: true,

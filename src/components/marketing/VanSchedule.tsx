@@ -1,4 +1,4 @@
-import { ELECTRIC_VAN, GAS_SEVERE, type FleetSchedulePreset } from "@/data/fleetSchedules";
+import { ELECTRIC_VAN, GAS_SEVERE, type SchedulePreset } from "@/data/schedulePresets";
 import { A, GuidePage, H1, H2, List } from "./GuidePage";
 
 export interface VanGuide {
@@ -89,7 +89,7 @@ export const VAN_GUIDES: VanGuide[] = [
   },
 ];
 
-function describe(preset: FleetSchedulePreset) {
+function describe(preset: SchedulePreset) {
   return preset.intervals.map((i) => {
     const parts = [
       i.mileageInterval && `every ${i.mileageInterval.toLocaleString("en-US")} miles`,
@@ -99,7 +99,7 @@ function describe(preset: FleetSchedulePreset) {
   });
 }
 
-function ScheduleTable({ preset }: { preset: FleetSchedulePreset }) {
+function ScheduleTable({ preset }: { preset: SchedulePreset }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-base">

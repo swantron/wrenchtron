@@ -1,21 +1,18 @@
-import type { Powertrain, ServiceInterval } from "@/types/firestore";
-import type { MaintenanceType } from "@/types/maintenance";
-import { ELECTRIC_VAN, GAS_SEVERE } from "@/data/fleetSchedules";
+import type { Powertrain, ServiceInterval, VehicleStatus } from "@/types/firestore";
+import type { MaintenanceType, PhotoKind } from "@/types/maintenance";
+import { ELECTRIC_VAN, GAS_SEVERE } from "@/data/schedulePresets";
 import { vinCheckDigit } from "@/utils/vin";
 
 // Synthetic delivery fleet for /demo/fleet. Generated deterministically and
 // anchored to `now` so due/overdue statuses stay realistic whenever it's viewed.
 
 export type FleetLocation = "Bozeman" | "Billings" | "Helena";
-export type VanStatus = "in_service" | "at_shop" | "down";
-export type PhotoKind = "odometer" | "part" | "invoice" | "tire" | "brake" | "damage" | "other";
 
-export interface FleetPhoto {
+/** What to draw where a real photo would be. */
+export interface DrawnPhoto {
   id: string;
   kind: PhotoKind;
   caption: string;
-  /** Optional real image (e.g. /images/demo/fleet/xyz.jpg). Falls back to a rendered illustration. */
-  src?: string;
   mileage?: number;
   brand?: string;
   partNumber?: string;
@@ -30,10 +27,6 @@ export interface FleetPhoto {
 
 export interface FleetLog {
   id: string;
-  /** Logs saved together share one; demo logs have none and group by day and shop. */
-  visitId?: string;
-  /** When it was saved, to order visits logged in the same minute. */
-  loggedAt?: number;
   maintenanceType: MaintenanceType;
   date: Date;
   mileage: number;
@@ -45,14 +38,14 @@ export interface FleetLog {
   /** Shown instead of the maintenance type, e.g. for a driver's damage report. */
   title?: string;
   details: Record<string, string | number | boolean | undefined>;
-  photos: FleetPhoto[];
+  photos: DrawnPhoto[];
 }
 
 export interface FleetVan {
   id: string;
   unit: string;
   location: string;
-  status: VanStatus;
+  status: VehicleStatus;
   statusNote?: string;
   year: number;
   make: string;
@@ -66,11 +59,6 @@ export interface FleetVan {
   addedAt: Date;
   serviceIntervals: ServiceInterval[];
   logs: FleetLog[]; // newest first
-  /**
-   * Latest log per service type, for due dates, when `logs` is only part of the
-   * history (the real board keeps just each van's last visit).
-   */
-  serviceLogs?: FleetLog[];
 }
 
 interface ModelSpec {
@@ -261,13 +249,13 @@ function generateVan(site: SiteSpec, index: number, now: Date): FleetVan {
     logs.push({ id, maintenanceType, date, mileage, shop, tech, location: site.location, ...rest });
   };
 
-  const odometer = (mileage: number): FleetPhoto => ({
+  const odometer = (mileage: number): DrawnPhoto => ({
     id: "",
     kind: "odometer",
     caption: "Odometer at service",
     mileage,
   });
-  const invoice = (shop: string, total: number, date: Date, lines: string[]): FleetPhoto => ({
+  const invoice = (shop: string, total: number, date: Date, lines: string[]): DrawnPhoto => ({
     id: "",
     kind: "invoice",
     caption: "Shop invoice",
@@ -479,10 +467,10 @@ function generateVan(site: SiteSpec, index: number, now: Date): FleetVan {
 }
 
 interface StatusOverride {
-  status: VanStatus;
+  status: VehicleStatus;
   statusNote: string;
   /** The report that took the van off the road, with its photo. */
-  report: { hoursAgo: number; title: string; by: string; notes: string; photo?: Omit<FleetPhoto, "id"> };
+  report: { hoursAgo: number; title: string; by: string; notes: string; photo?: Omit<DrawnPhoto, "id"> };
 }
 
 const STATUS_OVERRIDES: Record<string, StatusOverride> = {

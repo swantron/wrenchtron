@@ -1,60 +1,21 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import NextImage from "next/image";
-import { compressImage } from "@/lib/image/compress";
-import { uploadVehiclePhoto, getReceiptURL } from "@/lib/firebase/storage";
+import { useVehiclePhoto } from "@/hooks/useVehiclePhoto";
+import type { Vehicle } from "@/types/firestore";
 
-interface VehiclePhotoUploadProps {
-    userId: string;
-    vehicleId: string | undefined;
-    currentPhotoPath?: string;
-    onUpload: (path: string) => void;
-    onFileSelect?: (file: File) => void;
-}
-
-export function VehiclePhotoUpload({
-    userId,
-    vehicleId,
-    currentPhotoPath,
-    onUpload,
-    onFileSelect,
-}: VehiclePhotoUploadProps) {
-    const [uploading, setUploading] = useState(false);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+/** Picks a vehicle's photo and previews it. It uploads when the form is saved. */
+export function VehiclePhotoUpload({ vehicle, onFileSelect }: { vehicle?: Vehicle; onFileSelect: (file: File) => void }) {
+    const saved = useVehiclePhoto(vehicle ?? {});
+    const [picked, setPicked] = useState<string | null>(null);
+    const previewUrl = picked ?? saved;
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
-        if (currentPhotoPath) {
-            getReceiptURL(currentPhotoPath).then(setPreviewUrl).catch(console.error);
-        }
-    }, [currentPhotoPath]);
-
-    const handleFile = async (file: File) => {
+    const handleFile = (file: File) => {
         if (!file.type.startsWith("image/")) return;
-
-        // Show local preview immediately
-        const localPreview = URL.createObjectURL(file);
-        setPreviewUrl(localPreview);
-
-        if (onFileSelect) onFileSelect(file);
-
-        if (!vehicleId) {
-            // If no vehicleId yet (new vehicle), we'll have to handle this in the parent
-            // But for now, let's assume we can upload if we have one, or just keep the preview
-            return;
-        }
-
-        setUploading(true);
-        try {
-            const compressed = await compressImage(file);
-            const path = await uploadVehiclePhoto(userId, vehicleId, compressed);
-            onUpload(path);
-        } catch (err) {
-            console.error("Photo upload failed:", err);
-        } finally {
-            setUploading(false);
-        }
+        setPicked(URL.createObjectURL(file));
+        onFileSelect(file);
     };
 
     return (
@@ -86,7 +47,7 @@ export function VehiclePhotoUpload({
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                         <p className="text-sm text-stone-500 dark:text-stone-400">
-                            {uploading ? "Uploading..." : "Tap to add a photo of your vehicle"}
+                            Tap to add a photo
                         </p>
                     </div>
                 )}
@@ -94,7 +55,6 @@ export function VehiclePhotoUpload({
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
-                    capture="environment"
                     onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
                     className="hidden"
                 />

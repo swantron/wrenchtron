@@ -1,110 +1,85 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { Suspense } from "react";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { AppShell } from "@/components/layout/AppShell";
-import { MaintenanceForm } from "@/components/maintenance/MaintenanceForm";
-import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { GaragePage } from "@/components/garage/GarageGate";
+import { useGarage } from "@/components/garage/GarageProvider";
+import { BackLink } from "@/components/layout/BackLink";
+import { LogJobForm, type Job } from "@/components/maintenance/LogJobForm";
+import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useVehicles } from "@/hooks/useVehicles";
-import { getVehicle } from "@/lib/firebase/firestore";
-import type { VehicleType, Powertrain } from "@/types/firestore";
-import type { MaintenanceType } from "@/types/maintenance";
+import { logVisit, OfflinePhotosError } from "@/lib/firebase/firestore";
+import type { Vehicle } from "@/types/firestore";
 
-function NewMaintenanceContent() {
-  const searchParams = useSearchParams();
+function LogService() {
+  const params = useSearchParams();
+  const router = useRouter();
   const { user } = useAuth();
-  const { vehicles, loading: vehiclesLoading } = useVehicles();
-  const vehicleId = searchParams.get("vehicleId");
-  const typeParam = searchParams.get("type") as MaintenanceType | null;
-  const [vehicle, setVehicle] = useState<{
-    name: string;
-    type: VehicleType;
-    powertrain?: Powertrain;
-  } | null>(null);
+  const { showToast } = useToast();
+  const { garageId, garage, member, vehicles } = useGarage();
+  if (!garageId || !garage || !user || !vehicles) return null;
 
-  useEffect(() => {
-    if (!user || !vehicleId) return;
-    getVehicle(user.uid, vehicleId).then((v) => {
-      if (v) setVehicle({ name: v.name, type: v.type, powertrain: v.powertrain });
-    });
-  }, [user, vehicleId]);
+  const requested = params.get("vehicleId");
+  // With one vehicle there's nothing to pick
+  const initial = vehicles.find((v) => v.id === requested) ?? (vehicles.length === 1 ? vehicles[0] : undefined);
+  const back = requested && initial ? `/vehicles/detail?id=${initial.id}` : "/vehicles";
 
-  if (!vehicleId) {
-    return (
-      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
-        <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">
-          Log Maintenance
-        </h1>
-        <div className="mt-6 rounded-lg border border-stone-200 bg-white p-8 text-center dark:border-stone-800 dark:bg-stone-900">
-          <p className="text-stone-600 dark:text-stone-400">Select a vehicle to log maintenance.</p>
-          {vehiclesLoading ? (
-            <p className="mt-4 text-sm text-stone-500">Loading vehicles…</p>
-          ) : vehicles.length === 0 ? (
-            <div className="mt-6">
-              <p className="text-sm text-stone-500 dark:text-stone-400">No vehicles in your garage yet.</p>
-              <Link
-                href="/vehicles/new"
-                className="mt-4 inline-block rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-6 py-3 text-sm font-semibold dark:hover:bg-accent dark:hover:text-white"
-              >
-                Add Vehicle
-              </Link>
-            </div>
-          ) : (
-            <div className="mt-6 space-y-2">
-              <p className="text-sm font-medium text-stone-700 dark:text-stone-300">Choose a vehicle:</p>
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
-                {vehicles.map((v) => (
-                  <Link
-                    key={v.id}
-                    href={`/maintenance/new?vehicleId=${v.id}`}
-                    className="rounded border border-stone-200 bg-stone-50 px-4 py-2 text-sm font-medium text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-700 dark:text-stone-200 dark:hover:border-stone-500 dark:hover:bg-stone-700"
-                  >
-                    {v.name}
-                  </Link>
-                ))}
-              </div>
-              <Link
-                href="/vehicles"
-                className="mt-4 inline-block text-sm font-medium text-stone-900 underline underline-offset-4 hover:text-stone-600 dark:text-white dark:hover:text-stone-300 decoration-accent"
-              >
-                View all in Garage →
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
+  const save = async (vehicle: Vehicle, job: Job) => {
+    try {
+      const { queued } = await logVisit(garageId, vehicle, user, member?.displayName ?? "", {
+        ...job,
+        photos: job.photos.map(({ file, kind }) => ({ file, kind })),
+      });
+      job.photos.forEach((p) => URL.revokeObjectURL(p.url));
+      showToast(
+        queued ? "Saved on this device. It syncs once you have signal." : `Logged on ${vehicle.name}.`,
+        queued ? "info" : "success"
+      );
+      router.push(`/vehicles/detail?id=${vehicle.id}`);
+    } catch (error) {
+      console.error("Failed to log service:", error);
+      showToast(
+        error instanceof OfflinePhotosError
+          ? "No signal, so the photos can't upload. Try again when you have signal, or remove them to save the job now."
+          : "Couldn't save. Nothing here was lost, so check your signal and try again.",
+        "error"
+      );
+      throw error;
+    }
+  };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">
-        Log Maintenance{vehicle ? ` — ${vehicle.name}` : ""}
-      </h1>
-      <div className="mt-6">
-        <MaintenanceForm
-          vehicleId={vehicleId}
-          vehicleType={vehicle?.type}
-          powertrain={vehicle?.powertrain}
-          initialType={typeParam ?? undefined}
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+      <BackLink href={back}>{requested && initial ? initial.name : "Garage"}</BackLink>
+      <h1 className="mb-6 mt-2 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">Log service</h1>
+      {vehicles.length === 0 ? (
+        <p className="text-stone-600 dark:text-stone-300">
+          <Link href="/vehicles/new" className="underline underline-offset-4 decoration-accent">
+            Add a vehicle
+          </Link>{" "}
+          first.
+        </p>
+      ) : (
+        <LogJobForm
+          vehicles={vehicles}
+          sites={garage.sites}
+          initialVehicleId={initial?.id}
+          initialService={params.get("service") ?? params.get("type") ?? undefined}
+          onSave={save}
+          onCancel={() => router.push(back)}
         />
-      </div>
+      )}
     </div>
   );
 }
 
 export default function NewMaintenancePage() {
   return (
-    <ProtectedRoute>
-      <AppShell>
-        <Suspense fallback={<div className="flex justify-center py-12"><LoadingSpinner /></div>}>
-          <NewMaintenanceContent />
-        </Suspense>
-      </AppShell>
-    </ProtectedRoute>
+    <GaragePage>
+      <Suspense>
+        <LogService />
+      </Suspense>
+    </GaragePage>
   );
 }

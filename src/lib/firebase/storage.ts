@@ -1,44 +1,36 @@
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject,
-} from "firebase/storage";
+import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { compressImage } from "@/lib/image/compress";
 import { getFirebaseStorage } from "./config";
+import type { LogPhoto, PhotoKind } from "@/types/maintenance";
 
-export async function uploadReceipt(
-  userId: string,
+/** Uploads an image and returns where it is plus a URL anyone in the garage can load. */
+async function uploadImage(path: string, file: File): Promise<{ path: string; url: string }> {
+  const image = await compressImage(file);
+  const storageRef = ref(getFirebaseStorage(), path);
+  await uploadBytes(storageRef, image, { contentType: image.type || "image/jpeg" });
+  return { path, url: await getDownloadURL(storageRef) };
+}
+
+export async function uploadLogPhoto(
+  garageId: string,
   vehicleId: string,
-  file: File,
-  filename: string
-): Promise<string> {
-  const path = `users/${userId}/vehicles/${vehicleId}/receipts/${filename}`;
-  const storageRef = ref(getFirebaseStorage(), path);
-  await uploadBytes(storageRef, file, {
-    contentType: file.type,
-  });
-  return path;
-}
-
-export async function getReceiptURL(path: string): Promise<string> {
-  const storageRef = ref(getFirebaseStorage(), path);
-  return getDownloadURL(storageRef);
-}
-
-export async function deleteReceipt(path: string): Promise<void> {
-  const storageRef = ref(getFirebaseStorage(), path);
-  return deleteObject(storageRef);
-}
-
-export async function uploadVehiclePhoto(
-  userId: string,
-  vehicleId: string,
+  visitId: string,
+  kind: PhotoKind,
   file: File
-): Promise<string> {
-  const path = `users/${userId}/vehicles/${vehicleId}/photo`;
-  const storageRef = ref(getFirebaseStorage(), path);
-  await uploadBytes(storageRef, file, {
-    contentType: file.type,
-  });
-  return path;
+): Promise<LogPhoto> {
+  // Unique, so photos added in a later edit never replace the first ones
+  const name = `${crypto.randomUUID().slice(0, 8)}-${kind}.jpg`;
+  return { ...(await uploadImage(`fleets/${garageId}/vehicles/${vehicleId}/logs/${visitId}/${name}`, file)), kind };
+}
+
+export function uploadVehiclePhoto(garageId: string, vehicleId: string, file: File) {
+  return uploadImage(`fleets/${garageId}/vehicles/${vehicleId}/photo`, file);
+}
+
+export async function getFileURL(path: string): Promise<string> {
+  return getDownloadURL(ref(getFirebaseStorage(), path));
+}
+
+export async function deleteFile(path: string): Promise<void> {
+  return deleteObject(ref(getFirebaseStorage(), path));
 }

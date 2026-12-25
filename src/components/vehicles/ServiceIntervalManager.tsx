@@ -2,9 +2,8 @@ import { useState, useMemo, useCallback } from "react";
 import { Vehicle, ServiceInterval, IntervalType } from "@/types/firestore";
 import type { MaintenanceType } from "@/types/maintenance";
 import type { VehicleType } from "@/types/firestore";
-import { updateVehicle } from "@/lib/firebase/firestore";
-import { useAuth } from "@/hooks/useAuth";
-import { useVehicles } from "@/hooks/useVehicles";
+import { saveSchedule } from "@/lib/firebase/firestore";
+import { useGarage } from "@/components/garage/GarageProvider";
 import { VEHICLE_TYPE_LABELS } from "@/utils/vehicleUtils";
 import { starterIntervals } from "@/utils/starterSchedule";
 import { isMaintenanceTypeApplicable } from "@/utils/maintenance";
@@ -114,7 +113,6 @@ function getSuggestedServices(vehicle: { type: VehicleType; powertrain?: string 
 
 interface ServiceIntervalManagerProps {
     vehicle: Vehicle;
-    onIntervalsChange?: (intervals: ServiceInterval[]) => void;
 }
 
 const INTERVAL_TYPES: { value: IntervalType; label: string }[] = [
@@ -218,9 +216,9 @@ function CopyDropdown({
     );
 }
 
-export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIntervalManagerProps) {
-    const { user } = useAuth();
-    const { vehicles: allVehicles } = useVehicles();
+export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps) {
+    const { garageId, vehicles } = useGarage();
+    const allVehicles = vehicles ?? [];
     const [isAdding, setIsAdding] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
@@ -254,7 +252,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
                 iv.name.toLowerCase() === s.name.toLowerCase()
             )
         );
-    }, [vehicle.serviceIntervals, vehicle.type, vehicle.powertrain]);
+    }, [vehicle]);
 
     const resetForm = () => {
         setName("");
@@ -287,7 +285,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
 
     const handleAdd = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user || !vehicle.id) return;
+        if (!garageId || !vehicle.id) return;
 
         setLoading(true);
         setError("");
@@ -325,10 +323,7 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
             : [...(vehicle.serviceIntervals || []), intervalData];
 
         try {
-            await updateVehicle(user.uid, vehicle.id, {
-                serviceIntervals: updatedIntervals,
-            });
-            onIntervalsChange?.(updatedIntervals);
+            await saveSchedule(garageId, vehicle.id, updatedIntervals);
             setIsAdding(false);
             resetForm();
         } catch (err) {
@@ -340,30 +335,26 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
     };
 
     const handleDeleteConfirm = useCallback(async () => {
-        if (!user || !vehicle.id || !confirmDeleteId) return;
+        if (!garageId || !vehicle.id || !confirmDeleteId) return;
         setConfirmDeleteId(null);
         setError("");
         const updatedIntervals = (vehicle.serviceIntervals || []).filter(
             (i) => i.id !== confirmDeleteId
         );
         try {
-            await updateVehicle(user.uid, vehicle.id, {
-                serviceIntervals: updatedIntervals,
-            });
-            onIntervalsChange?.(updatedIntervals);
+            await saveSchedule(garageId, vehicle.id, updatedIntervals);
         } catch (err) {
             console.error("Error removing interval:", err);
             setError("Failed to remove service goal. Please try again.");
         }
-    }, [user, vehicle.id, vehicle.serviceIntervals, confirmDeleteId]);
+    }, [garageId, vehicle.id, vehicle.serviceIntervals, confirmDeleteId]);
 
     const persistIntervals = async (updatedIntervals: ServiceInterval[]) => {
-        if (!user || !vehicle.id) return;
+        if (!garageId || !vehicle.id) return;
         setLoading(true);
         setError("");
         try {
-            await updateVehicle(user.uid, vehicle.id, { serviceIntervals: updatedIntervals });
-            onIntervalsChange?.(updatedIntervals);
+            await saveSchedule(garageId, vehicle.id, updatedIntervals);
         } catch (err) {
             console.error("Error saving interval:", err);
             setError("Failed to save service goal. Please try again.");
@@ -373,11 +364,11 @@ export function ServiceIntervalManager({ vehicle, onIntervalsChange }: ServiceIn
     };
 
     const handleCopyToVehicle = async (targetVehicle: Vehicle) => {
-        if (!user || !targetVehicle.id || !copyingInterval) return;
+        if (!garageId || !targetVehicle.id || !copyingInterval) return;
         const newInterval = { ...copyingInterval, id: crypto.randomUUID() };
         const updatedIntervals = [...(targetVehicle.serviceIntervals ?? []), newInterval];
         try {
-            await updateVehicle(user.uid, targetVehicle.id, { serviceIntervals: updatedIntervals });
+            await saveSchedule(garageId, targetVehicle.id, updatedIntervals);
             setCopyingInterval(null);
         } catch (err) {
             console.error("Error copying interval:", err);

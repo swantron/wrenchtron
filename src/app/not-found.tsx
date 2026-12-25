@@ -19,7 +19,7 @@ export default function NotFound() {
           Garage demo
         </Link>
         <Link href="/demo/fleet" className="inline-flex min-h-11 items-center text-stone-900 underline underline-offset-4 dark:text-white decoration-accent">
-          Fleet demo
+          Sample delivery company
         </Link>
       </div>
     </div>

@@ -72,19 +72,6 @@ export interface ActionItem {
     };
 }
 
-const STATUS_RANK = { overdue: 0, due_soon: 1, upcoming: 2 };
-
-/** Lower sorts first: overdue vehicles, then the soonest item, then ones with nothing due. */
-export function vehicleUrgency(items: ActionItem[]): number {
-    if (items.length === 0) return STATUS_RANK.upcoming * 100_000 + 50_000;
-    let best = items[0];
-    for (const item of items) {
-        if (STATUS_RANK[item.status] < STATUS_RANK[best.status]) best = item;
-        else if (STATUS_RANK[item.status] === STATUS_RANK[best.status] && (item.remainingDays ?? 9999) < (best.remainingDays ?? 9999)) best = item;
-    }
-    return STATUS_RANK[best.status] * 100_000 + (best.remainingDays ?? 9999);
-}
-
 /** When an item is next due: whichever comes first of the calendar date and the mileage projection. */
 export function nextDueDate(item: Pick<ActionItem, "dueDate" | "projectedDate">): Date | undefined {
     const { dueDate, projectedDate } = item;
@@ -97,7 +84,7 @@ export function calculateProjectedMileage(vehicle: Vehicle): number {
         return vehicle.currentMileage;
     }
 
-    const lastUpdateDate = vehicle.updatedAt.toDate();
+    const lastUpdateDate = vehicle.updatedAt?.toDate?.() ?? new Date();
     const now = new Date();
     const daysSinceUpdate = Math.max(0, (now.getTime() - lastUpdateDate.getTime()) / (1000 * 60 * 60 * 24));
 
@@ -107,14 +94,16 @@ export function calculateProjectedMileage(vehicle: Vehicle): number {
     return vehicle.currentMileage + projectedGrowth;
 }
 
-function logsMatching(interval: ServiceInterval, logs: MaintenanceLog[]): MaintenanceLog[] {
+export function logsMatching(interval: ServiceInterval, logs: MaintenanceLog[]): MaintenanceLog[] {
     if (interval.targetMaintenanceType) {
         return logs.filter(log => log.maintenanceType === interval.targetMaintenanceType);
     }
     // Fall back to name-based matching
     const name = interval.name.toLowerCase();
     return logs.filter(log =>
-        log.maintenanceType.replace(/_/g, " ") === name || log.notes?.toLowerCase().includes(name)
+        log.maintenanceType.replace(/_/g, " ") === name ||
+        log.title?.toLowerCase() === name ||
+        log.notes?.toLowerCase().includes(name)
     );
 }
 
@@ -330,7 +319,15 @@ export function calculateActionItems(
 
         const optionalPrefix = interval.isOptional ? "(Optional) " : "";
 
-        if (isMileageOverdue || isTimeOverdue) {
+        if (!lastLog && countFromMileage === 0 && interval.type !== "month") {
+            // Counting from the day the vehicle was added gives a date nobody
+            // knows to be true, so say there's no record instead of "overdue".
+            status = "upcoming";
+            reason = `${optionalPrefix}No record yet — log the last one to start tracking`;
+            dueDate = undefined;
+            remainingDays = undefined;
+            isProjected = false;
+        } else if (isMileageOverdue || isTimeOverdue) {
             status = "overdue";
             if (isMileageOverdue && isTimeOverdue) {
                 reason = `${optionalPrefix}Overdue by ${Math.abs(remainingMiles!).toLocaleString()} miles and ${Math.abs(remainingDays!).toLocaleString()} days`;
@@ -346,14 +343,6 @@ export function calculateActionItems(
             } else {
                 reason = remainingDays === 0 ? `${optionalPrefix}Due today` : `${optionalPrefix}Due in ${remainingDays!.toLocaleString()} days`;
             }
-        } else if (!lastLog && countFromMileage === 0 && interval.type !== "month") {
-            // Counting from the day the vehicle was added gives a date nobody
-            // knows to be true, so don't offer one until it's overdue or close.
-            status = "upcoming";
-            reason = `${optionalPrefix}No record yet — log the last one to start tracking`;
-            dueDate = undefined;
-            remainingDays = undefined;
-            isProjected = false;
         } else {
             status = "upcoming";
             if (remainingMiles !== undefined && remainingDays !== undefined) {

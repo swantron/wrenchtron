@@ -65,14 +65,37 @@ export type MaintenanceDetails =
   | PartDetails
   | GenericDetails;
 
+export type PhotoKind = "odometer" | "part" | "invoice" | "tire" | "brake" | "damage" | "other";
+
+export interface LogPhoto {
+  path: string;
+  /** Download URL, saved at upload so lists don't resolve every thumbnail. */
+  url: string;
+  kind: PhotoKind;
+  caption?: string;
+}
+
+export interface LoggedBy {
+  uid: string;
+  name: string;
+}
+
 export interface MaintenanceLog {
   id?: string;
+  /** Groups the services from one visit. */
+  visitId?: string;
+  /** Shown instead of the maintenance type, e.g. "Damage report". */
+  title?: string;
+  loggedBy?: LoggedBy;
+  siteId?: string;
+  photos?: LogPhoto[];
   maintenanceType: MaintenanceType;
   date: Timestamp;
   mileage: number; // 0 when not recorded
   cost: number; // in cents
   shop?: string;
   notes?: string;
+  /** Attachments from before photos had labels. New logs use `photos`. */
   receiptPaths: string[];
   details: MaintenanceDetails;
   createdAt: Timestamp;

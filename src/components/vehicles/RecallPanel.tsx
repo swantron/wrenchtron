@@ -2,12 +2,12 @@
 
 import { useState, useMemo } from "react";
 import { useRecalls, type NHTSARecall } from "@/hooks/useRecalls";
-import { updateVehicle } from "@/lib/firebase/firestore";
-import { useAuth } from "@/hooks/useAuth";
 import type { Vehicle } from "@/types/firestore";
 
 interface RecallPanelProps {
   vehicle: Vehicle;
+  /** Saves the list of campaigns marked fixed. Leave out for viewers who can't change it. */
+  onResolve?: (campaigns: string[]) => void;
 }
 
 function summarizeByComponent(recalls: NHTSARecall[]): string {
@@ -23,32 +23,18 @@ function summarizeByComponent(recalls: NHTSARecall[]): string {
   return parts.join(", ");
 }
 
-export function RecallPanel({ vehicle }: RecallPanelProps) {
-  const { user } = useAuth();
+export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
   const { recalls, loading, error } = useRecalls(vehicle.make, vehicle.model, vehicle.year);
   const [listExpanded, setListExpanded] = useState(false);
 
-  // null = use vehicle prop; non-null = optimistic override after user action
-  const [optimisticResolved, setOptimisticResolved] = useState<string[] | null>(null);
-  const resolved = optimisticResolved ?? vehicle.resolvedRecalls ?? [];
+  const resolved = vehicle.resolvedRecalls ?? [];
 
   const pending = recalls.filter(r => !resolved.includes(r.NHTSACampaignNumber));
   const done = recalls.filter(r => resolved.includes(r.NHTSACampaignNumber));
   const summary = useMemo(() => summarizeByComponent(pending), [pending]);
 
-  const handleResolve = async (campaignNumber: string) => {
-    if (!user || !vehicle.id) return;
-    const updated = [...resolved, campaignNumber];
-    setOptimisticResolved(updated);
-    await updateVehicle(user.uid, vehicle.id, { resolvedRecalls: updated });
-  };
-
-  const handleUnresolve = async (campaignNumber: string) => {
-    if (!user || !vehicle.id) return;
-    const updated = resolved.filter(n => n !== campaignNumber);
-    setOptimisticResolved(updated);
-    await updateVehicle(user.uid, vehicle.id, { resolvedRecalls: updated });
-  };
+  const handleResolve = (campaignNumber: string) => onResolve?.([...resolved, campaignNumber]);
+  const handleUnresolve = (campaignNumber: string) => onResolve?.(resolved.filter(n => n !== campaignNumber));
 
   if (!vehicle.make || !vehicle.model || !vehicle.year) return null;
 
@@ -119,7 +105,7 @@ export function RecallPanel({ vehicle }: RecallPanelProps) {
                     key={recall.NHTSACampaignNumber}
                     recall={recall}
                     resolved={false}
-                    onResolve={user ? () => handleResolve(recall.NHTSACampaignNumber) : undefined}
+                    onResolve={onResolve ? () => handleResolve(recall.NHTSACampaignNumber) : undefined}
                   />
                 ))}
               </div>
@@ -136,7 +122,7 @@ export function RecallPanel({ vehicle }: RecallPanelProps) {
               key={recall.NHTSACampaignNumber}
               recall={recall}
               resolved={true}
-              onUnresolve={user ? () => handleUnresolve(recall.NHTSACampaignNumber) : undefined}
+              onUnresolve={onResolve ? () => handleUnresolve(recall.NHTSACampaignNumber) : undefined}
             />
           ))}
         </div>

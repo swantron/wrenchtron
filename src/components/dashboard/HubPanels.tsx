@@ -1,5 +1,6 @@
 import { MaintenanceHubOverview } from "./MaintenanceHubOverview";
 import { TimelineView } from "./TimelineView";
+import { logHref } from "@/utils/due";
 import type { ActionItem } from "@/utils/maintenance";
 
 export type HubPanel = "overview" | "timeline";
@@ -14,13 +15,13 @@ export function HubPanels({
   panel,
   onPanel,
   items,
-  readOnly = false,
+  hrefFor = logHref,
 }: {
   panel: HubPanel;
   onPanel: (panel: HubPanel) => void;
   items: ActionItem[];
-  /** Sample data: logging goes to sign-in. */
-  readOnly?: boolean;
+  /** Where logging an item goes, if not the log form. */
+  hrefFor?: (item: ActionItem) => string;
 }) {
   return (
     <>
@@ -40,9 +41,9 @@ export function HubPanels({
         ))}
       </div>
       {panel === "overview" ? (
-        <MaintenanceHubOverview actionItems={items} readOnly={readOnly} />
+        <MaintenanceHubOverview actionItems={items} hrefFor={hrefFor} />
       ) : (
-        <TimelineView items={items} readOnly={readOnly} />
+        <TimelineView items={items} hrefFor={hrefFor} />
       )}
     </>
   );

@@ -35,8 +35,8 @@ export default function Page() {
 
       <H2>Free to try</H2>
       <p>
-        The <A href="/demo/fleet">fleet demo</A> is a full sample log with vans that are down, overdue and due soon.
-        Look around, then start your own fleet. There&apos;s no sales call.
+        The <A href="/demo/fleet">demo</A> is a full sample log with vans that are down, overdue and due soon.
+        Look around, then start your own garage. There&apos;s no sales call.
       </p>
     </GuidePage>
   );

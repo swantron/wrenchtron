@@ -44,6 +44,9 @@ export function AccountMenu({ name }: { name: string }) {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-50 mt-1 w-48 rounded-lg border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900">
+          <Link href="/garage/new" role="menuitem" onClick={() => setOpen(false)} className={ITEM}>
+            New garage
+          </Link>
           <Link href="/about" role="menuitem" onClick={() => setOpen(false)} className={ITEM}>
             About
           </Link>

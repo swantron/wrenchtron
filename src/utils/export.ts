@@ -41,14 +41,14 @@ function formatDate(ts: { toDate?: () => Date } | undefined): string {
   });
 }
 
-function formatDetails(log: MaintenanceLog): string {
+export function formatDetails(log: MaintenanceLog): string {
   const d = log.details as Record<string, unknown>;
   if (!d || Object.keys(d).length === 0) return "";
   const parts: string[] = [];
 
   if (log.maintenanceType === "oil_change") {
     const oil = d as OilChangeDetails;
-    if (oil.oilBrand && oil.oilWeight) parts.push(`${oil.oilBrand} ${oil.oilWeight}`);
+    if (oil.oilBrand || oil.oilWeight) parts.push([oil.oilBrand, oil.oilWeight].filter(Boolean).join(" "));
     if (oil.oilQuantity) parts.push(`${oil.oilQuantity}qt`);
     if (oil.filterBrand)
       parts.push(`${oil.filterBrand}${oil.filterPartNumber ? ` ${oil.filterPartNumber}` : ""} filter`);
@@ -57,10 +57,11 @@ function formatDetails(log: MaintenanceLog): string {
     log.maintenanceType === "tire_replacement"
   ) {
     const tire = d as TireDetails;
-    if (tire.brand && tire.model) parts.push(`${tire.brand} ${tire.model}`);
+    if (tire.brand || tire.model) parts.push([tire.brand, tire.model].filter(Boolean).join(" "));
     if (tire.size) parts.push(tire.size);
     if (tire.positions?.length) parts.push(tire.positions.join("/"));
     if (tire.treadDepth) parts.push(`${tire.treadDepth} tread`);
+    if (tire.pressure) parts.push(`${tire.pressure} psi`);
   } else if (
     log.maintenanceType === "brake_pads" ||
     log.maintenanceType === "brake_rotors"
@@ -69,6 +70,7 @@ function formatDetails(log: MaintenanceLog): string {
     if (brake.position) parts.push(brake.position);
     if (brake.brand) parts.push(brake.brand);
     if (brake.padType) parts.push(brake.padType);
+    if (brake.padThickness) parts.push(`pads ${brake.padThickness}`);
     if (brake.rotorReplaced) parts.push("Rotors replaced");
   } else {
     const part = d as PartDetails;
