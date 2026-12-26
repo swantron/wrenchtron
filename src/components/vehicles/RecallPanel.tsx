@@ -24,7 +24,7 @@ function summarizeByComponent(recalls: NHTSARecall[]): string {
 }
 
 export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
-  const { recalls, loading, error } = useRecalls(vehicle.make, vehicle.model, vehicle.year);
+  const { recalls, matchedModel, loading, error } = useRecalls(vehicle.make, vehicle.model, vehicle.year);
   const [listExpanded, setListExpanded] = useState(false);
 
   const resolved = vehicle.resolvedRecalls ?? [];
@@ -51,7 +51,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
         )}
       </div>
       <p className="mb-4 text-xs text-stone-400 dark:text-stone-500">
-        Recalls for <strong>{vehicle.year} {vehicle.make} {vehicle.model}</strong> — not VIN-specific. Some may not apply to your vehicle.{" "}
+        Recalls for <strong>{vehicle.year} {vehicle.make} {matchedModel}</strong> — not VIN-specific. Some may not apply to your vehicle.{" "}
         <a
           href={`https://www.nhtsa.gov/recalls${vehicle.vin ? `?vymm=${encodeURIComponent(vehicle.vin)}` : ""}`}
           target="_blank"
@@ -71,7 +71,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
       )}
 
       {!loading && !error && recalls.length === 0 && (
-        <p className="text-sm text-stone-400 dark:text-stone-500">NHTSA has no recalls on file for this make, model, and year.</p>
+        <p className="text-sm text-stone-400 dark:text-stone-500">Nothing found under this model name. NHTSA may list it under another one, so check with your VIN to be sure.</p>
       )}
 
       {pending.length > 0 && (
