@@ -34,7 +34,7 @@ function OldAttachments({ paths }: { paths: string[] }) {
           Attachment {i + 1}
         </button>
       ))}
-      {failed && <span className="text-stone-500">Couldn&apos;t load it.</span>}
+      {failed && <span className="text-stone-500 dark:text-stone-400">Couldn&apos;t load it.</span>}
     </p>
   );
 }

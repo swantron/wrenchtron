@@ -26,7 +26,7 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
         <h3 className="mb-4 text-sm font-semibold text-stone-500 dark:text-stone-400">
           Service Status
         </h3>
-        <p className="text-sm text-stone-400 dark:text-stone-500">No service intervals configured.</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400">No service intervals configured.</p>
       </div>
     );
   }
@@ -37,7 +37,7 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
         Service Status
       </h3>
       {items.length === 0 ? (
-        <p className="text-sm text-stone-400 dark:text-stone-500">All services up to date.</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400">All services up to date.</p>
       ) : (
         <div className="space-y-4">
           {items.map(item => {
@@ -79,7 +79,7 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
                     {nextLabel}
                   </span>
                 </div>
-                <p className="pl-4 text-xs text-stone-400 dark:text-stone-500">{lastLine}</p>
+                <p className="pl-4 text-xs text-stone-500 dark:text-stone-400">{lastLine}</p>
               </div>
             );
           })}
@@ -101,7 +101,7 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
         <div className="mt-4 border-t border-stone-100 pt-3 dark:border-stone-700">
           <button
             onClick={() => setShowFull(!showFull)}
-            className="text-xs font-semibold text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
+            className="-my-2 inline-flex min-h-11 items-center text-xs font-semibold text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200"
           >
             {showFull ? "Hide ▴" : "Show full schedule ▾"}
           </button>

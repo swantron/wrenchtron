@@ -4,8 +4,8 @@ import type { ActionItem } from "@/utils/maintenance";
 
 interface MaintenanceHubOverviewProps {
   actionItems: ActionItem[];
-  /** Where logging an item goes. */
-  hrefFor: (item: ActionItem) => string;
+  /** Where logging one vehicle's items goes. */
+  hrefFor: (...items: ActionItem[]) => string;
 }
 
 function formatSupplyLine(item: ActionItem): string | null {
@@ -72,7 +72,7 @@ export function MaintenanceHubOverview({ actionItems, hrefFor }: MaintenanceHubO
             <span>
               {needsLog.length} {needsLog.length === 1 ? "service has" : "services have"} no record yet
             </span>
-            <span aria-hidden className="text-stone-400 transition-transform group-open:rotate-180">▾</span>
+            <span aria-hidden className="text-stone-500 dark:text-stone-400 transition-transform group-open:rotate-180">▾</span>
           </summary>
           <p className="px-4 pb-3 text-sm text-stone-500 dark:text-stone-400">
             Log the last time each was done to start the clock.
@@ -99,13 +99,13 @@ export function MaintenanceHubOverview({ actionItems, hrefFor }: MaintenanceHubO
 
       {supplyByVehicle.size > 0 && (
         <div>
-          <h2 className="mb-4 text-sm font-semibold text-stone-400">
+          <h2 className="mb-4 text-sm font-semibold text-stone-500 dark:text-stone-400">
             What you&apos;ll need
           </h2>
           <div className="space-y-4">
             <ShowMore items={Array.from(supplyByVehicle.values())} step={10}>{({ vehicleName, items }) => (
               <div key={vehicleName} className="rounded-lg border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-                <p className="mb-3 text-xs font-semibold text-stone-400">{vehicleName}</p>
+                <p className="mb-3 text-xs font-semibold text-stone-500 dark:text-stone-400">{vehicleName}</p>
                 <div className="space-y-2">
                   {items.map((item) => {
                     const supply = formatSupplyLine(item);
@@ -114,7 +114,7 @@ export function MaintenanceHubOverview({ actionItems, hrefFor }: MaintenanceHubO
                         <span className="text-sm font-semibold text-stone-800 dark:text-stone-200">{item.serviceName}</span>
                         <span className="text-xs text-stone-500 dark:text-stone-400">{supply}</span>
                         {item.lastLog?.shop && (
-                          <span className="text-xs text-stone-400 dark:text-stone-500">Last done at {item.lastLog.shop}</span>
+                          <span className="text-xs text-stone-500 dark:text-stone-400">Last done at {item.lastLog.shop}</span>
                         )}
                       </div>
                     );
@@ -129,31 +129,36 @@ export function MaintenanceHubOverview({ actionItems, hrefFor }: MaintenanceHubO
   );
 }
 
-function ScheduleSection({ label, items, hrefFor }: { label: string; items: ActionItem[]; hrefFor: (item: ActionItem) => string }) {
+/** One row per vehicle, so a van that needs two jobs is one visit. */
+function ScheduleSection({ label, items, hrefFor }: { label: string; items: ActionItem[]; hrefFor: (...items: ActionItem[]) => string }) {
+  const byVehicle = new Map<string, ActionItem[]>();
+  for (const item of items) byVehicle.set(item.vehicleId, [...(byVehicle.get(item.vehicleId) ?? []), item]);
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold text-stone-400">{label}</p>
+      <h2 className="mb-2 text-sm font-semibold text-stone-700 dark:text-stone-300">
+        {label} <span className="font-normal text-stone-500 dark:text-stone-400">{byVehicle.size}</span>
+      </h2>
       <div className="divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white dark:divide-stone-700/50 dark:border-stone-800 dark:bg-stone-900">
-        <ShowMore items={items}>{(item) => {
-          const dot = item.status === "overdue" ? "bg-red-500" : "bg-amber-500";
-          return (
-            <div key={item.id} className="flex items-center gap-3 px-4 py-3">
-              <div className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-stone-800 dark:text-stone-200">{item.serviceName}</p>
-                <p className="text-xs leading-snug text-stone-500 dark:text-stone-400">
-                  {item.vehicleName} · {item.reason}
+        <ShowMore items={[...byVehicle.values()]} step={12}>{(mine) => (
+          <div key={mine[0].vehicleId} className="flex items-center gap-3 px-4 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-stone-900 dark:text-white">{mine[0].vehicleName}</p>
+              {mine.map((item) => (
+                <p key={item.id} className="mt-1 flex items-baseline gap-2 text-sm leading-snug text-stone-600 dark:text-stone-300">
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${item.status === "overdue" ? "bg-red-500" : "bg-amber-500"}`} />
+                  <span>{item.serviceName} · {item.reason}</span>
                 </p>
-              </div>
-              <Link
-                href={hrefFor(item)}
-                className="inline-flex min-h-11 shrink-0 items-center rounded bg-stone-100 px-3 text-sm font-semibold text-stone-900 hover:bg-stone-200 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700"
-              >
-                Log service
-              </Link>
+              ))}
             </div>
-          );
-        }}</ShowMore>
+            <Link
+              href={hrefFor(...mine)}
+              aria-label={`Log service on ${mine[0].vehicleName}`}
+              className="inline-flex min-h-11 shrink-0 items-center rounded bg-stone-100 px-3 text-sm font-semibold text-stone-900 hover:bg-stone-200 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700"
+            >
+              Log service
+            </Link>
+          </div>
+        )}</ShowMore>
       </div>
     </div>
   );

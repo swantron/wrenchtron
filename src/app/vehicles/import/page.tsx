@@ -169,7 +169,7 @@ function ImportVehicles() {
 
           <label className="block max-w-xs">
             <span className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">
-              Site for lines without one <span className="font-normal text-stone-400">(optional)</span>
+              Site for lines without one <span className="font-normal text-stone-500 dark:text-stone-400">(optional)</span>
             </span>
             <input
               list="garage-sites"

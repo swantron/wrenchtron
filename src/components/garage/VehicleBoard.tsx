@@ -205,7 +205,7 @@ export function VehicleBoard({
                         : "border-transparent text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white"
                         }`}
                     >
-                      {s?.name ?? "All sites"} <span className="tabular-nums text-stone-400">{count}</span>
+                      {s?.name ?? "All sites"} <span className="tabular-nums text-stone-500 dark:text-stone-400">{count}</span>
                     </button>
                   );
                 })}
@@ -289,7 +289,7 @@ function RecentWork({
                 >
                   {vehicle.name}
                 </Link>
-                <span className="shrink-0 tabular-nums text-stone-400">{ago(date, now)}</span>
+                <span className="shrink-0 tabular-nums text-stone-500 dark:text-stone-400">{ago(date, now)}</span>
               </div>
               <p className="mb-2 text-sm text-stone-600 dark:text-stone-400">{[title, where].filter(Boolean).join(" · ")}</p>
               <Photos photos={visit.photos ?? []} takenAt={date} title={vehicle.name} lines={[title, where]} onView={onPhotoView} />

@@ -374,7 +374,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               {EQUIPMENT_TYPES.includes(type)
                 ? "Electric mowers and snowblowers have different maintenance needs."
                 : "Electric and hybrid vehicles have different maintenance needs."}
@@ -481,7 +481,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                 className="block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
               />
             </div>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
               Used to predict upcoming maintenance dates based on your driving habits.
             </p>
           </div>

@@ -48,7 +48,7 @@ describe("what's due", () => {
 
   it("links to the log form with the service picked, by name when it has no type", () => {
     const items = vehicleDue(vehicle(), []).items;
-    expect(items.map(logHref).sort()).toEqual([
+    expect(items.map((i) => logHref(i)).sort()).toEqual([
       "/maintenance/new?vehicleId=v&service=Carb+Kit",
       "/maintenance/new?vehicleId=v&type=oil_change",
     ]);

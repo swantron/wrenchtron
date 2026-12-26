@@ -218,7 +218,7 @@ function People() {
 
       <section className="mt-10">
         <h2 className="font-semibold text-stone-900 dark:text-white">
-          Members <span className="font-normal text-stone-400">{memberList.length || ""}</span>
+          Members <span className="font-normal text-stone-500 dark:text-stone-400">{memberList.length || ""}</span>
         </h2>
         <ul className="mt-3 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
           {memberList.map((m) => (
@@ -226,7 +226,7 @@ function People() {
               <div className="min-w-0">
                 <p className="truncate font-medium text-stone-900 dark:text-white">
                   {m.displayName || m.email}
-                  {m.uid === user.uid && <span className="font-normal text-stone-400"> (you)</span>}
+                  {m.uid === user.uid && <span className="font-normal text-stone-500 dark:text-stone-400"> (you)</span>}
                 </p>
                 {m.displayName && m.displayName !== m.email && (
                   <p className="truncate text-sm text-stone-500 dark:text-stone-400">{m.email}</p>
@@ -331,7 +331,7 @@ function Settings({ garageId, garage, uid }: { garageId: string; garage: Garage;
       >
         <label className="block min-w-0 flex-1">
           <span className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">
-            Sites <span className="font-normal text-stone-500">— only if vehicles live in more than one place</span>
+            Sites <span className="font-normal text-stone-500 dark:text-stone-400">— only if vehicles live in more than one place</span>
           </span>
           <input value={site} onChange={(e) => setSite(e.target.value)} maxLength={60} placeholder="North yard" className={inputClass} />
         </label>

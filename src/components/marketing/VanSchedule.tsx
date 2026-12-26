@@ -115,7 +115,7 @@ function ScheduleTable({ preset }: { preset: SchedulePreset }) {
               <td className="py-2 pr-4">{row.name}</td>
               <td className="py-2">
                 {row.when}
-                {row.note && <span className="block text-sm text-stone-500">{row.note}</span>}
+                {row.note && <span className="block text-sm text-stone-500 dark:text-stone-400">{row.note}</span>}
               </td>
             </tr>
           ))}

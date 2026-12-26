@@ -173,7 +173,7 @@ export function VehicleDetailView({
               <dl className="space-y-4">
                 {shownFacts.map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-xs font-medium text-stone-500">{label}</dt>
+                    <dt className="text-xs font-medium text-stone-500 dark:text-stone-400">{label}</dt>
                     <dd className="mt-0.5 select-text text-sm font-semibold text-stone-900 wrap-anywhere dark:text-white">{value}</dd>
                   </div>
                 ))}

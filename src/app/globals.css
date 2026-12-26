@@ -19,6 +19,9 @@
   --color-foreground: var(--foreground);
   --color-paper: var(--background);
   --color-accent: var(--accent);
+  /* A touch darker than Tailwind's, so small grey and red text stays readable on paper */
+  --color-stone-500: #706963;
+  --color-red-600: #cf0a10;
 }
 
 body {

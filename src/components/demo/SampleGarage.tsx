@@ -7,7 +7,7 @@ import { Timestamp } from "firebase/firestore";
 import { HubPanels } from "@/components/dashboard/HubPanels";
 import { CONTACT_HREF } from "@/components/garage/PlanFull";
 import { VehicleBoard } from "@/components/garage/VehicleBoard";
-import { AppHeader, PRIMARY_BUTTON, SECONDARY_LINK } from "@/components/layout/AppHeader";
+import { AppHeader, HEADER_LINK, PRIMARY_BUTTON, SECONDARY_LINK } from "@/components/layout/AppHeader";
 import { BackLink } from "@/components/layout/BackLink";
 import { LogJobForm, type Job } from "@/components/maintenance/LogJobForm";
 import { VehicleDetailView } from "@/components/vehicles/VehicleDetailView";
@@ -95,6 +95,7 @@ export function SampleGarage({ sample }: { sample: Sample }) {
   const isHub = tab === "hub" || tab === "timeline";
   const logging = params.has("log");
   const vehicle = data?.vehicles.find((v) => v.id === vehicleId);
+  const hasOwnButton = logging || !!vehicleId;
 
   useEffect(() => {
     if (isClient) track("open", vehicleId ?? undefined);
@@ -106,8 +107,8 @@ export function SampleGarage({ sample }: { sample: Sample }) {
 
   const url = (query: Record<string, string>) => `${path}?${new URLSearchParams(query)}`;
   const logUrl = (id?: string) => url({ ...(id ? { vehicle: id } : {}), log: "1" });
-  const itemUrl = (item: ActionItem) =>
-    url({ vehicle: item.vehicleId, log: "1", service: item.targetMaintenanceType ?? item.serviceName });
+  const itemUrl = (...items: ActionItem[]) =>
+    [logUrl(items[0].vehicleId), ...items.map((i) => new URLSearchParams({ service: i.targetMaintenanceType ?? i.serviceName }))].join("&");
 
   const save = async (target: Vehicle, job: Job) => {
     track("log_saved", `${job.services.map((s) => s.title ?? s.type).join("+")}:${job.photos.length}`);
@@ -131,7 +132,7 @@ export function SampleGarage({ sample }: { sample: Sample }) {
           vehicles={data.vehicles}
           sites={data.sites}
           initialVehicleId={vehicle?.id}
-          initialService={params.get("service") ?? undefined}
+          initialServices={params.getAll("service")}
           onSave={save}
           onCancel={() => router.push(vehicle ? url({ vehicle: vehicle.id! }) : path)}
           note="This is a demo. What you log stays in this tab and is gone when you close it."
@@ -197,12 +198,15 @@ export function SampleGarage({ sample }: { sample: Sample }) {
           { href: url({ tab: "hub" }), label: "Hub", active: isHub },
         ]}
       >
-        <Link href="/login" className={SECONDARY_LINK}>
+        {/* A vehicle's page and the form have their own button, which leaves phones room for this */}
+        <Link href="/login" className={hasOwnButton ? HEADER_LINK : SECONDARY_LINK}>
           Sign in
         </Link>
-        <Link href={logUrl(vehicle?.id)} className={PRIMARY_BUTTON}>
-          Log service
-        </Link>
+        {!hasOwnButton && (
+          <Link href={logUrl()} className={PRIMARY_BUTTON}>
+            Log service
+          </Link>
+        )}
       </AppHeader>
       <main className="pb-10">{body}</main>
     </div>

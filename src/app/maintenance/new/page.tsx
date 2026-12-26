@@ -65,7 +65,7 @@ function LogService() {
           vehicles={vehicles}
           sites={garage.sites}
           initialVehicleId={initial?.id}
-          initialService={params.get("service") ?? params.get("type") ?? undefined}
+          initialServices={[...params.getAll("service"), ...params.getAll("type")]}
           onSave={save}
           onCancel={() => router.push(back)}
         />

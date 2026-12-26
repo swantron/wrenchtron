@@ -70,7 +70,7 @@ export function VehicleCard({
           {photoUrl ? (
             <NextImage src={photoUrl} alt={vehicle.name} fill className="object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-stone-400">
+            <div className="flex h-full w-full items-center justify-center text-stone-500 dark:text-stone-400">
               <svg className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0H21M3.375 14.25h17.25M3.375 14.25a1.125 1.125 0 0 1-1.125-1.125V6.75m18.375 7.5V6.75m0 0a1.125 1.125 0 0 0-1.125-1.125H3.375a1.125 1.125 0 0 0-1.125 1.125m18.375 0V3.375" />
               </svg>

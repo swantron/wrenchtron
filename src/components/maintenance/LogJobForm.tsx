@@ -23,7 +23,7 @@ export const labelClass = "mb-1 block text-sm font-medium text-stone-700 dark:te
 const CHIP_ON = "border-stone-900 bg-stone-900 text-white dark:border-white dark:bg-white dark:text-stone-900";
 const CHIP_OFF = "border-stone-300 text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300";
 
-const Optional = () => <span className="font-normal text-stone-400">(optional)</span>;
+const Optional = () => <span className="font-normal text-stone-500 dark:text-stone-400">(optional)</span>;
 
 export interface Job extends Omit<VisitInput, "photos"> {
   photos: PhotoDraft[];
@@ -33,7 +33,7 @@ export function LogJobForm({
   vehicles,
   sites,
   initialVehicleId = "",
-  initialService,
+  initialServices = [],
   onSave,
   onCancel,
   note,
@@ -41,8 +41,8 @@ export function LogJobForm({
   vehicles: Vehicle[];
   sites: GarageSite[];
   initialVehicleId?: string;
-  /** A maintenance type, or the name of a service on the vehicle's schedule. */
-  initialService?: string;
+  /** Ticked to start with: maintenance types, or names of services on the vehicle's schedule. */
+  initialServices?: string[];
   /** Rejects if it couldn't save; the form keeps everything for another try. */
   onSave: (vehicle: Vehicle, job: Job) => Promise<void>;
   onCancel: () => void;
@@ -55,9 +55,7 @@ export function LogJobForm({
   const all = options ? [...options.main, ...options.more] : [];
 
   const [picked, setPicked] = useState<string[]>(() =>
-    initialService
-      ? all.filter((o) => o.key === initialService || o.key === `named:${initialService}`).map((o) => o.key)
-      : []
+    all.filter((o) => initialServices.some((s) => o.key === s || o.key === `named:${s}`)).map((o) => o.key)
   );
   const [showMore, setShowMore] = useState(false);
   const [details, setDetails] = useState<Record<string, MaintenanceDetails>>({});
@@ -182,7 +180,7 @@ export function LogJobForm({
       {options && (
         <fieldset>
           <legend className={labelClass}>
-            What was done <span className="font-normal text-stone-400">(tick all)</span>
+            What was done <span className="font-normal text-stone-500 dark:text-stone-400">(tick all)</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {chips(options.main)}
@@ -212,7 +210,7 @@ export function LogJobForm({
         .map((s) => (
           <details key={s.key} className="rounded-lg border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
             <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-medium text-stone-700 dark:text-stone-300">
-              {s.label} details <span className="ml-1 font-normal text-stone-400">(optional)</span>
+              {s.label} details <span className="ml-1 font-normal text-stone-500 dark:text-stone-400">(optional)</span>
             </summary>
             <div className="border-t border-stone-100 p-4 dark:border-stone-800">
               <DetailFields

@@ -61,7 +61,7 @@ function NewGarage() {
         </label>
 
         <label className="block text-sm font-medium text-stone-900 dark:text-white">
-          Your name <span className="font-normal text-stone-500">— shown on work you log</span>
+          Your name <span className="font-normal text-stone-500 dark:text-stone-400">— shown on work you log</span>
           <input
             value={yourName}
             onChange={(e) => setOwnerName(e.target.value)}
@@ -73,7 +73,7 @@ function NewGarage() {
         </label>
 
         <label className="block text-sm font-medium text-stone-900 dark:text-white">
-          Sites <span className="font-normal text-stone-500">— one per line, only if vehicles live in more than one place</span>
+          Sites <span className="font-normal text-stone-500 dark:text-stone-400">— one per line, only if vehicles live in more than one place</span>
           <textarea
             value={sites}
             onChange={(e) => setSites(e.target.value)}

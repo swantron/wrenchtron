@@ -50,7 +50,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
           </span>
         )}
       </div>
-      <p className="mb-4 text-xs text-stone-400 dark:text-stone-500">
+      <p className="mb-4 text-xs text-stone-500 dark:text-stone-400">
         Recalls for <strong>{vehicle.year} {vehicle.make} {matchedModel}</strong> — not VIN-specific. Some may not apply to your vehicle.{" "}
         <a
           href={`https://www.nhtsa.gov/recalls${vehicle.vin ? `?vymm=${encodeURIComponent(vehicle.vin)}` : ""}`}
@@ -63,7 +63,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
       </p>
 
       {loading && (
-        <p className="text-sm text-stone-400 dark:text-stone-500">Checking NHTSA records…</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400">Checking NHTSA records…</p>
       )}
 
       {error && (
@@ -71,7 +71,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
       )}
 
       {!loading && !error && recalls.length === 0 && (
-        <p className="text-sm text-stone-400 dark:text-stone-500">Nothing found under this model name. NHTSA may list it under another one, so check with your VIN to be sure.</p>
+        <p className="text-sm text-stone-500 dark:text-stone-400">Nothing found under this model name. NHTSA may list it under another one, so check with your VIN to be sure.</p>
       )}
 
       {pending.length > 0 && (
@@ -116,7 +116,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
 
       {done.length > 0 && (
         <div className={`space-y-3 ${pending.length > 0 ? "mt-4 border-t border-stone-100 pt-4 dark:border-stone-700" : ""}`}>
-          <p className="text-xs font-semibold text-stone-400">Resolved</p>
+          <p className="text-xs font-semibold text-stone-500 dark:text-stone-400">Resolved</p>
           {done.map(recall => (
             <RecallRow
               key={recall.NHTSACampaignNumber}
@@ -149,21 +149,21 @@ function RecallRow({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className={`text-xs font-semibold ${resolved ? "text-stone-400" : "text-amber-700 dark:text-amber-400"}`}>
+            <span className={`text-xs font-semibold ${resolved ? "text-stone-500" : "text-amber-700 dark:text-amber-400"}`}>
               {recall.NHTSACampaignNumber}
             </span>
             {resolved && (
-              <span className="text-xs text-stone-400">✓ Resolved</span>
+              <span className="text-xs text-stone-500 dark:text-stone-400">✓ Resolved</span>
             )}
           </div>
-          <p className={`mt-0.5 text-sm font-medium ${resolved ? "text-stone-400 dark:text-stone-500" : "text-stone-800 dark:text-stone-200"}`}>
+          <p className={`mt-0.5 text-sm font-medium ${resolved ? "text-stone-500 dark:text-stone-400" : "text-stone-800 dark:text-stone-200"}`}>
             {recall.Component}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => setExpanded(e => !e)}
-            className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+            className="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
           >
             {expanded ? "Less" : "Details"}
           </button>
@@ -178,7 +178,7 @@ function RecallRow({
           {resolved && onUnresolve && (
             <button
               onClick={onUnresolve}
-              className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+              className="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
             >
               Undo
             </button>

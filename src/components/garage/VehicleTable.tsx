@@ -47,7 +47,7 @@ function DueCell({ due }: { due: VehicleDue }) {
       </span>
     );
   }
-  if (!next) return <span className="text-stone-400">—</span>;
+  if (!next) return <span className="text-stone-500 dark:text-stone-400">—</span>;
   return (
     <span className="inline-flex items-center gap-2">
       <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[next.status]}`} />
@@ -77,7 +77,7 @@ export function VehicleTable({
 }) {
   const [shown, setShown] = useState(PAGE);
   if (rows.length === 0) {
-    return <p className="py-10 text-center text-sm text-stone-500">No vehicles match.</p>;
+    return <p className="py-10 text-center text-sm text-stone-500 dark:text-stone-400">No vehicles match.</p>;
   }
   const visible = rows.slice(0, shown);
   const siteName = (id: string | undefined) => sites.find((s) => s.id === id)?.name ?? "";

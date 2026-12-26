@@ -75,7 +75,7 @@ export const demoVehicles: DemoVehicle[] = [
   {
     id: "rzr",
     name: "The RZR",
-    type: "atv",
+    type: "utv",
     powertrain: "gas",
     year: 2017,
     make: "Polaris",

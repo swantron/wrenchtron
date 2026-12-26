@@ -20,8 +20,8 @@ export function HubPanels({
   panel: HubPanel;
   onPanel: (panel: HubPanel) => void;
   items: ActionItem[];
-  /** Where logging an item goes, if not the log form. */
-  hrefFor?: (item: ActionItem) => string;
+  /** Where logging one vehicle's items goes, if not the log form. */
+  hrefFor?: (...items: ActionItem[]) => string;
 }) {
   return (
     <>

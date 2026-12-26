@@ -14,10 +14,11 @@ export const PRIMARY_BUTTON =
 export const SECONDARY_BUTTON =
   "inline-flex min-h-11 items-center whitespace-nowrap rounded border border-stone-300 px-4 text-sm font-medium text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300";
 
-const HEADER_LINK =
+const LINK =
   "min-h-11 items-center whitespace-nowrap text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline dark:text-stone-300 dark:hover:text-white";
 /** Text link in the header. Phones only have room for the main action, so these start at `sm`. */
-export const SECONDARY_LINK = `hidden sm:inline-flex ${HEADER_LINK}`;
+export const SECONDARY_LINK = `hidden sm:inline-flex ${LINK}`;
+export const HEADER_LINK = `inline-flex ${LINK}`;
 
 /** The one header: the app, the demos, and the public pages. */
 export function AppHeader({

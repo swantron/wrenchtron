@@ -157,7 +157,7 @@ export default function LoginPage() {
         <div className="flex justify-center">
           <LoginButton />
         </div>
-        <div className="flex items-center gap-3 text-xs text-stone-400">
+        <div className="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400">
           <span className="h-px flex-1 bg-stone-200 dark:bg-stone-800" />
           or
           <span className="h-px flex-1 bg-stone-200 dark:bg-stone-800" />

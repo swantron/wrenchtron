@@ -188,10 +188,10 @@ function CopyDropdown({
     return (
         <div className="mt-2 rounded-lg border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
             <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-stone-500">
+                <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
                     Copy &ldquo;{interval.name}&rdquo; to:
                 </span>
-                <button onClick={onCancel} className="text-xs text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">
+                <button onClick={onCancel} className="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">
                     Cancel
                 </button>
             </div>
@@ -404,7 +404,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                 <form onSubmit={handleAdd} className="rounded-lg border border-stone-200 bg-stone-50 p-6 dark:border-stone-700 dark:bg-stone-800/50">
                     <div className="grid gap-6 md:grid-cols-2">
                         <div>
-                            <label className="block text-xs font-semibold text-stone-500">
+                            <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                 Service
                             </label>
                             <input
@@ -418,7 +418,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                         </div>
 
                         <div>
-                            <label className="block text-xs font-semibold text-stone-500">
+                            <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                 Type
                             </label>
                             <select
@@ -435,7 +435,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="block text-xs font-semibold text-stone-500">
+                            <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                 Matches Log Type <span className="normal-case font-normal">(optional — improves tracking accuracy)</span>
                             </label>
                             <select
@@ -458,7 +458,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
 
                         {(type === "mileage" || type === "composite") && (
                             <div>
-                                <label className="block text-xs font-semibold text-stone-500">
+                                <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                     Mileage Interval
                                 </label>
                                 <div className="relative mt-1">
@@ -472,7 +472,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                         className="block w-full rounded border border-stone-300 bg-white px-3 py-2 pr-12 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                                     />
                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <span className="text-stone-500 sm:text-sm">mi</span>
+                                        <span className="text-stone-500 dark:text-stone-400 sm:text-sm">mi</span>
                                     </div>
                                 </div>
                             </div>
@@ -480,7 +480,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
 
                         {(type === "time" || type === "composite") && (
                             <div>
-                                <label className="block text-xs font-semibold text-stone-500">
+                                <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                     Time Interval
                                 </label>
                                 <div className="relative mt-1">
@@ -494,7 +494,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                         className="block w-full rounded border border-stone-300 bg-white px-3 py-2 pr-16 text-sm text-stone-900 focus:border-accent focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
                                     />
                                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <span className="text-stone-500 sm:text-sm">months</span>
+                                        <span className="text-stone-500 dark:text-stone-400 sm:text-sm">months</span>
                                     </div>
                                 </div>
                             </div>
@@ -502,7 +502,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
 
                         {type === "seasonal" && (
                             <div>
-                                <label className="block text-xs font-semibold text-stone-500">
+                                <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                     Season
                                 </label>
                                 <select
@@ -521,7 +521,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
 
                         {type === "month" && (
                             <div>
-                                <label className="block text-xs font-semibold text-stone-500">
+                                <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                     Month
                                 </label>
                                 <select
@@ -539,7 +539,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                         )}
 
                         <div className="md:col-span-2">
-                            <label className="block text-xs font-semibold text-stone-500">
+                            <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                 Notes (Optional)
                             </label>
                             <textarea
@@ -553,7 +553,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
 
                         {displayIntervals.length >= 1 && (
                             <div className="md:col-span-2">
-                                <label className="block text-xs font-semibold text-stone-500">
+                                <label className="block text-xs font-semibold text-stone-500 dark:text-stone-400">
                                     Covered By <span className="normal-case font-normal">(optional — logging the covering interval satisfies this one too)</span>
                                 </label>
                                 <select
@@ -608,7 +608,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                 <div className="flex items-center gap-1">
                                     <button
                                         onClick={() => handleEditClick(interval)}
-                                        className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-stone-700 dark:hover:text-stone-300"
+                                        className="rounded-lg p-1 text-stone-500 dark:text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-stone-700 dark:hover:text-stone-300"
                                         title="Edit Service"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -617,7 +617,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                     </button>
                                     <button
                                         onClick={() => setCopyingInterval(copyingInterval?.id === interval.id ? null : interval)}
-                                        className="rounded-lg p-1 text-stone-400 hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400"
+                                        className="rounded-lg p-1 text-stone-500 dark:text-stone-400 hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400"
                                         title="Copy to another vehicle"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -626,7 +626,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                     </button>
                                     <button
                                         onClick={() => setConfirmDeleteId(interval.id)}
-                                        className="rounded-lg p-1 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+                                        className="rounded-lg p-1 text-stone-500 dark:text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
                                         title="Remove Service"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -662,7 +662,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                             )}
 
                             {interval.notes && (
-                                <p className="mt-2 text-xs italic text-stone-500">
+                                <p className="mt-2 text-xs italic text-stone-500 dark:text-stone-400">
                                     {interval.notes}
                                 </p>
                             )}
@@ -720,7 +720,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
 
             {suggestions.length > 0 && !isAdding && (
                 <div className="mt-8 border-t border-stone-100 pt-6 dark:border-stone-800">
-                    <p className="mb-3 text-xs font-semibold text-stone-400">
+                    <p className="mb-3 text-xs font-semibold text-stone-500 dark:text-stone-400">
                         Suggested for your {VEHICLE_TYPE_LABELS[vehicle.type]}
                     </p>
                     <div className="flex flex-wrap gap-2">

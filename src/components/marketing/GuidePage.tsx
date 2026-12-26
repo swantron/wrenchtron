@@ -70,8 +70,8 @@ export function GuidePage({ children }: { children: React.ReactNode }) {
 
 export function GuideFooter() {
   return (
-    <footer className="border-t border-stone-100 px-4 py-8 dark:border-stone-800 sm:px-8">
-      <nav aria-label="Guides" className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+    <footer className="border-t border-stone-100 px-4 py-8 dark:border-stone-800 sm:px-6">
+      <nav aria-label="Guides" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 text-sm">
         <span className="font-medium text-stone-900 dark:text-white">For van fleets</span>
         {GUIDES.map((g) => (
           <Link key={g.href} href={g.href} className="inline-flex min-h-11 items-center text-stone-600 hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white">

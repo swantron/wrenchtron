@@ -84,11 +84,13 @@ export function dueLabel(item: ActionItem, daily: number): string {
   return value < 0 ? `${amount} overdue` : `in ${amount}`;
 }
 
-/** Where "log this" goes, with the service already picked. */
-export function logHref(item: ActionItem): string {
-  const query = new URLSearchParams({ vehicleId: item.vehicleId });
-  if (item.targetMaintenanceType) query.set("type", item.targetMaintenanceType);
-  else query.set("service", item.serviceName);
+/** Where "log this" goes, with one vehicle's services already ticked. */
+export function logHref(...items: ActionItem[]): string {
+  const query = new URLSearchParams({ vehicleId: items[0].vehicleId });
+  for (const item of items) {
+    if (item.targetMaintenanceType) query.append("type", item.targetMaintenanceType);
+    else query.append("service", item.serviceName);
+  }
   return `/maintenance/new?${query}`;
 }
 
