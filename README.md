@@ -27,7 +27,7 @@ A maintenance log for every vehicle you look after, from two cars and a mower to
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 15, App Router, `output: 'export'` (fully static) |
+| Framework | Next.js 16, App Router, `output: 'export'` (fully static) |
 | Styling | Tailwind CSS v4 |
 | Auth | Firebase Authentication (Google or an email link) |
 | Database | Firestore (client SDK, real-time subscriptions) |
