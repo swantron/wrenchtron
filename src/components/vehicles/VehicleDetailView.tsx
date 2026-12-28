@@ -2,19 +2,23 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import NextImage from "next/image";
+import { Sticker } from "@/components/brand/Sticker";
 import { History } from "@/components/garage/History";
 import { STATUS_LABEL } from "@/components/garage/StatusControl";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { RecallPanel } from "@/components/vehicles/RecallPanel";
+import { OdometerRow } from "@/components/vehicles/OdometerRow";
 import { ServiceStatusPanel } from "@/components/vehicles/ServiceStatusPanel";
 import { useVehiclePhoto } from "@/hooks/useVehiclePhoto";
 import type { GarageSite } from "@/types/garage";
 import type { Vehicle } from "@/types/firestore";
 import type { MaintenanceLog } from "@/types/maintenance";
+import { stickerFace, vehicleDue } from "@/utils/due";
+import type { ActionItem } from "@/utils/maintenance";
 import { downloadCSV, printMaintenanceHistory } from "@/utils/export";
 import { formatCost } from "@/utils/format";
 import { summaryLogs } from "@/utils/summary";
-import { formatMileage, isRoadVehicle } from "@/utils/vehicleUtils";
+import { formatMileage, isRoadVehicle, tracksMileage } from "@/utils/vehicleUtils";
 import { groupVisits, type Visit } from "@/utils/visits";
 
 function ExportMenu({ vehicle, logs }: { vehicle: Vehicle; logs: MaintenanceLog[] }) {
@@ -100,6 +104,9 @@ export function VehicleDetailView({
   onDelete,
   onResolveRecalls,
   onPhotoView,
+  logHrefFor,
+  scheduleAction,
+  onOdometer,
 }: {
   vehicle: Vehicle;
   /** Null while the history loads. What's due shows right away, from the vehicle's summary. */
@@ -119,10 +126,17 @@ export function VehicleDetailView({
   onDelete?: (visit: Visit) => void;
   onResolveRecalls?: (campaigns: string[]) => void;
   onPhotoView?: (path: string) => void;
+  /** Where logging a service goes, if not the log form. Null when it can't be logged. */
+  logHrefFor?: ((...items: ActionItem[]) => string) | null;
+  /** Beside the schedule's heading. */
+  scheduleAction?: React.ReactNode;
+  /** Saves a new odometer reading. Leave out where it can't be changed. */
+  onOdometer?: (miles: number) => Promise<void>;
 }) {
   const photoUrl = useVehiclePhoto(vehicle);
   const visits = useMemo(() => groupVisits(logs ?? []), [logs]);
   const dueLogs = useMemo(() => logs ?? summaryLogs(vehicle), [logs, vehicle]);
+  const sticker = stickerFace(useMemo(() => vehicleDue(vehicle, dueLogs), [vehicle, dueLogs]));
   const spent = visits.reduce((sum, visit) => sum + visit.cost, 0);
   const road = isRoadVehicle(vehicle.type);
   const state = STATUS_LABEL[vehicle.status ?? "in_service"];
@@ -131,8 +145,8 @@ export function VehicleDetailView({
   const powertrain = vehicle.powertrain && vehicle.powertrain !== "gas" ? vehicle.powertrain : null;
 
   const facts: [string, string | undefined | null][] = [
-    ["Odometer", mileage && `${mileage} mi`],
-    ["Spent, all logged work", spent > 0 ? formatCost(spent) : null],
+    ["Odometer", onOdometer ? null : mileage && `${mileage} mi`],
+    ["Spent so far", spent > 0 ? formatCost(spent) : null],
     ["Site", site],
     ["License plate", vehicle.licensePlate],
     ["VIN", vehicle.vin],
@@ -141,13 +155,14 @@ export function VehicleDetailView({
     ["Drivetrain", road ? vehicle.drivetrain : null],
   ];
   const shownFacts = facts.filter(([, value]) => value);
+  const updatesOdometer = !!onOdometer && tracksMileage(vehicle.type);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {back}
       <div className="mt-2 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0 wrap-anywhere">
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">{vehicle.name}</h1>
+          <h1 className="text-3xl font-display text-stone-900 dark:text-white sm:text-4xl">{vehicle.name}</h1>
           <p className="mt-1 text-stone-600 dark:text-stone-400">
             {[vehicle.year, vehicle.make, vehicle.model, vehicle.trim].filter(Boolean).join(" ")}
             {powertrain && (
@@ -159,44 +174,31 @@ export function VehicleDetailView({
           {state.label && (
             <p className={`mt-2 ${state.className}`}>
               {state.label}
-              {vehicle.statusNote && ` — ${vehicle.statusNote}`}
+              {vehicle.statusNote && `: ${vehicle.statusNote}`}
             </p>
           )}
-          {status}
+          {state.label && status}
         </div>
         <div className="flex flex-wrap gap-2">{actions}</div>
       </div>
 
-      {photoUrl && (
-        <div className="relative mt-6 aspect-[3/1] w-full overflow-hidden rounded-lg border border-stone-100 dark:border-stone-800">
-          <NextImage src={photoUrl} alt={vehicle.name} fill className="object-cover" priority />
+      {photoUrl ? (
+        <div className="relative mb-14 mt-6">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg sm:aspect-[3/1]">
+            <NextImage src={photoUrl} alt={vehicle.name} fill className="object-cover" priority />
+          </div>
+          <Sticker face={sticker} size="lg" className="absolute -bottom-10 left-4 sm:left-6" />
         </div>
+      ) : (
+        <Sticker face={sticker} size="lg" className="mt-6" />
       )}
 
-      <div className="mt-8 grid gap-x-8 gap-y-8 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-1">
-          <ServiceStatusPanel vehicle={vehicle} logs={dueLogs} />
+      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+        <ServiceStatusPanel vehicle={vehicle} logs={dueLogs} hrefFor={logHrefFor} action={scheduleAction} />
 
-          {shownFacts.length > 0 && (
-            <div className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-              <h2 className="mb-4 text-sm font-semibold text-stone-500 dark:text-stone-400">Details</h2>
-              <dl className="space-y-4">
-                {shownFacts.map(([label, value]) => (
-                  <div key={label}>
-                    <dt className="text-xs font-medium text-stone-500 dark:text-stone-400">{label}</dt>
-                    <dd className="mt-0.5 select-text text-sm font-semibold text-stone-900 wrap-anywhere dark:text-white">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )}
-
-          {road && <RecallPanel vehicle={vehicle} onResolve={onResolveRecalls} />}
-        </div>
-
-        <div className="min-w-0 lg:col-span-2">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-semibold text-stone-900 dark:text-white">History</h2>
+        <div className="min-w-0 lg:col-span-2 lg:row-span-2">
+          <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-2xl text-stone-900 dark:text-white">History</h2>
             {!!logs?.length && <ExportMenu vehicle={vehicle} logs={logs} />}
           </div>
           {logs === null ? (
@@ -213,6 +215,32 @@ export function VehicleDetailView({
               onDelete={onDelete}
               onView={onPhotoView}
             />
+          )}
+        </div>
+
+        <div className="space-y-10">
+          {(shownFacts.length > 0 || updatesOdometer) && (
+            <section>
+              <h2 className="font-display text-2xl text-stone-900 dark:text-white">Details</h2>
+              <dl className="mt-2 divide-y divide-stone-200 dark:divide-stone-800">
+                {updatesOdometer && <OdometerRow miles={vehicle.currentMileage} shown={mileage} onSave={onOdometer} />}
+                {shownFacts.map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-4 py-2 text-sm">
+                    <dt className="shrink-0 text-stone-500 dark:text-stone-400">{label}</dt>
+                    <dd className="select-text text-right font-medium text-stone-900 wrap-anywhere dark:text-white">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          {road && <RecallPanel vehicle={vehicle} onResolve={onResolveRecalls} />}
+
+          {!state.label && status && (
+            <section>
+              <h2 className="font-display text-2xl text-stone-900 dark:text-white">Off the road?</h2>
+              {status}
+            </section>
           )}
         </div>
       </div>

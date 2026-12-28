@@ -1,7 +1,7 @@
 {
   "name": "Wrenchtron",
   "short_name": "Wrenchtron",
-  "description": "Vehicle maintenance tracker",
+  "description": "Know what's due on everything you own",
   "id": "/",
   "start_url": "/",
   "scope": "/",

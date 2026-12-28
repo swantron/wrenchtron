@@ -15,7 +15,7 @@ function EditVehicle() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       <BackLink href={vehicle ? `/vehicles/detail?id=${vehicle.id}` : "/vehicles"}>{vehicle?.name ?? "Garage"}</BackLink>
-      <h1 className="mb-6 mt-2 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">
+      <h1 className="mb-6 mt-2 text-3xl font-display text-stone-900 dark:text-white">
         {vehicle ? "Edit vehicle" : "That vehicle isn't in this garage"}
       </h1>
       {vehicle && <VehicleForm key={vehicle.id} vehicle={vehicle} />}

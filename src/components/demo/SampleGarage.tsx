@@ -4,18 +4,20 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Timestamp } from "firebase/firestore";
-import { HubPanels } from "@/components/dashboard/HubPanels";
+import { DueList } from "@/components/dashboard/DueList";
+import { Verdict } from "@/components/dashboard/Verdict";
 import { CONTACT_HREF } from "@/components/garage/PlanFull";
 import { VehicleBoard } from "@/components/garage/VehicleBoard";
 import { AppHeader, HEADER_LINK, PRIMARY_BUTTON, SECONDARY_LINK } from "@/components/layout/AppHeader";
 import { BackLink } from "@/components/layout/BackLink";
 import { LogJobForm, type Job } from "@/components/maintenance/LogJobForm";
+import { useToast } from "@/components/ui/Toast";
 import { VehicleDetailView } from "@/components/vehicles/VehicleDetailView";
 import { deliverySample, householdSample, withSummary, type SampleGarageData } from "@/data/sampleGarages";
 import { track } from "@/lib/demoBeacon";
 import type { Vehicle } from "@/types/firestore";
 import type { MaintenanceLog } from "@/types/maintenance";
-import { allItems, vehicleDue } from "@/utils/due";
+import { needsWork, nextAfter, vehicleDue } from "@/utils/due";
 import type { ActionItem } from "@/utils/maintenance";
 import { SamplePitch, SAMPLES, type Sample } from "./SamplePitch";
 
@@ -77,6 +79,7 @@ function withJobs(data: SampleGarageData, jobs: LoggedJob[]): SampleGarageData {
 export function SampleGarage({ sample }: { sample: Sample }) {
   const isClient = useIsClient();
   const router = useRouter();
+  const { showToast } = useToast();
   const params = useSearchParams();
   const { path } = SAMPLES[sample];
 
@@ -92,7 +95,7 @@ export function SampleGarage({ sample }: { sample: Sample }) {
   // Links sent before the demos shared a page say ?van=
   const vehicleId = params.get("vehicle") ?? params.get("van");
   const tab = params.get("tab");
-  const isHub = tab === "hub" || tab === "timeline";
+  const isDue = tab === "due";
   const logging = params.has("log");
   const vehicle = data?.vehicles.find((v) => v.id === vehicleId);
   const hasOwnButton = logging || !!vehicleId;
@@ -112,10 +115,9 @@ export function SampleGarage({ sample }: { sample: Sample }) {
 
   const save = async (target: Vehicle, job: Job) => {
     track("log_saved", `${job.services.map((s) => s.title ?? s.type).join("+")}:${job.photos.length}`);
-    setJobs((current) => [
-      ...current,
-      { vehicleId: target.id!, status: job.status, logs: toLogs(target, job, `yours-${current.length}`) },
-    ]);
+    const logs = toLogs(target, job, `yours-${jobs.length}`);
+    setJobs((current) => [...current, { vehicleId: target.id!, status: job.status, logs }]);
+    showToast([`Logged on ${target.name}.`, nextAfter(target, logs)].filter(Boolean).join(" "), "success");
     router.replace(url({ vehicle: target.id! }));
   };
 
@@ -126,7 +128,7 @@ export function SampleGarage({ sample }: { sample: Sample }) {
     body = (
       <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         <BackLink href={vehicle ? url({ vehicle: vehicle.id! }) : path}>{vehicle?.name ?? "Garage"}</BackLink>
-        <h1 className="mb-6 mt-2 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">Log service</h1>
+        <h1 className="mb-6 mt-2 text-3xl font-display text-stone-900 dark:text-white">Log service</h1>
         <LogJobForm
           key={vehicleId}
           vehicles={data.vehicles}
@@ -154,24 +156,24 @@ export function SampleGarage({ sample }: { sample: Sample }) {
           </Link>
         }
         onPhotoView={(photo) => track("photo", photo)}
+        logHrefFor={itemUrl}
       />
     );
   } else {
     body = (
       <>
-        {!isHub && <SamplePitch sample={sample} />}
-        <div className={`mx-auto max-w-6xl px-4 sm:px-6 ${isHub ? "py-8" : ""}`}>
-          {isHub ? (
-            <>
-              <h1 className="mb-8 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">Hub</h1>
-              <HubPanels
-                panel={tab === "timeline" ? "timeline" : "overview"}
-                onPanel={(panel) => router.push(url({ tab: panel === "timeline" ? "timeline" : "hub" }), { scroll: false })}
-                items={allItems(due)}
-                hrefFor={itemUrl}
-              />
-            </>
+        {!isDue && <SamplePitch sample={sample} />}
+        <div className={`mx-auto max-w-6xl px-4 sm:px-6 ${isDue ? "py-8" : ""}`}>
+          {isDue ? (
+            <div className="max-w-4xl">
+              <h1 className="mb-8 font-display text-4xl text-stone-900 dark:text-white sm:text-5xl">What&rsquo;s due</h1>
+              <DueList due={due} now={now} hrefFor={itemUrl} />
+            </div>
           ) : (
+            <>
+            <div className="mb-8">
+              <Verdict due={due} as="h2" />
+            </div>
             <VehicleBoard
               boardKey={`demo-${sample}`}
               due={due}
@@ -181,6 +183,7 @@ export function SampleGarage({ sample }: { sample: Sample }) {
               now={now}
               onPhotoView={(photo) => track("photo", photo)}
             />
+            </>
           )}
           <SampleFooter sample={sample} />
         </div>
@@ -194,8 +197,8 @@ export function SampleGarage({ sample }: { sample: Sample }) {
         home="/"
         context={<span className="hidden truncate text-sm text-stone-500 sm:inline dark:text-stone-400">Sample garage</span>}
         tabs={[
-          { href: path, label: "Garage", active: !isHub },
-          { href: url({ tab: "hub" }), label: "Hub", active: isHub },
+          { href: path, label: "Garage", active: !isDue },
+          { href: url({ tab: "due" }), label: "Due", active: isDue, count: due.filter(needsWork).length },
         ]}
       >
         {/* A vehicle's page and the form have their own button, which leaves phones room for this */}
@@ -221,7 +224,8 @@ function SampleFooter({ sample }: { sample: Sample }) {
     <div className="mt-16 border-t border-stone-200 pt-8 dark:border-stone-800">
       <h2 className="text-lg font-semibold text-stone-900 dark:text-white">Track your own vehicles</h2>
       <p className="mt-1 max-w-xl text-stone-600 dark:text-stone-300">
-        Add one, or paste a list. The same app holds a household or a yard full of vans, and you can invite whoever does the work.
+        Add one, or paste a list. It&apos;s free for up to 10 vehicles, and you can invite
+              whoever does the work.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
         <Link href="/login" className={PRIMARY_BUTTON}>

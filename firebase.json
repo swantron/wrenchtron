@@ -8,6 +8,13 @@
     ],
     "cleanUrls": true,
     "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/hub",
+        "destination": "/due",
+        "type": 301
+      }
+    ],
     "headers": [
       {
         "source": "**",

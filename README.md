@@ -4,18 +4,20 @@
 
 **Live app:** [wrenchtron.com](https://wrenchtron.com) · [Demo (no login required)](https://wrenchtron.com/demo)
 
-A maintenance log for every vehicle you look after, from two cars and a mower to a yard of delivery vans. Tracks service history with photos, works out what's due next, and surfaces NHTSA safety recalls.
+A maintenance log for everything a household keeps running: the truck, the mower, the side-by-side. Tracks service history with photos, works out what's due next, and surfaces NHTSA safety recalls.
 
 ---
 
 ## Features
 
 - **One garage at any size** — cards for a handful of vehicles, a searchable table with sites and status for a lot of them
+- **Reminders** — adds what's due to the phone's calendar, a week ahead and on the day
 - **Shared** — invite people as managers or members; everyone logs from their own phone
 - **8 vehicle types**, each with type-appropriate service intervals and fields; paste a list to import
 - **Smart service scheduling** — mileage-based, time-based, seasonal, and calendar-month intervals; composite (whichever comes first) also supported
 - **Maintenance history** — several services per visit, with cost, labelled photos, and typed details (oil change, tires, brakes, etc.); CSV export
-- **Maintenance Hub** — everything overdue, due soon, and upcoming; timeline view
+- **The service sticker** — every vehicle carries its next job, like the oil-change sticker on a windshield
+- **Due** — one list of everything overdue, due soon, and coming up by month
 - **NHTSA recall integration** — automatic recall lookup by make, model, and year on every road vehicle's detail page
 - **Projected mileage** — estimates next-service dates based on annual mileage rate
 - **PWA** — installable on iOS and Android, with offline Firestore persistence via IndexedDB
@@ -60,7 +62,9 @@ src/types/          ← TypeScript interfaces (Vehicle, MaintenanceLog, ServiceI
 
 **Service interval engine** (`src/utils/maintenance.ts`) — calculates overdue/due-soon/upcoming status for each interval type, handles projected mileage, seasonal gating, and component-based life tracking. Fully pure — no React, no Firebase, easy to unit test.
 
-**Brand** — ink on paper with one rust accent, the nut in the logo. The mark is a W that is also an open-end wrench gripping that nut. Colors are tokens in `src/app/globals.css` (`bg-paper`, `text-accent`, …) that switch with dark mode; red, amber and green are only for service status. The logo is `src/components/brand/Logo.tsx` (ink tile in light mode, paper tile in dark), the app icon `public/icons/icon.svg`.
+**Brand** — the windshield service sticker. Each vehicle has one, and it answers the only question that matters: what's next, and when. `src/components/brand/Sticker.tsx` draws it and `stickerFace()` in `src/utils/due.ts` decides what it says; use those wherever a vehicle's next job is the point, instead of a new badge or status dot. It counts down when something is due soon, counts over when it's late, and is blank until there's a record. It stays white in dark mode because it's a thing, not a panel.
+
+Around it: ink on paper with one rust accent, the nut in the logo. The mark is a W that is also an open-end wrench gripping that nut. Type is Barlow, drawn from highway signs and license plates, self-hosted in `src/app/fonts`; `font-display` (the condensed cut) is for names, headings and numbers. Colors are tokens in `src/app/globals.css` (`bg-paper`, `text-accent`, …) that switch with dark mode; red and amber are only for overdue and due soon. The logo is `src/components/brand/Logo.tsx` (ink tile in light mode, paper tile in dark), the app icon `public/icons/icon.svg`.
 
 **Cost tracking** — monetary values stored as integer cents in Firestore; converted to dollars only at display time.
 
@@ -73,7 +77,8 @@ src/
   app/                  # Pages (static export, all client-rendered)
   components/
     auth/               # ProtectedRoute, sign-in
-    dashboard/          # Hub panels
+    brand/              # Logo, and the Sticker
+    dashboard/          # Verdict (the garage's headline) and DueList
     demo/               # The sample garages (same screens, data in the page)
     garage/             # GarageProvider, the board (cards/table), history, photos, status
     layout/             # AppHeader (app, demos, public pages), NavBar, AppShell, ThemeToggle
@@ -107,11 +112,10 @@ src/
 | `/vehicles/edit?id=xxx` | Edit vehicle |
 | `/maintenance/new?vehicleId=xxx` | Log a service |
 | `/maintenance/edit?logId=xxx&vehicleId=xxx` | Edit a log entry |
-| `/hub` | Hub — everything due, and a timeline |
+| `/due` | Everything due across the garage, with "Add to calendar" (`/hub` redirects here) |
 | `/people` | Members, invites, garage name and sites |
 | `/garage/new` | Start another garage |
 | `/join?g=xxx` | Accept an invite |
-| `/fleet/*` | Redirects from old links |
 | `/about` | PWA install guide + contact |
 
 ---

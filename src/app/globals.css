@@ -19,6 +19,9 @@
   --color-foreground: var(--foreground);
   --color-paper: var(--background);
   --color-accent: var(--accent);
+  /* Barlow is drawn from highway signs and license plates. Condensed for names and numbers. */
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), system-ui, sans-serif;
   /* A touch darker than Tailwind's, so small grey and red text stays readable on paper */
   --color-stone-500: #706963;
   --color-red-600: #cf0a10;
@@ -27,7 +30,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--font-barlow), system-ui, sans-serif;
   accent-color: var(--accent);
 }
 

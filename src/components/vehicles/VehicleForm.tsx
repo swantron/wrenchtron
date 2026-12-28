@@ -65,7 +65,7 @@ const MODEL_PLACEHOLDERS: Partial<Record<VehicleType, string>> = {
 };
 
 const SELECT =
-  "mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm font-normal focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent";
+  "mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm font-normal focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent";
 
 interface VehicleFormProps {
   vehicle?: Vehicle;
@@ -330,7 +330,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Daily Driver"
-            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
             required
           />
           {fieldErrors.name && <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>}
@@ -344,7 +344,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             id="vf-type"
             value={type}
             onChange={(e) => handleTypeChange(e.target.value as VehicleType)}
-            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
           >
             {vehicleTypes.map((vt) => (
               <option key={vt.value} value={vt.value}>
@@ -363,7 +363,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
               id="vf-powertrain"
               value={powertrain}
               onChange={(e) => setPowertrain(e.target.value as Powertrain)}
-              className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+              className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
             >
               {(EQUIPMENT_TYPES.includes(type)
                 ? powertrainOptions.filter((o) => o.value !== "hybrid")
@@ -393,7 +393,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             onChange={(e) => setYear(e.target.value)}
             min="1900"
             max="2100"
-            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
             required={!wasBlank("year")}
           />
           {fieldErrors.year && <p className="mt-1 text-xs text-red-600">{fieldErrors.year}</p>}
@@ -409,7 +409,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             value={make}
             onChange={(e) => setMake(e.target.value)}
             placeholder={MAKE_PLACEHOLDERS[type] ?? "e.g. Toyota"}
-            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
             required={!wasBlank("make")}
           />
           {fieldErrors.make && <p className="mt-1 text-xs text-red-600">{fieldErrors.make}</p>}
@@ -425,7 +425,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             value={model}
             onChange={(e) => setModel(e.target.value)}
             placeholder={MODEL_PLACEHOLDERS[type] ?? "e.g. Camry"}
-            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+            className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
             required={!wasBlank("model")}
           />
           {fieldErrors.model && <p className="mt-1 text-xs text-red-600">{fieldErrors.model}</p>}
@@ -442,7 +442,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
               value={trim}
               onChange={(e) => setTrim(e.target.value)}
               placeholder={TRIM_PLACEHOLDERS[type] ?? "e.g. Optional variant"}
-              className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+              className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
             />
           </div>
         )}
@@ -458,7 +458,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
               value={currentMileage}
               onChange={(e) => setCurrentMileage(e.target.value)}
               min="0"
-              className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+              className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
               required={!wasBlank("currentMileage")}
             />
             {fieldErrors.currentMileage && <p className="mt-1 text-xs text-red-600">{fieldErrors.currentMileage}</p>}
@@ -478,7 +478,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                 onChange={(e) => setEstimatedAnnualMileage(e.target.value)}
                 min="0"
                 placeholder="e.g. 12000"
-                className="block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+                className="block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
               />
             </div>
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
@@ -520,7 +520,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                 value={engine}
                 onChange={(e) => setEngine(e.target.value)}
                 placeholder="e.g. 2.5L 4-Cylinder"
-                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
               />
             </div>
 
@@ -534,7 +534,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                 value={transmission}
                 onChange={(e) => setTransmission(e.target.value)}
                 placeholder="e.g. 8-Speed Automatic"
-                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
               />
             </div>
 
@@ -548,7 +548,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                 value={drivetrain}
                 onChange={(e) => setDrivetrain(e.target.value)}
                 placeholder="e.g. FWD, AWD, 4WD"
-                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
               />
             </div>
             </>
@@ -568,7 +568,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                   placeholder="17-character VIN"
                   maxLength={17}
                   autoComplete="off"
-                  className={`block flex-1 rounded border px-3 py-2 text-sm focus:outline-none focus:ring-1 dark:bg-stone-800 dark:text-white ${fieldErrors.vin ? "border-red-500 focus:border-red-500 focus:ring-red-500" : "bg-white dark:border-stone-600 " + vinBorderClass}`}
+                  className={`block min-h-11 min-w-0 flex-1 rounded border px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-1 dark:bg-stone-800 dark:text-white ${fieldErrors.vin ? "border-red-500 focus:border-red-500 focus:ring-red-500" : "bg-white dark:border-stone-600 " + vinBorderClass}`}
                 />
                 <button
                   type="button"
@@ -602,7 +602,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
                 type="text"
                 value={licensePlate}
                 onChange={(e) => setLicensePlate(e.target.value)}
-                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
+                className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
               />
             </div>
           </>

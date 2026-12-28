@@ -12,14 +12,14 @@ export default function AboutPage() {
             <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
                 <div className="space-y-12">
                     <section>
-                        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-white">
+                        <h1 className="text-3xl sm:text-4xl font-display text-stone-900 dark:text-white">
                             About Wrenchtron
                         </h1>
                         <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-stone-600 dark:text-stone-300">
                             <p>
                                 Wrenchtron keeps the service history for everything you own,
-                                and tells you what&apos;s due. It&apos;s the same app for two cars and a
-                                mower or a yard of delivery vans.
+                                and tells you what&apos;s due: the truck, the mower, the side-by-side,
+                                and whatever else you keep running.
                             </p>
                             <p>
                                 You sign in with Google or an email link. Records, photos, and receipts stay
@@ -48,7 +48,7 @@ export default function AboutPage() {
                     )}
 
                     <section>
-                        <h2 className="text-2xl font-semibold text-stone-900 dark:text-white">
+                        <h2 className="text-3xl font-display text-stone-900 dark:text-white">
                             Get in touch
                         </h2>
                         <p className="mt-3 text-lg text-stone-900 dark:text-white">
@@ -120,7 +120,7 @@ function InstallCard() {
     if (installed) {
         return (
             <section className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-8">
-                <h2 className="text-2xl font-semibold text-stone-900 dark:text-white">Installed</h2>
+                <h2 className="text-3xl font-display text-stone-900 dark:text-white">Installed</h2>
                 <p className="mt-2 text-stone-600 dark:text-stone-400">
                     ✓ Running as an installed app on this device. Updates install on their own
                     when you open it.
@@ -131,7 +131,7 @@ function InstallCard() {
 
     return (
         <section className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-8">
-            <h2 className="text-2xl font-semibold text-stone-900 dark:text-white">
+            <h2 className="text-3xl font-display text-stone-900 dark:text-white">
                 Add it to your home screen
             </h2>
             <p className="mt-2 text-stone-600 dark:text-stone-400">

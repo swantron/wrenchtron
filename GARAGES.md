@@ -24,7 +24,7 @@ users/{uid}/vehicles/…             the old household location: read-only once 
 
 - **A list never reads logs.** Every vehicle carries its latest log per service (`serviceSummary`, and `intervalSummary` for services tracked by name) and its last visit. They are written in the same batch as a log and rebuilt from that vehicle's logs on edit or delete. Seven vehicles or seven hundred cost one listener.
 - Full history loads only on a vehicle's own page (`useVehicleLogs`).
-- `src/utils/due.ts` is the only place that works out what's due, so cards, table, hub and vehicle page agree.
+- `src/utils/due.ts` is the only place that works out what's due, so cards, table, Due page and vehicle page agree.
 - Long lists draw a page at a time (`VehicleTable`, `ShowMore`).
 
 ## Moving a household garage
@@ -50,7 +50,7 @@ Enforced by `firestore.rules` and `storage.rules`, tested in `rules-tests/`.
 | Add, edit, archive, delete vehicles; schedules; name and sites | | ✓ | ✓ |
 | Invite and remove people | members | members | ✓ |
 
-Invites are keyed by email. The link (`/join?g=…`) only works for someone signed in with that verified address. Old `/fleet/join?f=…` links redirect.
+Invites are keyed by email. The link (`/join?g=…`) only works for someone signed in with that verified address.
 
 ## Plans
 
@@ -58,6 +58,6 @@ A garage holds 10 active vehicles free (`FREE_VEHICLE_LIMIT` in `src/utils/plan.
 
 ## Not built
 
-- The weekly "what's due" email (needs the Blaze plan, a scheduled function and an email provider).
+- The weekly "what's due" email (needs the Blaze plan, a scheduled function and an email provider). Until then "Add to calendar" hands the dates to the phone's calendar (`src/utils/calendar.ts`); it's a copy, so it doesn't move when work is logged.
 - Billing. Terms are a draft in `docs/TERMS-DRAFT.md`.
 - Transferring ownership.

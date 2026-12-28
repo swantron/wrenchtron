@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-6 text-center">
       <Logo className="mb-6 h-20 w-20" />
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">
+      <h1 className="text-3xl font-display text-stone-900 dark:text-white">
         That page isn&apos;t here
       </h1>
       <p className="mt-2 max-w-sm text-stone-600 dark:text-stone-300">

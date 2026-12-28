@@ -3,16 +3,16 @@ export type Sample = "household" | "delivery";
 export const SAMPLES: Record<Sample, { path: string; label: string; heading: string; text: string; invite: string }> = {
   household: {
     path: "/demo",
-    label: "A sample household garage",
+    label: "This is a sample garage. Nothing you log here is kept.",
     heading: "Everything you own, and what it needs next.",
-    text: "Oil, tires, and the seasonal jobs, for the truck and the mower. Open one to see its history, or log a job to see how it works.",
+    text: "Open one to see its history, or log a job and watch its sticker change.",
     invite: "See the sample household",
   },
   delivery: {
     path: "/demo/fleet",
-    label: "Demo Delivery Co. — sample vans, drawn photos",
+    label: "Demo Delivery Co. These are sample vans with drawn photos.",
     heading: "Know what was done to every van, and see the proof.",
-    text: "Whoever does the work snaps the odometer, the part, and the invoice. You see it from one place, whether the van was serviced in the yard, at a partner shop, or by a mobile tech.",
+    text: "Whoever does the work snaps the odometer, the part, and the invoice. You see it from one place, whichever yard or shop it was done in.",
     invite: "See it with 80 vans",
   },
 };
@@ -21,10 +21,12 @@ export const SAMPLES: Record<Sample, { path: string; label: string; heading: str
 export function SamplePitch({ sample }: { sample: Sample }) {
   const { label, heading, text } = SAMPLES[sample];
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-6">
-      <p className="text-sm text-stone-500 dark:text-stone-400">{label}</p>
-      <h1 className="mt-1 max-w-2xl text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">{heading}</h1>
-      <p className="mt-3 max-w-2xl text-stone-600 dark:text-stone-300">{text}</p>
+    <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6">
+      <div className="border-l-[3px] border-accent pl-4">
+        <h1 className="font-semibold text-stone-900 dark:text-white">{heading}</h1>
+        <p className="mt-0.5 max-w-3xl text-stone-600 dark:text-stone-300">{text}</p>
+        <p className="mt-0.5 text-sm text-stone-500 dark:text-stone-400">{label}</p>
+      </div>
     </div>
   );
 }

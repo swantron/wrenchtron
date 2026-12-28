@@ -87,5 +87,6 @@ export function downloadText(filename: string, text: string, type = "text/csv;ch
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  // Safari reads it after the click returns
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

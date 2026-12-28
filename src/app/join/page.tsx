@@ -151,7 +151,7 @@ function JoinGarage() {
 function Message({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">{title}</h1>
+      <h1 className="text-3xl font-display text-stone-900 dark:text-white">{title}</h1>
       <div className="mt-2 text-stone-600 dark:text-stone-300">{children}</div>
     </div>
   );

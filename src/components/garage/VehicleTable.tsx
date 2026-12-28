@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { GarageSite } from "@/types/garage";
 import type { ActionItem } from "@/utils/maintenance";
-import { dailyMiles, dueLabel, odometer, type VehicleDue } from "@/utils/due";
+import { dailyMiles, dueLabel, odometer, serviceLabel, type VehicleDue } from "@/utils/due";
 import { STATUS_LABEL } from "./StatusControl";
 
 export type SortKey = "name" | "due";
@@ -27,8 +27,6 @@ export function ago(date: Date, now: Date): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric", ...withYear });
 }
 
-const sentenceCase = (name: string) => name.charAt(0) + name.slice(1).toLowerCase();
-
 /** The part of a status note before " — ", kept short for a table cell (the full note is its title). */
 function shortReason(note: string): string {
   const reason = note.split(" — ")[0];
@@ -43,7 +41,7 @@ function DueCell({ due }: { due: VehicleDue }) {
     return (
       <span className={className} title={vehicle.statusNote}>
         {label}
-        {vehicle.statusNote && ` — ${shortReason(vehicle.statusNote)}`}
+        {vehicle.statusNote && `: ${shortReason(vehicle.statusNote)}`}
       </span>
     );
   }
@@ -51,7 +49,7 @@ function DueCell({ due }: { due: VehicleDue }) {
   return (
     <span className="inline-flex items-center gap-2">
       <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[next.status]}`} />
-      <span className="text-stone-900 dark:text-stone-100">{sentenceCase(next.serviceName)}</span>
+      <span className="text-stone-900 dark:text-stone-100">{serviceLabel(next.serviceName)}</span>
       <span className={next.status === "overdue" ? "text-red-600 dark:text-red-400" : "text-stone-500 dark:text-stone-400"}>
         {dueLabel(next, dailyMiles(vehicle))}
       </span>

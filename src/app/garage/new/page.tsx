@@ -42,7 +42,7 @@ function NewGarage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">Set up a garage</h1>
+      <h1 className="text-3xl font-display text-stone-900 dark:text-white">Set up a garage</h1>
       <p className="mt-2 text-stone-600 dark:text-stone-300">
         For a business, a club, or a second place you look after. You&apos;ll be the owner, and can add vehicles and invite people next.
       </p>

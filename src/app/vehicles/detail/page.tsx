@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { CalendarButton } from "@/components/dashboard/CalendarButton";
 import { GaragePage } from "@/components/garage/GarageGate";
 import { useGarage } from "@/components/garage/GarageProvider";
 import { PlanFull } from "@/components/garage/PlanFull";
@@ -14,6 +15,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ServiceIntervalManager } from "@/components/vehicles/ServiceIntervalManager";
 import { VehicleDetailView } from "@/components/vehicles/VehicleDetailView";
 import { useAuth } from "@/hooks/useAuth";
+import { useGarageDue } from "@/hooks/useGarageDue";
 import { useVehicleLogs } from "@/hooks/useVehicleLogs";
 import { archiveVehicle, deleteLogs, deleteVehicle, unarchiveVehicle, updateVehicle } from "@/lib/firebase/firestore";
 import { roomLeft } from "@/utils/plan";
@@ -36,6 +38,8 @@ function VehicleDetail() {
   const logs = useVehicleLogs(garageId, vehicle ? vehicleId : null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
+  const { due, now } = useGarageDue();
+  const mine = useMemo(() => due.filter((d) => d.vehicle.id === vehicleId), [due, vehicleId]);
 
   if (!garageId || !garage || !user) return null;
   if (!vehicle) {
@@ -141,6 +145,23 @@ function VehicleDetail() {
         }
         status={!isArchived && <StatusControl garageId={garageId} vehicle={vehicle} />}
         editHref={(log) => `/maintenance/edit?vehicleId=${vehicle.id}&logId=${log.id}`}
+        logHrefFor={isArchived ? null : undefined}
+        // Archived vehicles aren't in the garage's due list, so they get no button
+        scheduleAction={<CalendarButton due={mine} now={now} name={`${vehicle.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-due`} />}
+        onOdometer={
+          isArchived
+            ? undefined
+            : async (miles) => {
+                try {
+                  const sent = await updateVehicle(garageId, vehicle.id!, { currentMileage: miles });
+                  if (!sent) showToast("Saved on this device. It syncs once you have signal.", "info");
+                } catch (error) {
+                  console.error("Failed to save the odometer:", error);
+                  showToast("Couldn't save that. Please try again.", "error");
+                  throw error;
+                }
+              }
+        }
         canChange={(visit) => !isArchived && canChange(visit)}
         onDelete={(visit) => setPending({ kind: "visit", visit })}
         onResolveRecalls={
@@ -160,9 +181,15 @@ function VehicleDetail() {
           </div>
         )}
         {canManage && !isArchived && (
-          <div className="mt-12 border-t border-stone-200 pt-10 dark:border-stone-800">
-            <ServiceIntervalManager vehicle={vehicle} />
-          </div>
+          <details className="group mt-12 border-t border-stone-200 pt-6 dark:border-stone-800">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-display text-2xl text-stone-900 dark:text-white [&::-webkit-details-marker]:hidden">
+              Change the schedule
+              <span aria-hidden className="text-base text-stone-500 transition-transform group-open:rotate-180 dark:text-stone-400">▾</span>
+            </summary>
+            <div className="mt-6">
+              <ServiceIntervalManager vehicle={vehicle} />
+            </div>
+          </details>
         )}
         {canManage && (
           <div className="mt-12 flex flex-wrap gap-3 border-t border-stone-200 pt-8 dark:border-stone-800">

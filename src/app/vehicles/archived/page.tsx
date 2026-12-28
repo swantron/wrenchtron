@@ -10,7 +10,7 @@ function Archived() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <BackLink href="/vehicles">Garage</BackLink>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">Archived</h1>
+      <h1 className="mt-2 text-3xl font-display text-stone-900 dark:text-white sm:text-4xl">Archived</h1>
       <p className="mb-8 mt-1 text-sm text-stone-500 dark:text-stone-400">
         Vehicles you no longer have. Their history stays. Open one to restore it.
       </p>

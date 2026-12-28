@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import type { GarageSite } from "@/types/garage";
-import { byName, byUrgency, type VehicleDue } from "@/utils/due";
+import { byName, byUrgency, needsWork, type VehicleDue } from "@/utils/due";
 import { lastVisitTitle } from "@/utils/visits";
 import { CARD_LIMIT } from "./GarageProvider";
 import { Photos } from "./Photos";
@@ -35,7 +35,7 @@ const FOCUS: Record<Focus, (d: VehicleDue) => boolean> = {
   due_soon: (d) => d.next?.status === "due_soon",
 };
 const FOCUS_DOT: Record<Focus, string> = { off_road: "bg-stone-500", overdue: "bg-red-500", due_soon: "bg-amber-400" };
-const needsAttention = (d: VehicleDue) => isOffRoad(d) || d.next?.status === "overdue" || d.next?.status === "due_soon";
+const needsAttention = (d: VehicleDue) => isOffRoad(d) || needsWork(d);
 
 const viewKey = (boardKey: string) => `boardView:${boardKey}`;
 
@@ -107,17 +107,17 @@ export function VehicleBoard({
     return (
       <>
         {due.length > 1 && <div className="mb-4 flex justify-end">{viewSwitch}</div>}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {due
             .slice()
             .sort(byUrgency)
-            .map(({ vehicle, items }) => (
+            .map((d) => (
               <VehicleCard
-                key={vehicle.id}
-                vehicle={vehicle}
-                items={items}
-                href={hrefFor(vehicle.id!)}
-                logHref={logHrefFor?.(vehicle.id!)}
+                key={d.vehicle.id}
+                vehicle={d.vehicle}
+                due={d}
+                href={hrefFor(d.vehicle.id!)}
+                logHref={logHrefFor?.(d.vehicle.id!)}
               />
             ))}
         </div>

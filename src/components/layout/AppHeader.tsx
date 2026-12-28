@@ -6,6 +6,8 @@ export interface HeaderTab {
   href: string;
   label: string;
   active: boolean;
+  /** How many need attention */
+  count?: number;
 }
 
 export const PRIMARY_BUTTON =
@@ -37,36 +39,41 @@ export function AppHeader({
 }) {
   return (
     <div className="border-b border-stone-300 bg-paper dark:border-stone-800">
-      <header className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link href={home} className="flex shrink-0 items-center gap-2 font-semibold tracking-tight text-stone-900 dark:text-white">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 px-4 sm:px-6">
+        <div className="flex h-14 min-w-0 items-center gap-3">
+          <Link href={home} className="flex shrink-0 items-center gap-2.5 font-display text-2xl leading-none text-stone-900 dark:text-white">
             <Logo className="h-8 w-8" />
             Wrenchtron
           </Link>
           {context}
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        {tabs && (
+          <nav aria-label="Main" className="order-last flex basis-full gap-6 md:order-none md:basis-auto md:self-stretch">
+            {tabs.map((tab) => (
+              <Link
+                key={tab.label}
+                href={tab.href}
+                aria-current={tab.active ? "page" : undefined}
+                className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-[3px] pt-[3px] text-base ${tab.active
+                  ? "border-accent font-medium text-stone-900 dark:text-white"
+                  : "border-transparent text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white"
+                  }`}
+              >
+                {tab.label}
+                {!!tab.count && (
+                  <span className="rounded bg-stone-900 px-1.5 text-sm font-semibold leading-5 tabular-nums text-white dark:bg-white dark:text-stone-900">
+                    {tab.count}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <div className="ml-auto flex h-14 shrink-0 items-center gap-3">
           {children}
           <ThemeToggle />
         </div>
       </header>
-      {tabs && (
-        <nav aria-label="Main" className="mx-auto flex max-w-6xl gap-6 border-t border-stone-200 px-4 sm:px-6 dark:border-stone-900">
-          {tabs.map((tab) => (
-            <Link
-              key={tab.label}
-              href={tab.href}
-              aria-current={tab.active ? "page" : undefined}
-              className={`-mb-px inline-flex min-h-11 items-center border-b-2 text-sm ${tab.active
-                ? "border-accent font-medium text-stone-900 dark:text-white"
-                : "border-transparent text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white"
-                }`}
-            >
-              {tab.label}
-            </Link>
-          ))}
-        </nav>
-      )}
     </div>
   );
 }

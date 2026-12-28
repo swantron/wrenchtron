@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { useGarageDue } from "@/hooks/useGarageDue";
+import { needsWork } from "@/utils/due";
 import { useGarage } from "@/components/garage/GarageProvider";
 import { AccountMenu } from "./AccountMenu";
 import { AppHeader, PRIMARY_BUTTON } from "./AppHeader";
@@ -19,7 +21,7 @@ function GarageName() {
       onChange={(e) => {
         setActiveGarage(e.target.value);
         // A vehicle's page means nothing in another garage
-        if (!/^\/(vehicles|hub|people)$/.test(pathname)) router.push("/vehicles");
+        if (!/^\/(vehicles|due|people)$/.test(pathname)) router.push("/vehicles");
       }}
       aria-label="Switch garage"
       className="min-h-9 min-w-0 truncate rounded border border-stone-300 bg-white px-2 text-sm dark:border-stone-700 dark:bg-stone-900"
@@ -36,6 +38,7 @@ function GarageName() {
 export function NavBar() {
   const { user, loading } = useAuth();
   const pathname = usePathname();
+  const { due } = useGarageDue();
 
   if (!user) {
     return (
@@ -55,7 +58,7 @@ export function NavBar() {
       context={<GarageName />}
       tabs={[
         { href: "/vehicles", label: "Garage", active: /^\/(vehicles|maintenance)/.test(pathname) },
-        { href: "/hub", label: "Hub", active: pathname.startsWith("/hub") },
+        { href: "/due", label: "Due", active: pathname.startsWith("/due"), count: due.filter(needsWork).length },
         { href: "/people", label: "People", active: pathname.startsWith("/people") },
       ]}
     >

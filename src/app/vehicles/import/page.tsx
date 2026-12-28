@@ -134,7 +134,7 @@ function ImportVehicles() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <BackLink href="/vehicles">Garage</BackLink>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">Add a list of vehicles</h1>
+      <h1 className="mt-2 text-3xl font-display text-stone-900 dark:text-white sm:text-4xl">Add a list of vehicles</h1>
       <p className="mt-1 text-stone-600 dark:text-stone-300">
         Paste from a spreadsheet, one vehicle per line. A VIN is enough on its own: year, make and model come from it.
         Mowers and other things without one need a name.

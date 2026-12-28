@@ -39,9 +39,9 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
   if (!vehicle.make || !vehicle.model || !vehicle.year) return null;
 
   return (
-    <div className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+    <section>
       <div className="mb-1 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-stone-500 dark:text-stone-400">
+        <h2 className="font-display text-2xl text-stone-900 dark:text-white">
           Recalls
         </h2>
         {pending.length > 0 && (
@@ -50,15 +50,15 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
           </span>
         )}
       </div>
-      <p className="mb-4 text-xs text-stone-500 dark:text-stone-400">
-        Recalls for <strong>{vehicle.year} {vehicle.make} {matchedModel}</strong> — not VIN-specific. Some may not apply to your vehicle.{" "}
+      <p className="mb-4 text-sm text-stone-500 dark:text-stone-400">
+        Recalls for <strong>{vehicle.year} {vehicle.make} {matchedModel}</strong>, by model. Some may not apply to yours.{" "}
         <a
           href={`https://www.nhtsa.gov/recalls${vehicle.vin ? `?vymm=${encodeURIComponent(vehicle.vin)}` : ""}`}
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-stone-900 underline underline-offset-4 dark:text-white decoration-accent"
         >
-          Check NHTSA with your VIN for exact results →
+          Check your VIN with NHTSA
         </a>
       </p>
 
@@ -82,13 +82,13 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
                 {pending.length} pending recall{pending.length !== 1 ? "s" : ""}
               </p>
               {summary && (
-                <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">{summary}</p>
+                <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{summary}</p>
               )}
               <button
                 onClick={() => setListExpanded(true)}
                 className="-mb-2 mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600 dark:text-white dark:hover:text-stone-300 decoration-accent"
               >
-                Show all →
+                Show all
               </button>
             </div>
           ) : (
@@ -97,7 +97,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
                 onClick={() => setListExpanded(false)}
                 className="inline-flex min-h-11 items-center text-sm font-medium text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-300"
               >
-                ← Collapse
+                Collapse
               </button>
               <div className="space-y-3">
                 {pending.map(recall => (
@@ -127,7 +127,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -172,7 +172,7 @@ function RecallRow({
               onClick={onResolve}
               className="min-h-11 rounded bg-green-700 px-2.5 text-xs font-semibold text-white hover:bg-green-800"
             >
-              Mark Fixed
+              Mark fixed
             </button>
           )}
           {resolved && onUnresolve && (

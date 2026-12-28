@@ -11,6 +11,8 @@ import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/hooks/useAuth";
 import { logVisit, OfflinePhotosError } from "@/lib/firebase/firestore";
 import type { Vehicle } from "@/types/firestore";
+import { nextAfter } from "@/utils/due";
+import { jobLogs } from "@/utils/visits";
 
 function LogService() {
   const params = useSearchParams();
@@ -33,7 +35,7 @@ function LogService() {
       });
       job.photos.forEach((p) => URL.revokeObjectURL(p.url));
       showToast(
-        queued ? "Saved on this device. It syncs once you have signal." : `Logged on ${vehicle.name}.`,
+        queued ? "Saved on this device. It syncs once you have signal." : [`Logged on ${vehicle.name}.`, nextAfter(vehicle, jobLogs(job))].filter(Boolean).join(" "),
         queued ? "info" : "success"
       );
       router.replace(`/vehicles/detail?id=${vehicle.id}`);
@@ -52,7 +54,7 @@ function LogService() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       <BackLink href={back}>{requested && initial ? initial.name : "Garage"}</BackLink>
-      <h1 className="mb-6 mt-2 text-2xl font-semibold tracking-tight text-stone-900 dark:text-white">Log service</h1>
+      <h1 className="mb-6 mt-2 text-3xl font-display text-stone-900 dark:text-white">Log service</h1>
       {vehicles.length === 0 ? (
         <p className="text-stone-600 dark:text-stone-300">
           <Link href="/vehicles/new" className="underline underline-offset-4 decoration-accent">

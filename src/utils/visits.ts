@@ -1,4 +1,5 @@
-import type { LogPhoto, MaintenanceLog, MaintenanceType } from "@/types/maintenance";
+import { Timestamp } from "firebase/firestore";
+import type { LogPhoto, MaintenanceDetails, MaintenanceLog, MaintenanceType } from "@/types/maintenance";
 import type { LastVisit } from "@/types/firestore";
 import { TYPE_LABELS } from "@/utils/export";
 
@@ -77,4 +78,25 @@ export function lastVisitTitle(visit: LastVisit): string {
   // One title covers the visit's "other" entry; the rest go by type
   const names = visit.types.map((type) => (type === "other" && visit.title ? visit.title : (TYPE_LABELS[type] ?? type)));
   return names.join(" + ");
+}
+
+/** A job from the log form as bare logs, enough to work out what it changes before the save comes back. */
+export function jobLogs(job: {
+  services: { type: MaintenanceType; title?: string; details?: MaintenanceDetails }[];
+  date: Date;
+  mileage: number;
+}): MaintenanceLog[] {
+  const date = Timestamp.fromDate(job.date);
+  return job.services.map(({ type, title, details }, i) => ({
+    id: `job-${i}`,
+    maintenanceType: type,
+    ...(title ? { title } : {}),
+    details: details ?? {},
+    date,
+    mileage: job.mileage,
+    cost: 0,
+    receiptPaths: [],
+    createdAt: date,
+    updatedAt: date,
+  }));
 }

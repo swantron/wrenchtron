@@ -125,7 +125,7 @@ function People() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-white sm:text-3xl">People</h1>
+      <h1 className="text-3xl font-display text-stone-900 dark:text-white sm:text-4xl">People</h1>
       <p className="mt-1 text-stone-600 dark:text-stone-300">
         Everyone here sees every vehicle in {garage.name} and can log work on it.
       </p>

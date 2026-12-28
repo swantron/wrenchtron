@@ -1,6 +1,6 @@
-import type { Vehicle } from "@/types/firestore";
+import type { ServiceInterval, Vehicle } from "@/types/firestore";
 import type { MaintenanceLog } from "@/types/maintenance";
-import { calculateActionItems, type ActionItem } from "@/utils/maintenance";
+import { calculateActionItems, getFullSchedule, latestLogFor, type ActionItem } from "@/utils/maintenance";
 import { withSchedule } from "@/utils/starterSchedule";
 import { summaryLogs } from "@/utils/summary";
 import { tracksMileage } from "@/utils/vehicleUtils";
@@ -33,13 +33,64 @@ function daysUntil(item: ActionItem, daily: number): number {
   return Math.min(byMiles, item.remainingDays ?? Infinity);
 }
 
+const SEASON_MONTH = { spring: 2, summer: 5, fall: 8, winter: 11 } as const;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The first day of this season's next round, always ahead of `now`. */
+function seasonStart(season: NonNullable<ServiceInterval["season"]>, now: Date): Date {
+  const start = new Date(now.getFullYear(), SEASON_MONTH[season], 1);
+  if (start <= now) start.setFullYear(start.getFullYear() + 1);
+  return start;
+}
+
+/**
+ * Seasonal jobs waiting for their season. The engine only raises them once it
+ * starts, but in December "oil change, spring" is the mower's next job, not the
+ * spark plugs in two years.
+ */
+function waitingForSeason(vehicle: Vehicle, logs: MaintenanceLog[], raised: ActionItem[], now: Date): ActionItem[] {
+  const ids = new Set(raised.map((item) => item.id));
+  return getFullSchedule(vehicle, logs).flatMap((entry) => {
+    const id = `${vehicle.id}-${entry.intervalId}`;
+    const interval = vehicle.serviceIntervals?.find((i) => i.id === entry.intervalId);
+    if (!entry.seasonal || !interval?.season || ids.has(id)) return [];
+    const last = latestLogFor(interval, vehicle, logs);
+    const dueDate = seasonStart(interval.season, now);
+    return [
+      {
+        id,
+        vehicleId: vehicle.id ?? "",
+        vehicleName: vehicle.name,
+        serviceName: interval.name,
+        targetMaintenanceType: interval.targetMaintenanceType,
+        status: "upcoming" as const,
+        reason: `Every ${interval.season}`,
+        season: interval.season,
+        dueDate,
+        remainingDays: Math.ceil((dueDate.getTime() - now.getTime()) / DAY_MS),
+        isOptional: interval.isOptional,
+        lastLog: last && { date: last.date.toDate(), mileage: last.mileage, shop: last.shop, details: last.details },
+      },
+    ];
+  });
+}
+
+/** Nothing logged and nothing else to count from, so no due date to show. */
+export const hasNoRecord = (item: ActionItem) => !item.lastLog && !item.season && item.status === "upcoming" && !item.dueDate;
+
+/** Something on it is overdue or due soon. */
+export const needsWork = ({ next }: VehicleDue) => next?.status === "overdue" || next?.status === "due_soon";
+
 /** `logs` is optional: the summary kept on the vehicle gives the same answer. */
-export function vehicleDue(vehicle: Vehicle, logs?: MaintenanceLog[]): VehicleDue {
+export function vehicleDue(vehicle: Vehicle, logs?: MaintenanceLog[], now = new Date()): VehicleDue {
   const daily = dailyMiles(vehicle);
-  const items = calculateActionItems(withSchedule(vehicle), logs ?? summaryLogs(vehicle)).sort(
+  const scheduled = withSchedule(vehicle);
+  const history = logs ?? summaryLogs(vehicle);
+  const raised = calculateActionItems(scheduled, history);
+  const items = [...raised, ...waitingForSeason(scheduled, history, raised, now)].sort(
     (a, b) =>
       STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
-      Number(!a.lastLog) - Number(!b.lastLog) ||
+      Number(hasNoRecord(a)) - Number(hasNoRecord(b)) ||
       compare(daysUntil(a, daily), daysUntil(b, daily))
   );
   return { vehicle, items, next: items[0], urgency: items[0] ? daysUntil(items[0], daily) : Infinity };
@@ -60,21 +111,101 @@ export function byUrgency(a: VehicleDue, b: VehicleDue): number {
   );
 }
 
-/** Every vehicle's items in one list, most pressing first (the hub). */
-export function allItems(due: VehicleDue[]): ActionItem[] {
-  return due
-    .flatMap((d) => d.items)
-    .sort(
-      (a, b) =>
-        STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
-        compare(a.remainingDays ?? Infinity, b.remainingDays ?? Infinity)
-    );
+/** "Oil Change" as it reads mid-sentence. Leaves acronyms and part names ("CVT", "WD-40") alone. */
+export function serviceLabel(name: string): string {
+  return name
+    .split(" ")
+    .map((word, i) => (i > 0 && /^[A-Z][a-z]+$/.test(word) ? word.toLowerCase() : word))
+    .join(" ");
+}
+
+/** The same, lower-cased to follow a colon: "The RZR: oil change". */
+const midSentence = (name: string) => serviceLabel(name).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+const plural = (n: number, unit: string) => `${n.toLocaleString()} ${unit}${n === 1 ? "" : "s"}`;
+const monthYear = (date: Date) => date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+
+/** What the service sticker says: one job, the number that matters, and the small print under it. */
+export interface StickerFace {
+  tone: "overdue" | "due_soon" | "ok" | "blank";
+  service: string;
+  big: string;
+  small?: string;
+}
+
+/** Like the one on the windshield: where the odometer should be, or how far past it you are. */
+export function itemFace(item: ActionItem, vehicle: Vehicle): StickerFace {
+  const service = serviceLabel(item.serviceName) + (item.isOptional ? " (optional)" : "");
+  const { remainingMiles: miles, remainingDays: days } = item;
+  const target = miles === undefined ? "" : `${((item.projectedMileage ?? vehicle.currentMileage) + miles).toLocaleString()} mi`;
+
+  if (item.season) return { tone: "ok", service, big: `${capital(item.season)} ${item.dueDate!.getFullYear()}` };
+  if (miles === undefined && days === undefined) {
+    // In season and not done yet: there's no number, only "now"
+    if (item.status !== "upcoming") return { tone: item.status, service, big: "Now", small: item.lastLog && `last done ${monthYear(item.lastLog.date)}` };
+    return { tone: "blank", service, big: item.lastLog ? "No mileage" : "No record" };
+  }
+  if (item.status === "upcoming") {
+    const by = item.dueDate && monthYear(item.dueDate);
+    return { tone: "ok", service, big: target || by!, small: target && by ? `or ${by}` : undefined };
+  }
+  const daily = dailyMiles(vehicle);
+  const useMiles = miles !== undefined && miles / daily <= (days ?? Infinity);
+  const left = useMiles ? miles : days!;
+  const size = Math.abs(left);
+  const amount = useMiles ? `${size.toLocaleString()} mi` : plural(size, "day");
+  const at = useMiles ? target : item.dueDate?.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return {
+    tone: item.status,
+    service,
+    big: left === 0 ? "Now" : left < 0 ? `${amount} over` : `${amount} left`,
+    small: at && `${left < 0 ? "was due" : "due"} ${useMiles ? "at " : ""}${at}`,
+  };
+}
+
+/** The sticker for a vehicle: its most pressing job. */
+export function stickerFace({ vehicle, next }: Pick<VehicleDue, "vehicle" | "next">): StickerFace {
+  return next ? itemFace(next, vehicle) : { tone: "blank", service: "", big: "No schedule" };
+}
+
+/** What logging these jobs moved the next ones to, for saying so once they're saved. */
+export function nextAfter(vehicle: Vehicle, logged: MaintenanceLog[]): string {
+  const after = { ...vehicle, currentMileage: Math.max(vehicle.currentMileage, ...logged.map((l) => l.mileage)) };
+  const { items } = vehicleDue(after, [...logged, ...summaryLogs(vehicle)]);
+  const types = new Set(logged.map((l) => l.maintenanceType));
+  const item = items.find((i) => i.targetMaintenanceType && types.has(i.targetMaintenanceType) && i.lastLog);
+  if (!item || item.status !== "upcoming") return "";
+  const { big, small, tone } = itemFace(item, after);
+  return tone === "ok" ? `Next ${midSentence(item.serviceName)}: ${[big, small].filter(Boolean).join(" ")}.` : "";
+}
+
+/** Everything in the garage in one line, and where to start. */
+export function verdict(due: VehicleDue[]): { headline: string; detail: string } {
+  const pressing = (status: ActionItem["status"]) => due.filter((d) => d.next?.status === status);
+  const overdue = pressing("overdue");
+  const soon = pressing("due_soon");
+  const byNext = (a: VehicleDue, b: VehicleDue) => compare(a.urgency, b.urgency) || byName(a.vehicle, b.vehicle);
+  const line = (d: VehicleDue) =>
+    `${d.vehicle.name}: ${midSentence(d.next!.serviceName)}, ${dueLabel(d.next!, dailyMiles(d.vehicle))}.`;
+
+  const first = overdue.sort(byNext)[0] ?? soon.sort(byNext)[0];
+  if (first) {
+    const headline = [overdue.length && `${overdue.length.toLocaleString()} overdue`, soon.length && `${soon.length.toLocaleString()} due soon`]
+      .filter(Boolean)
+      .join(", ");
+    return { headline, detail: `Start with ${line(first)}` };
+  }
+  const known = due.filter((d) => d.next && !hasNoRecord(d.next)).sort(byNext)[0];
+  if (known) return { headline: "Nothing due", detail: `Next up is ${line(known)}` };
+  return { headline: "No history yet", detail: "Log the last service on each vehicle and its next one shows up here." };
 }
 
 /** Compact due label using whichever limit (miles or days) comes first. */
 export function dueLabel(item: ActionItem, daily: number): string {
+  if (item.season) return `${item.season} ${item.dueDate!.getFullYear()}`;
   if (item.remainingMiles === undefined && item.remainingDays === undefined) {
-    return item.lastLog || item.status !== "upcoming" ? item.reason : "no record yet";
+    if (item.status !== "upcoming") return "due now";
+    return item.lastLog ? item.reason : "no record yet";
   }
   const byMiles = item.remainingMiles !== undefined ? item.remainingMiles / daily : Infinity;
   const useMiles = byMiles <= (item.remainingDays ?? Infinity);

@@ -39,7 +39,7 @@ export default function LoginPage() {
 
   // Client-only facts about the URL; the static prerender sees neither.
   const isLink = useSyncExternalStore(subscribeNoop, () => isEmailSignInLink(window.location.href), () => false);
-  const joining = useSyncExternalStore(subscribeNoop, () => /^\/(join|fleet\/join)/.test(readNext()), () => false);
+  const joining = useSyncExternalStore(subscribeNoop, () => /^\/join/.test(readNext()), () => false);
 
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);

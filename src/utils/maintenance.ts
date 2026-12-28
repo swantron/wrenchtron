@@ -64,6 +64,8 @@ export interface ActionItem {
     projectedDate?: Date;
     projectedMileage?: number;
     isOptional?: boolean;
+    /** Set on a seasonal job that's waiting for its season; dueDate is when that starts. */
+    season?: "spring" | "summer" | "fall" | "winter";
     lastLog?: {
         date: Date;
         mileage: number;
@@ -108,7 +110,7 @@ export function logsMatching(interval: ServiceInterval, logs: MaintenanceLog[]):
 }
 
 /** The most recent log that counts for this interval, including one from the service that covers it. */
-function latestLogFor(interval: ServiceInterval, vehicle: Vehicle, logs: MaintenanceLog[]): MaintenanceLog | undefined {
+export function latestLogFor(interval: ServiceInterval, vehicle: Vehicle, logs: MaintenanceLog[]): MaintenanceLog | undefined {
     const covering = interval.coveredBy
         ? vehicle.serviceIntervals?.find(i => i.id === interval.coveredBy)
         : undefined;

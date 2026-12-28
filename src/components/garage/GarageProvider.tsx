@@ -36,12 +36,6 @@ export interface GarageContextType {
   /** Everything not archived, or null while loading. */
   vehicles: Vehicle[] | null;
   archived: Vehicle[];
-  /**
-   * Whether this garage is run like a fleet: it has sites, or something is off
-   * the road, or there's more than a household's worth. Shows site and status
-   * controls a family would never use.
-   */
-  isFleet: boolean;
   setActiveGarage: (garageId: string) => void;
   retry: () => void;
 }
@@ -52,7 +46,7 @@ const GarageContext = createContext<GarageContextType | undefined>(undefined);
 export const CARD_LIMIT = 12;
 
 /** Pages that need a garage. Someone opening an invite or a guide shouldn't get an empty one made for them. */
-const NEEDS_GARAGE = /^\/(vehicles|maintenance|hub|people)(\/|$)/;
+const NEEDS_GARAGE = /^\/(vehicles|maintenance|due|people)(\/|$)/;
 
 function readStoredId(): string | null {
   try {
@@ -185,11 +179,6 @@ export function GarageProvider({ children }: { children: React.ReactNode }) {
   else if (ownResult === "none") state = "none";
   else state = "loading";
 
-  const isFleet =
-    !!garage?.sites.length ||
-    (vehicles?.length ?? 0) > CARD_LIMIT ||
-    !!vehicles?.some((v) => v.status && v.status !== "in_service");
-
   const value: GarageContextType = {
     state,
     memberships,
@@ -199,7 +188,6 @@ export function GarageProvider({ children }: { children: React.ReactNode }) {
     canManage,
     vehicles,
     archived,
-    isFleet,
     setActiveGarage,
     retry,
   };

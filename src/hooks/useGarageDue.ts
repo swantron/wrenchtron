@@ -20,7 +20,6 @@ function useToday(): Date {
 export function useGarageDue(): { due: VehicleDue[]; now: Date } {
   const { vehicles } = useGarage();
   const now = useToday();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `now` is what makes due dates move
-  const due = useMemo(() => (vehicles ?? []).map((v) => vehicleDue(v)), [vehicles, now]);
+  const due = useMemo(() => (vehicles ?? []).map((v) => vehicleDue(v, undefined, now)), [vehicles, now]);
   return { due, now };
 }
