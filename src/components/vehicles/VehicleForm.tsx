@@ -213,11 +213,14 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
   // plate shouldn't demand a year nobody has.
   const wasBlank = (key: string) => !!vehicle && !vehicle[key as keyof Vehicle];
 
+  // A boat or a side-by-side may count hours, or nothing
+  const needsMileage = isRoadVehicle(type) && !wasBlank("currentMileage");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!garageId) return;
 
-    const requiresMileage = tracksMileage(type);
+    const hasOdometer = tracksMileage(type);
     const rawData = {
       name,
       type,
@@ -226,7 +229,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
       make,
       model,
       trim: trim || undefined,
-      currentMileage: requiresMileage && currentMileage ? currentMileage : undefined,
+      currentMileage: hasOdometer && currentMileage ? currentMileage : undefined,
       estimatedAnnualMileage: estimatedAnnualMileage || undefined,
       engine: engine || undefined,
       transmission: transmission || undefined,
@@ -243,7 +246,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
         if (wasBlank(key) && !rawData[key as keyof typeof rawData]) continue;
         if (!errors[key]) errors[key] = issue.message;
       }
-      if (requiresMileage && !currentMileage && !wasBlank("currentMileage")) {
+      if (needsMileage && !currentMileage) {
         errors.currentMileage = "Mileage is required";
       }
       if (Object.keys(errors).length > 0) {
@@ -450,7 +453,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
         {tracksMileage(type) && (
           <div>
             <label htmlFor="vf-mileage" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
-              Current Mileage *
+              Current mileage{needsMileage && " *"}
             </label>
             <input
               id="vf-mileage"
@@ -459,7 +462,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
               onChange={(e) => setCurrentMileage(e.target.value)}
               min="0"
               className="mt-1 block w-full rounded border border-stone-300 bg-white px-3 py-2 min-h-11 text-base sm:text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent dark:border-stone-600 dark:bg-stone-900 dark:text-white dark:focus:border-accent"
-              required={!wasBlank("currentMileage")}
+              required={needsMileage}
             />
             {fieldErrors.currentMileage && <p className="mt-1 text-xs text-red-600">{fieldErrors.currentMileage}</p>}
           </div>
@@ -468,7 +471,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
         {tracksMileage(type) && (
           <div>
             <label htmlFor="vf-annual-mileage" className="block text-sm font-medium text-stone-700 dark:text-stone-300">
-              Estimated Annual Mileage
+              Miles a year
             </label>
             <div className="mt-1 flex rounded-lg">
               <input
@@ -482,7 +485,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
               />
             </div>
             <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-              Used to predict upcoming maintenance dates based on your driving habits.
+              A rough guess is fine. It turns miles left into a date.
             </p>
           </div>
         )}

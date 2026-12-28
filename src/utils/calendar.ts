@@ -1,24 +1,18 @@
 import type { Vehicle } from "@/types/firestore";
-import { dailyMiles, hasNoRecord, itemFace, logHref, serviceLabel, type VehicleDue } from "@/utils/due";
-import { nextDueDate, type ActionItem } from "@/utils/maintenance";
+import { expectedDate, itemFace, logHref, serviceLabel, type VehicleDue } from "@/utils/due";
+import type { ActionItem } from "@/utils/maintenance";
 
 // Reminders without a server: the jobs as calendar events, so the phone's own
 // calendar does the reminding. A copy, not a feed. Each job keeps its id, so
 // calendars that match on it move the old event instead of adding another.
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** The day to put a job on. Miles become a date at the rate it's driven; anything already due is tomorrow. */
+/** The day to put a job on. Anything already due is tomorrow. */
 export function reminderDay(item: ActionItem, vehicle: Vehicle, now: Date): Date | undefined {
-  if (hasNoRecord(item)) return undefined;
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   if (item.status === "overdue") return tomorrow;
-  const byMiles =
-    item.remainingMiles !== undefined ? new Date(now.getTime() + (item.remainingMiles / dailyMiles(vehicle)) * DAY_MS) : undefined;
-  const dates = [nextDueDate(item), byMiles].filter((d) => d !== undefined);
+  const first = expectedDate(item, vehicle, now);
   // In season with nothing to count: it's due now
-  if (!dates.length) return item.status === "due_soon" ? tomorrow : undefined;
-  const first = new Date(Math.min(...dates.map((d) => d.getTime())));
+  if (!first) return item.status === "due_soon" ? tomorrow : undefined;
   const day = new Date(first.getFullYear(), first.getMonth(), first.getDate());
   return day < tomorrow ? tomorrow : day;
 }

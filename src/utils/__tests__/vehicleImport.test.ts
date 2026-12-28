@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatName, importable, parseOdometer, parseType, parseVehicleList, splitCells } from "@/utils/vehicleImport";
+import { formatName, importable, parseOdometer, parseType, parseVehicleList, splitCells, guessType } from "@/utils/vehicleImport";
 import { isValidVin, vinCheckDigit } from "@/utils/vin";
 
 // Real-format VINs with correct check digits
@@ -109,4 +109,22 @@ describe("parseVehicleList", () => {
   it("reads the kind of vehicle from everyday words", () => {
     expect(["Box truck", "ATV", "four-wheeler", "Snow blower", "Trailer"].map(parseType)).toEqual(["auto", "atv", "atv", "snowblower", "other"]);
   });
+});
+
+describe("guessing the type when the list doesn't say", () => {
+  it.each([
+    [{ name: "Blue truck", make: "Ford", model: "F-150" }, "auto"],
+    [{ make: "Ford", model: "Ranger" }, "auto"],
+    [{ make: "Polaris", model: "Ranger XP" }, "utv"],
+    [{ make: "Polaris", model: "Sportsman 570" }, "atv"],
+    [{ make: "Honda", model: "CR-V" }, "auto"],
+    [{ make: "Honda", model: "Pioneer 1000" }, "utv"],
+    [{ name: "Dirt bike", make: "Honda", model: "CRF" }, "motorcycle"],
+    [{ make: "John Deere", model: "X350" }, "mower"],
+    [{ make: "John Deere", model: "Gator" }, "utv"],
+    [{ name: "Boat hauler", make: "Ram", model: "2500" }, "auto"],
+    [{ name: "Snow blower", make: "Toro", model: "824" }, "snowblower"],
+    [{ name: "Utility trailer", make: "Ford" }, "other"],
+    [{ name: "Generator", make: "Generac" }, undefined],
+  ])("%o is %s", (row, type) => expect(guessType(row)).toBe(type));
 });

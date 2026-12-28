@@ -16,7 +16,7 @@ import type { GarageInvite } from "@/types/garage";
 const ROLE_WORDS = { manager: "a manager", tech: "a member" } as const;
 
 const buttonClass =
-  "rounded bg-stone-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
+  "min-h-11 rounded bg-stone-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
 
 function JoinGarage() {
   const garageId = useSearchParams().get("g") ?? "";

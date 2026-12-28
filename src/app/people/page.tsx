@@ -31,9 +31,9 @@ const ROLE_HELP = {
 const inputClass =
   "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder-stone-400 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white sm:text-sm dark:focus:border-accent";
 const buttonClass =
-  "rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
+  "min-h-11 rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
 const linkButtonClass =
-  "text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline dark:text-stone-300 dark:hover:text-white";
+  "min-h-11 text-sm text-stone-600 underline-offset-4 hover:text-stone-900 hover:underline dark:text-stone-300 dark:hover:text-white";
 
 type Pending =
   | { kind: "remove"; member: GarageMember }
@@ -127,7 +127,7 @@ function People() {
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       <h1 className="text-3xl font-display text-stone-900 dark:text-white sm:text-4xl">People</h1>
       <p className="mt-1 text-stone-600 dark:text-stone-300">
-        Everyone here sees every vehicle in {garage.name} and can log work on it.
+        Everyone here sees every vehicle and can log work on it.
       </p>
 
       {isManager && (
@@ -238,7 +238,7 @@ function People() {
                     value={m.role}
                     onChange={(e) => changeRole(m, e.target.value as Exclude<GarageRole, "owner">)}
                     aria-label={`Role for ${m.displayName || m.email}`}
-                    className="rounded border border-stone-300 bg-white px-2 py-1 text-sm dark:border-stone-700 dark:bg-stone-900"
+                    className="min-h-11 rounded border border-stone-300 bg-white px-2 text-sm dark:border-stone-700 dark:bg-stone-900"
                   >
                     <option value="tech">Member</option>
                     <option value="manager">Manager</option>

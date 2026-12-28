@@ -380,7 +380,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-stone-900 dark:text-white">
-                    Service Schedule
+                    Services
                 </h3>
                 <button
                     onClick={() => {
@@ -390,7 +390,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                     }}
                     className="rounded bg-stone-900 text-white hover:bg-accent dark:bg-white dark:text-stone-900 px-4 py-2 text-sm font-semibold transition-colors dark:hover:bg-accent dark:hover:text-white"
                 >
-                    {isAdding ? "Cancel" : "Add Service"}
+                    {isAdding ? "Cancel" : "Add service"}
                 </button>
             </div>
 
@@ -744,7 +744,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                         : starterIntervals(vehicle);
                                     void persistIntervals([...base, interval]);
                                 }}
-                                className="flex items-center gap-1.5 rounded-full border border-dashed border-stone-300 bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700"
+                                className="flex min-h-11 items-center gap-1.5 rounded-full border border-dashed border-stone-300 bg-stone-100 px-3 py-1.5 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-200 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700"
                             >
                                 + {s.name}
                             </button>

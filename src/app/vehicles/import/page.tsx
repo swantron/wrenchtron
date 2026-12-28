@@ -16,18 +16,18 @@ import { SEVERE_ANNUAL_MILES, severeDuty } from "@/data/schedulePresets";
 import { getVehicleTypeLabel } from "@/utils/vehicleUtils";
 import { roomLeft } from "@/utils/plan";
 import { starterIntervals } from "@/utils/starterSchedule";
-import { importable, parseVehicleList, type ImportRow } from "@/utils/vehicleImport";
+import { guessType, importable, parseVehicleList, type ImportRow } from "@/utils/vehicleImport";
 
 const EXAMPLE = `Name\tType\tVIN\tYear\tMake\tModel\tOdometer
-Van 117\tVan\t1FTBR1C8XPKA12345\t\t\t\t42,118
-Shop mower\tMower\t\t2019\tJohn Deere\tX350\t`;
+Truck\tTruck\t\t2019\tFord\tRanger\t61,200
+Mower\tMower\t\t2021\tJohn Deere\tX350\t`;
 
 const plural = (n: number) => (n === 1 ? "vehicle" : "vehicles");
 
 const inputClass =
   "w-full rounded border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 placeholder-stone-400 focus:border-accent focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white sm:text-sm dark:focus:border-accent";
 const buttonClass =
-  "rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
+  "min-h-11 rounded bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white";
 
 /** Skipped lines, then lines with warnings, then the rest. */
 function rank(row: ImportRow): number {
@@ -48,7 +48,7 @@ function nameFor(row: ImportRow, decoded: BatchDecodeResult | undefined): string
 }
 
 const typeFor = (row: ImportRow, decoded: BatchDecodeResult | undefined) =>
-  row.type ?? (/motorcycle/i.test(decoded?.bodyClass ?? "") ? "motorcycle" : row.vin ? "auto" : "other");
+  row.type ?? (/motorcycle/i.test(decoded?.bodyClass ?? "") ? "motorcycle" : row.vin ? "auto" : (guessType(row) ?? "other"));
 
 function ImportVehicles() {
   const { garageId, garage, vehicles, archived } = useGarage();
@@ -265,7 +265,7 @@ function ImportVehicles() {
             <button
               onClick={() => setReview(null)}
               disabled={saving}
-              className="text-sm text-stone-600 underline-offset-4 hover:underline dark:text-stone-300"
+              className="min-h-11 text-sm text-stone-600 underline-offset-4 hover:underline dark:text-stone-300"
             >
               Back to edit
             </button>

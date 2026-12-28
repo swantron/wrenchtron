@@ -1,12 +1,12 @@
-import type { ServiceInterval, Vehicle } from "@/types/firestore";
+import type { Vehicle } from "@/types/firestore";
 import type { MaintenanceLog } from "@/types/maintenance";
-import { calculateActionItems, getFullSchedule, latestLogFor, type ActionItem } from "@/utils/maintenance";
+import { calculateActionItems, getFullSchedule, latestLogFor, nextDueDate, nextSeasonRound, type ActionItem } from "@/utils/maintenance";
 import { withSchedule } from "@/utils/starterSchedule";
 import { summaryLogs } from "@/utils/summary";
 import { tracksMileage } from "@/utils/vehicleUtils";
 
 // What's due on a vehicle: worked out once here, so the cards, the table, the
-// hub and the vehicle's own page can never disagree.
+// Due page and the vehicle's own page can never disagree.
 
 export interface VehicleDue {
   vehicle: Vehicle;
@@ -33,14 +33,20 @@ function daysUntil(item: ActionItem, daily: number): number {
   return Math.min(byMiles, item.remainingDays ?? Infinity);
 }
 
-const SEASON_MONTH = { spring: 2, summer: 5, fall: 8, winter: 11 } as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The first day of this season's next round, always ahead of `now`. */
-function seasonStart(season: NonNullable<ServiceInterval["season"]>, now: Date): Date {
-  const start = new Date(now.getFullYear(), SEASON_MONTH[season], 1);
-  if (start <= now) start.setFullYear(start.getFullYear() + 1);
-  return start;
+/** The day a job is expected to come due. Miles become a date at the rate it's driven. Undefined when there's nothing to count from. */
+export function expectedDate(item: ActionItem, vehicle: Vehicle, now: Date): Date | undefined {
+  if (hasNoRecord(item)) return undefined;
+  const byMiles =
+    item.remainingMiles !== undefined ? new Date(now.getTime() + (item.remainingMiles / dailyMiles(vehicle)) * DAY_MS) : undefined;
+  const dates = [nextDueDate(item), byMiles].filter((d) => d !== undefined);
+  return dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : undefined;
+}
+
+/** "spring 2027". A winter is named for the December it starts in. */
+function seasonYear({ season, dueDate }: ActionItem): string {
+  return `${season} ${dueDate!.getFullYear() - (season === "winter" && dueDate!.getMonth() < 2 ? 1 : 0)}`;
 }
 
 /**
@@ -55,7 +61,7 @@ function waitingForSeason(vehicle: Vehicle, logs: MaintenanceLog[], raised: Acti
     const interval = vehicle.serviceIntervals?.find((i) => i.id === entry.intervalId);
     if (!entry.seasonal || !interval?.season || ids.has(id)) return [];
     const last = latestLogFor(interval, vehicle, logs);
-    const dueDate = seasonStart(interval.season, now);
+    const dueDate = nextSeasonRound(interval.season, now, last?.date.toDate());
     return [
       {
         id,
@@ -139,7 +145,7 @@ export function itemFace(item: ActionItem, vehicle: Vehicle): StickerFace {
   const { remainingMiles: miles, remainingDays: days } = item;
   const target = miles === undefined ? "" : `${((item.projectedMileage ?? vehicle.currentMileage) + miles).toLocaleString()} mi`;
 
-  if (item.season) return { tone: "ok", service, big: `${capital(item.season)} ${item.dueDate!.getFullYear()}` };
+  if (item.season) return { tone: "ok", service, big: capital(seasonYear(item)) };
   if (miles === undefined && days === undefined) {
     // In season and not done yet: there's no number, only "now"
     if (item.status !== "upcoming") return { tone: item.status, service, big: "Now", small: item.lastLog && `last done ${monthYear(item.lastLog.date)}` };
@@ -196,13 +202,20 @@ export function verdict(due: VehicleDue[]): { headline: string; detail: string }
     return { headline, detail: `Start with ${line(first)}` };
   }
   const known = due.filter((d) => d.next && !hasNoRecord(d.next)).sort(byNext)[0];
+  // Nothing due, but not all fine either
+  const parked = due.filter((d) => d.vehicle.status === "down" || d.vehicle.status === "at_shop");
+  if (parked.length) {
+    const [{ vehicle }] = [...parked].sort(byUrgency);
+    const why = vehicle.statusNote || (vehicle.status === "down" ? "down" : "at the shop");
+    return { headline: `${parked.length.toLocaleString()} off the road`, detail: `${vehicle.name}: ${why}. Nothing else is due.` };
+  }
   if (known) return { headline: "Nothing due", detail: `Next up is ${line(known)}` };
   return { headline: "No history yet", detail: "Log the last service on each vehicle and its next one shows up here." };
 }
 
 /** Compact due label using whichever limit (miles or days) comes first. */
 export function dueLabel(item: ActionItem, daily: number): string {
-  if (item.season) return `${item.season} ${item.dueDate!.getFullYear()}`;
+  if (item.season) return seasonYear(item);
   if (item.remainingMiles === undefined && item.remainingDays === undefined) {
     if (item.status !== "upcoming") return "due now";
     return item.lastLog ? item.reason : "no record yet";

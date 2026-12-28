@@ -100,7 +100,7 @@ describe("historyCsv", () => {
     const rows = lines(csv);
     expect(rows).toHaveLength(3);
     expect(rows[1]).toBe('"2026-10-15","Van 2","VINVan 2","Damage report","41000","Gallatin Tire","Bozeman","Kayla S.","","","https://x/1.jpg"');
-    expect(rows[2]).toContain('"2026-09-01","Van 1","VINVan 1","Oil Change"');
+    expect(rows[2]).toContain('"2026-09-01","Van 1","VINVan 1","Oil change"');
     expect(rows[2]).toContain('"129.50"');
   });
 });

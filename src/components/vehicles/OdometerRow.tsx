@@ -33,29 +33,27 @@ export function OdometerRow({ miles, shown, onSave }: { miles: number; shown: st
   };
 
   return (
-    <div className="py-1 text-sm">
-      <div className="flex min-h-11 items-center justify-between gap-4">
-        <dt className="shrink-0 text-stone-500 dark:text-stone-400">Odometer</dt>
-        <dd className="flex items-center gap-4 font-medium text-stone-900 dark:text-white">
-          {shown ? `${shown} mi` : "Not set"}
-          {!editing && (
-            <button
-              type="button"
-              onClick={() => {
-                setText("");
-                setEditing(true);
-              }}
-              aria-label="Update odometer"
-              className="min-h-11 underline decoration-accent underline-offset-4"
-            >
-              Update
-            </button>
-          )}
-        </dd>
-      </div>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 py-1 text-sm">
+      <dt className="shrink-0 text-stone-500 dark:text-stone-400">Odometer</dt>
+      <dd className="flex min-h-11 items-center gap-4 font-medium text-stone-900 dark:text-white">
+        {shown ? `${shown} mi` : "Not set"}
+        {!editing && (
+          <button
+            type="button"
+            onClick={() => {
+              setText("");
+              setEditing(true);
+            }}
+            aria-label="Update odometer"
+            className="min-h-11 underline decoration-accent underline-offset-4"
+          >
+            Update
+          </button>
+        )}
+      </dd>
       {editing && (
-        <form onSubmit={save} className="pb-2">
-          <div className="flex items-center gap-3">
+        <dd className="w-full pb-2">
+          <form onSubmit={save} className="flex items-center gap-3">
             <input
               autoFocus
               inputMode="numeric"
@@ -76,13 +74,13 @@ export function OdometerRow({ miles, shown, onSave }: { miles: number; shown: st
             <button type="button" onClick={() => setEditing(false)} className="min-h-11 text-stone-600 dark:text-stone-300">
               Cancel
             </button>
-          </div>
+          </form>
           {hint && (
             <p id="odometer-hint" role="status" className="mt-1 text-amber-700 dark:text-amber-400">
               {hint}
             </p>
           )}
-        </form>
+        </dd>
       )}
     </div>
   );

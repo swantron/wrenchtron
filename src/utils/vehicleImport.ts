@@ -113,6 +113,32 @@ export function parseType(raw: string): VehicleType {
   return TYPE_WORDS.find(([, re]) => re.test(raw))![0];
 }
 
+// These only make things that go on the road
+const ROAD_MAKES =
+  /^(acura|alfa romeo|audi|bmw|buick|cadillac|chevrolet|chevy|chrysler|dodge|fiat|ford|freightliner|genesis|gmc|hyundai|infiniti|isuzu|jaguar|jeep|kia|land rover|lexus|lincoln|lucid|mazda|mercedes([- ]benz)?|mercury|mini|mitsubishi|nissan|oldsmobile|plymouth|pontiac|porsche|ram|rivian|saab|saturn|scion|subaru|tesla|toyota|volkswagen|volvo|vw)$/i;
+// These make several things, so they only settle it when nothing else does
+const USUAL_TYPE: [VehicleType, RegExp][] = [
+  ["utv", /\b(rzr|ranger|general|maverick|defender|pioneer|talon|teryx|mule|rhino|wolverine|gator)\b/i],
+  ["atv", /\b(sportsman|outlander|renegade|fourtrax|rancher|foreman|grizzly|kodiak|raptor)\b/i],
+  ["motorcycle", /harley|ducati|triumph|\bktm\b|royal enfield|husaberg/i],
+  ["snowblower", /ariens/i],
+  ["mower", /\btoro\b|john deere|cub cadet|snapper|\bscag\b|exmark|gravely|craftsman|husqvarna/i],
+  ["auto", /^honda\b/i],
+];
+
+/**
+ * What a line with no type column most likely is, from its make, name and model.
+ * It decides the starter schedule, so "other" (which has none) is the last resort.
+ */
+export function guessType({ name = "", make = "", model = "" }: { name?: string; make?: string; model?: string }): VehicleType | undefined {
+  const words = `${name} ${model}`;
+  if (/trailer/i.test(words)) return "other";
+  if (ROAD_MAKES.test(make.trim())) return "auto";
+  const said = parseType(words);
+  if (said !== "other") return said;
+  return USUAL_TYPE.find(([, re]) => re.test(`${make} ${words}`.trim()))?.[0];
+}
+
 /**
  * Parses pasted text into rows. `existingVins` are vehicles already in the
  * garage; those rows are flagged so an import never duplicates one.

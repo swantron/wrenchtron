@@ -81,6 +81,35 @@ export function nextDueDate(item: Pick<ActionItem, "dueDate" | "projectedDate">)
     return dueDate ?? projectedDate;
 }
 
+type Season = NonNullable<ServiceInterval["season"]>;
+/** Month each season starts, Northern Hemisphere. Each runs three months. */
+const SEASON_MONTH: Record<Season, number> = { spring: 2, summer: 5, fall: 8, winter: 11 };
+
+/**
+ * When a job that comes round each season is next due; in the past or now means due.
+ * Doing it covers that season, and it isn't due again for six months: an October
+ * oil change puts off a spring one until April. If that runs past the season's
+ * end, it's covered, and the next is a year later.
+ */
+export function nextSeasonRound(season: Season, now: Date, last?: Date): Date {
+    const start = new Date(now.getFullYear(), SEASON_MONTH[season], 1);
+    const end = () => new Date(start.getFullYear(), start.getMonth() + 3, 1);
+    // January and February belong to the winter that began in December
+    if (season === "winter" && now.getMonth() < 2) start.setFullYear(start.getFullYear() - 1);
+    if (now >= end()) start.setFullYear(start.getFullYear() + 1);
+    if (!last) return start;
+    const ready = new Date(last.getFullYear(), last.getMonth() + 6, last.getDate());
+    while (last >= start || ready >= end()) start.setFullYear(start.getFullYear() + 1);
+    return ready > start ? ready : start;
+}
+
+/** When a job set for one month is next due: the 1st of it. Doing it in the three months before counts. */
+export function nextMonthRound(month: number, now: Date, last?: Date): Date {
+    const start = new Date(now.getFullYear() + (now.getMonth() > month ? 1 : 0), month, 1);
+    if (last && last >= new Date(start.getFullYear(), month - 3, 1)) start.setFullYear(start.getFullYear() + 1);
+    return start;
+}
+
 export function calculateProjectedMileage(vehicle: Vehicle): number {
     if (!vehicle.estimatedAnnualMileage || vehicle.estimatedAnnualMileage <= 0) {
         return vehicle.currentMileage;
@@ -136,22 +165,6 @@ export function calculateActionItems(
         const lastLog = latestLogFor(interval, vehicle, logs);
         const lastDate = lastLog ? lastLog.date.toDate() : vehicle.createdAt.toDate();
         const lastMileage = lastLog ? lastLog.mileage : 0;
-
-        // Early skip: summerize/winterize recently done (handles both seasonal and month-type intervals)
-        const isSummerizeOrWinterize =
-            interval.targetMaintenanceType === "summerize" || interval.targetMaintenanceType === "winterize" ||
-            /summerize|winterize/.test(interval.name.toLowerCase());
-        if (isSummerizeOrWinterize && lastLog) {
-            const lastMonth = lastDate.getMonth();
-            const lastYear = lastDate.getFullYear();
-            const nowYear = new Date().getFullYear();
-            const doneThisYear =
-                (interval.targetMaintenanceType === "summerize" || /summerize/.test(interval.name.toLowerCase()))
-                    ? lastMonth >= 2 && lastMonth <= 4 && lastYear >= nowYear  // spring
-                    : lastMonth >= 8 && lastMonth <= 10 && lastYear >= nowYear; // fall
-            const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000);
-            if (doneThisYear || lastDate >= sixMonthsAgo) continue;
-        }
 
         let status: ActionItem["status"] = "upcoming";
         let reason = "";
@@ -242,54 +255,16 @@ export function calculateActionItems(
         // --- Specific Month Logic ---
         if (interval.type === "month" && interval.specificMonth !== undefined) {
             const now = new Date();
-            const currentYear = now.getFullYear();
-            const targetMonth = interval.specificMonth; // 0-11
-            const targetDate = new Date(currentYear, targetMonth, 1); // Set to the 1st of the target month
-
-            // If the month has passed this year, move to next year
-            if (now.getMonth() > targetMonth) {
-                targetDate.setFullYear(currentYear + 1);
-            }
-
-            dueDate = targetDate;
-            const diffTime = targetDate.getTime() - now.getTime();
-            remainingDays = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
-
-            if (now.getMonth() === targetMonth) {
-                isTimeDueSoon = true;
-                remainingDays = 0;
-            } else if (remainingDays < 30) {
-                isTimeDueSoon = true;
-            }
+            dueDate = nextMonthRound(interval.specificMonth, now, lastLog && lastDate);
+            // Zero through its month
+            remainingDays = Math.max(0, Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+            isTimeDueSoon = remainingDays < 30;
         }
 
         // --- Seasonal Logic ---
         if (interval.season) {
-            const now = new Date();
-            const month = now.getMonth(); // 0-11
-
-            // Season definitions ( Northern Hemisphere )
-            let isSeason = false;
-            if (interval.season === "spring" && month >= 2 && month <= 4) isSeason = true;
-            if (interval.season === "summer" && month >= 5 && month <= 7) isSeason = true;
-            if (interval.season === "fall" && month >= 8 && month <= 10) isSeason = true;
-            if (interval.season === "winter" && (month === 11 || month <= 1)) isSeason = true;
-
-            // Off-season: don't surface the item at all
-            if (!isSeason) continue;
-
-            // In-season: check if already done this season or within last 6 months
-            const lastMonth = lastDate.getMonth();
-            const lastYear = lastDate.getFullYear();
-            const nowYear = now.getFullYear();
-            let doneThisSeason = false;
-            if (interval.season === "spring" && lastMonth >= 2 && lastMonth <= 4) doneThisSeason = lastYear >= nowYear;
-            if (interval.season === "summer" && lastMonth >= 5 && lastMonth <= 7) doneThisSeason = lastYear >= nowYear;
-            if (interval.season === "fall" && lastMonth >= 8 && lastMonth <= 10) doneThisSeason = lastYear >= nowYear;
-            if (interval.season === "winter" && (lastMonth === 11 || lastMonth <= 1)) doneThisSeason = lastYear >= nowYear;
-            // Also accept if done within last 6 months (handles edge cases)
-            const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
-            if (doneThisSeason || lastDate >= sixMonthsAgo) continue; // recently serviced — skip
+            // Raised once it's due. Until then due.ts lists it as waiting for its season.
+            if (nextSeasonRound(interval.season, new Date(), lastLog && lastDate) > new Date()) continue;
 
             const optionalPrefix = interval.isOptional ? "(Optional) " : "";
             status = "due_soon";
@@ -442,11 +417,8 @@ export function getFullSchedule(vehicle: Vehicle, logs: MaintenanceLog[]): Sched
         if (interval.type === "month" && interval.specificMonth !== undefined) {
             const targetMonth = interval.specificMonth;
             const monthName = new Date(2000, targetMonth, 1).toLocaleDateString("en-US", { month: "long" });
-            let nextYear = now.getFullYear();
-            if (now.getMonth() > targetMonth) {
-                nextYear++;
-            }
-            const nextDate = new Date(nextYear, targetMonth, 1);
+            const monthLog = latestLogFor(interval, vehicle, logs);
+            const nextDate = nextMonthRound(targetMonth, now, monthLog?.date.toDate());
             entries.push({
                 intervalId: interval.id,
                 name: interval.name,

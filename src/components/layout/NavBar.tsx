@@ -24,7 +24,7 @@ function GarageName() {
         if (!/^\/(vehicles|due|people)$/.test(pathname)) router.push("/vehicles");
       }}
       aria-label="Switch garage"
-      className="min-h-9 min-w-0 truncate rounded border border-stone-300 bg-white px-2 text-sm dark:border-stone-700 dark:bg-stone-900"
+      className="min-h-11 min-w-0 max-w-44 truncate rounded border border-stone-300 bg-white px-2 text-sm dark:border-stone-700 dark:bg-stone-900"
     >
       {memberships.map((m) => (
         <option key={m.fleetId} value={m.fleetId}>

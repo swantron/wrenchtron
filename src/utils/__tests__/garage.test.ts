@@ -71,7 +71,7 @@ describe("visits", () => {
       log({ id: "b", visitId: "v1", maintenanceType: "tire_rotation" }),
       log({ id: "c", date: daysAgo(90) }),
     ]);
-    expect(visits.map((v) => [visitTitle(v), v.cost])).toEqual([["Oil Change + Tire Rotation", 100], ["Oil Change", 0]]);
+    expect(visits.map((v) => [visitTitle(v), v.cost])).toEqual([["Oil change + Tire rotation", 100], ["Oil change", 0]]);
   });
 });
 

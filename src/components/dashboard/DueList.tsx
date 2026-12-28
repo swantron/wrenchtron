@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ShowMore } from "@/components/ui/ShowMore";
-import { compare, dailyMiles, dueLabel, hasNoRecord, logHref, serviceLabel, type VehicleDue } from "@/utils/due";
-import { nextDueDate, type ActionItem } from "@/utils/maintenance";
+import { compare, dailyMiles, dueLabel, expectedDate, hasNoRecord, logHref, serviceLabel, type VehicleDue } from "@/utils/due";
+import type { Vehicle } from "@/types/firestore";
+import type { ActionItem } from "@/utils/maintenance";
 
 // Everything due across the garage, in the order you'd deal with it: overdue,
 // soon, then by month. One list, so there's one place to look.
@@ -34,23 +35,25 @@ function supplies(item: ActionItem): string {
 }
 
 function groupItems(due: VehicleDue[], now: Date): Group[] {
-  const pick = (test: (item: ActionItem) => boolean): Row[] =>
+  const pick = (test: (item: ActionItem, vehicle: Vehicle) => boolean): Row[] =>
     due.flatMap((d) => {
-      const items = d.items.filter(test);
+      const items = d.items.filter((item) => test(item, d.vehicle));
       return items.length ? [{ due: d, items }] : [];
     });
   const byUrgency = (a: Row, b: Row) => compare(a.due.urgency, b.due.urgency);
 
   const horizon = new Date(now);
   horizon.setFullYear(horizon.getFullYear() + 1);
-  const dateOf = (item: ActionItem) => (item.status === "upcoming" && !hasNoRecord(item) ? nextDueDate(item) : undefined);
+  const dateOf = (item: ActionItem, vehicle: Vehicle) => (item.status === "upcoming" ? expectedDate(item, vehicle, now) : undefined);
   const monthOf = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1).getTime();
   const months = [
     ...new Set(
-      due.flatMap((d) => d.items).flatMap((item) => {
-        const date = dateOf(item);
-        return date && date <= horizon ? [monthOf(date)] : [];
-      })
+      due.flatMap(({ vehicle, items }) =>
+        items.flatMap((item) => {
+          const date = dateOf(item, vehicle);
+          return date && date <= horizon ? [monthOf(date)] : [];
+        })
+      )
     ),
   ].sort((a, b) => a - b);
 
@@ -60,17 +63,17 @@ function groupItems(due: VehicleDue[], now: Date): Group[] {
     // The next two months open, the rest a tap away: 80 vans fill a year
     ...months.map((month, i) => ({
       title: new Date(month).toLocaleDateString("en-US", { month: "long", year: "numeric" }),
-      rows: pick((item) => {
-        const date = dateOf(item);
+      rows: pick((item, vehicle) => {
+        const date = dateOf(item, vehicle);
         return !!date && date <= horizon && monthOf(date) === month;
       }),
       folded: i >= 2,
     })),
-    { title: "More than a year out", rows: pick((i) => (dateOf(i) ?? now) > horizon), folded: true },
+    { title: "More than a year out", rows: pick((i, v) => (dateOf(i, v) ?? now) > horizon), folded: true },
     {
       title: "No date yet",
       hint: "The last one was logged without a mileage. Add it to track these.",
-      rows: pick((i) => i.status === "upcoming" && !hasNoRecord(i) && !dateOf(i)),
+      rows: pick((i, v) => i.status === "upcoming" && !hasNoRecord(i) && !dateOf(i, v)),
       folded: true,
     },
     {
@@ -101,7 +104,8 @@ export function DueList({
     <div className="space-y-8">
       {groups.map((group) =>
         group.folded ? (
-          <details key={group.title} className="group">
+          // Open when it's all there is: a new garage has nothing but "No record yet"
+          <details key={group.title} className="group" open={groups.length === 1}>
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
               <GroupTitle group={group} />
               <span aria-hidden className="text-stone-500 transition-transform group-open:rotate-180 dark:text-stone-400">▾</span>

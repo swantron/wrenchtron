@@ -39,11 +39,12 @@ export function AppHeader({
 }) {
   return (
     <div className="border-b border-stone-300 bg-paper dark:border-stone-800">
-      <header className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 px-4 sm:px-6">
-        <div className="flex h-14 min-w-0 items-center gap-3">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 md:gap-x-8 sm:px-6">
+        <div className="group flex h-14 min-w-0 items-center gap-3">
           <Link href={home} className="flex shrink-0 items-center gap-2.5 font-display text-2xl leading-none text-stone-900 dark:text-white">
             <Logo className="h-8 w-8" />
-            Wrenchtron
+            {/* The logo stands alone where the name would push the buttons onto a second line */}
+            <span className="max-[374px]:sr-only max-sm:group-has-[select]:sr-only">Wrenchtron</span>
           </Link>
           {context}
         </div>

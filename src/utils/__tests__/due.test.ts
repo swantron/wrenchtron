@@ -101,3 +101,11 @@ describe("after logging", () => {
 it("lower-cases service names without breaking acronyms", () => {
   expect(["Oil Change", "Engine Air Filter", "CVT Belt", "Check DEF Fluid"].map(serviceLabel)).toEqual(["Oil change", "Engine air filter", "CVT belt", "Check DEF fluid"]);
 });
+
+it("doesn't say all's well while something can't run", () => {
+  const truck = {
+    id: "t", name: "Truck", type: "auto", year: 2020, make: "Ford", model: "Ranger", currentMileage: 100, isActive: true, serviceIntervals: [],
+    status: "down", statusNote: "Dead battery", createdAt: Timestamp.fromDate(new Date()), updatedAt: Timestamp.fromDate(new Date()),
+  } as unknown as Vehicle;
+  expect(verdict([vehicleDue(truck, [])])).toEqual({ headline: "1 off the road", detail: "Truck: Dead battery. Nothing else is due." });
+});
