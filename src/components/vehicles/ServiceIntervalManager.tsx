@@ -605,10 +605,10 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                 <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700 dark:bg-stone-800 dark:text-white">
                                     {INTERVAL_TYPES.find((t) => t.value === interval.type)?.label}
                                 </span>
-                                <div className="flex items-center gap-1">
+                                <div className="-my-2.5 -mr-3 flex items-center">
                                     <button
                                         onClick={() => handleEditClick(interval)}
-                                        className="rounded-lg p-1 text-stone-500 dark:text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-stone-700 dark:hover:text-stone-300"
+                                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-500 dark:text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:hover:bg-stone-700 dark:hover:text-stone-300"
                                         title="Edit Service"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -617,7 +617,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                     </button>
                                     <button
                                         onClick={() => setCopyingInterval(copyingInterval?.id === interval.id ? null : interval)}
-                                        className="rounded-lg p-1 text-stone-500 dark:text-stone-400 hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400"
+                                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-500 dark:text-stone-400 hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400"
                                         title="Copy to another vehicle"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -626,7 +626,7 @@ export function ServiceIntervalManager({ vehicle }: ServiceIntervalManagerProps)
                                     </button>
                                     <button
                                         onClick={() => setConfirmDeleteId(interval.id)}
-                                        className="rounded-lg p-1 text-stone-500 dark:text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+                                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-stone-500 dark:text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
                                         title="Remove Service"
                                     >
                                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

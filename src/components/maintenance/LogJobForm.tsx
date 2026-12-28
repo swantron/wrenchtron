@@ -7,7 +7,7 @@ import type { GarageSite } from "@/types/garage";
 import type { Vehicle } from "@/types/firestore";
 import type { MaintenanceDetails } from "@/types/maintenance";
 import { byName } from "@/utils/due";
-import { localDate } from "@/utils/format";
+import { COST_HINT, localDate, MILES_HINT, parseCost, parseMiles } from "@/utils/format";
 import { DAMAGE, serviceOptions } from "@/utils/services";
 import { tracksMileage } from "@/utils/vehicleUtils";
 import { cleanDetails, DetailFields, hasDetailFields } from "./DetailFields";
@@ -89,13 +89,15 @@ export function LogJobForm({
   const toggle = (key: string) =>
     setPicked((current) => (current.includes(key) ? current.filter((k) => k !== key) : [...current, key]));
 
-  const miles = hasOdometer ? Number(mileage.replace(/[^0-9]/g, "")) : 0;
-  const cents = Math.round(Number(cost.replace(/[^0-9.]/g, "") || 0) * 100);
-  const canSave = !!vehicle && services.length > 0 && !!date && Number.isFinite(cents) && !saving;
+  const miles = hasOdometer ? parseMiles(mileage) : 0;
+  const cents = parseCost(cost);
+  const canSave = !!vehicle && services.length > 0 && !!date && miles !== null && cents !== null && !saving;
   const lastMiles = vehicle?.currentMileage ?? 0;
   // Catch typos (an extra digit) before they move the odometer for good
   const milesWarning =
-    !lastMiles || !miles
+    miles === null
+      ? MILES_HINT
+      : !lastMiles || !miles
       ? null
       : miles < lastMiles && date === today
         ? `Lower than the last reading (${lastMiles.toLocaleString()} mi). Check the number.`
@@ -105,7 +107,7 @@ export function LogJobForm({
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!vehicle || !canSave) return;
+    if (!vehicle || !canSave || miles === null || cents === null) return;
     setSaving(true);
     let status: Job["status"];
     // The note's first line is the reason lists show; the whole note stays on the log
@@ -259,8 +261,13 @@ export function LogJobForm({
           <span className={labelClass}>
             Cost <Optional />
           </span>
-          <input inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} placeholder="$" className={inputClass} />
+          <input inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} placeholder="$" aria-describedby={cents === null ? "cost-warning" : undefined} className={inputClass} />
         </label>
+        {cents === null && (
+          <p id="cost-warning" role="status" className="col-span-2 -mt-1 text-sm text-amber-700 dark:text-amber-400">
+            {COST_HINT}
+          </p>
+        )}
       </div>
 
       <label className="block">

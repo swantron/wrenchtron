@@ -3,7 +3,9 @@ import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
 import {
   connectFirestoreEmulator,
   getFirestore,
-  enableIndexedDbPersistence,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   type Firestore,
 } from "firebase/firestore";
 import { connectStorageEmulator, getStorage, type FirebaseStorage } from "firebase/storage";
@@ -46,15 +48,15 @@ export function getFirebaseAuth() {
 
 export function getFirebaseDb() {
   if (!_db) {
-    _db = getFirestore(getFirebaseApp());
-    if (useEmulators) connectFirestoreEmulator(_db, "127.0.0.1", 8080);
-    if (typeof window !== "undefined" && !useEmulators) {
-      enableIndexedDbPersistence(_db).catch((err) => {
-        if (err.code === "failed-precondition") {
-          console.warn("Firestore persistence unavailable: multiple tabs open");
-        } else if (err.code === "unimplemented") {
-          console.warn("Firestore persistence not supported by this browser");
-        }
+    const app = getFirebaseApp();
+    if (typeof window === "undefined" || useEmulators) {
+      _db = getFirestore(app);
+      if (useEmulators) connectFirestoreEmulator(_db, "127.0.0.1", 8080);
+    } else {
+      // Shared by every open tab, so work saved without signal is kept in all of them.
+      // Where the browser has no IndexedDB, Firestore falls back to memory by itself.
+      _db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
       });
     }
   }

@@ -32,7 +32,7 @@ function NewGarage() {
     try {
       const garageId = await createGarage(user, name, { siteNames, ownerName: yourName });
       setActiveGarage(garageId);
-      router.push("/vehicles");
+      router.replace("/vehicles");
     } catch (error) {
       console.error("Failed to create garage:", error);
       showToast("Couldn't create the garage. Please try again.", "error");

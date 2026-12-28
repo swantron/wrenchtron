@@ -36,7 +36,7 @@ function LogService() {
         queued ? "Saved on this device. It syncs once you have signal." : `Logged on ${vehicle.name}.`,
         queued ? "info" : "success"
       );
-      router.push(`/vehicles/detail?id=${vehicle.id}`);
+      router.replace(`/vehicles/detail?id=${vehicle.id}`);
     } catch (error) {
       console.error("Failed to log service:", error);
       showToast(

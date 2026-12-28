@@ -104,7 +104,7 @@ export function MaintenanceHubOverview({ actionItems, hrefFor }: MaintenanceHubO
           </h2>
           <div className="space-y-4">
             <ShowMore items={Array.from(supplyByVehicle.values())} step={10}>{({ vehicleName, items }) => (
-              <div key={vehicleName} className="rounded-lg border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+              <div key={items[0].vehicleId} className="rounded-lg border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
                 <p className="mb-3 text-xs font-semibold text-stone-500 dark:text-stone-400">{vehicleName}</p>
                 <div className="space-y-2">
                   {items.map((item) => {

@@ -23,9 +23,9 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
   if (items.length === 0 && fullSchedule.length === 0) {
     return (
       <div className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-        <h3 className="mb-4 text-sm font-semibold text-stone-500 dark:text-stone-400">
+        <h2 className="mb-4 text-sm font-semibold text-stone-500 dark:text-stone-400">
           Service Status
-        </h3>
+        </h2>
         <p className="text-sm text-stone-500 dark:text-stone-400">No service intervals configured.</p>
       </div>
     );
@@ -33,9 +33,9 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
 
   return (
     <div className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-      <h3 className="mb-4 text-sm font-semibold text-stone-500 dark:text-stone-400">
+      <h2 className="mb-4 text-sm font-semibold text-stone-500 dark:text-stone-400">
         Service Status
-      </h3>
+      </h2>
       {items.length === 0 ? (
         <p className="text-sm text-stone-500 dark:text-stone-400">All services up to date.</p>
       ) : (
@@ -75,10 +75,14 @@ export function ServiceStatusPanel({ vehicle, logs }: ServiceStatusPanelProps) {
                       {item.serviceName}
                     </span>
                   </div>
-                  <span className={`shrink-0 text-right text-xs ${item.status === "overdue" ? "font-medium text-red-600 dark:text-red-400" : "text-stone-500 dark:text-stone-400"}`}>
-                    {nextLabel}
-                  </span>
+                  {item.status !== "overdue" && (
+                    <span className="shrink-0 text-right text-xs text-stone-500 dark:text-stone-400">{nextLabel}</span>
+                  )}
                 </div>
+                {/* Its own line: "2,164 miles and 116 days" beside the name cuts the name off */}
+                {item.status === "overdue" && (
+                  <p className="pl-4 text-xs font-medium text-red-600 dark:text-red-400">{nextLabel}</p>
+                )}
                 <p className="pl-4 text-xs text-stone-500 dark:text-stone-400">{lastLine}</p>
               </div>
             );

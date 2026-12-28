@@ -16,11 +16,11 @@ function summarizeByComponent(recalls: NHTSARecall[]): string {
     const key = r.Component.split(":")[0] || r.Component;
     byComponent.set(key, (byComponent.get(key) || 0) + 1);
   }
-  const parts = Array.from(byComponent.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4)
-    .map(([name, count]) => `${count} ${name}`);
-  return parts.join(", ");
+  const sorted = Array.from(byComponent.entries()).sort((a, b) => b[1] - a[1]);
+  // NHTSA shouts its component names
+  const parts = sorted.slice(0, 4).map(([name, count]) => `${count} ${name.toLowerCase()}`);
+  const rest = sorted.slice(4).reduce((sum, [, count]) => sum + count, 0);
+  return parts.join(", ") + (rest ? `, and ${rest} more` : "");
 }
 
 export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
@@ -41,9 +41,9 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
   return (
     <div className="rounded-lg border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
       <div className="mb-1 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-stone-500 dark:text-stone-400">
+        <h2 className="text-sm font-semibold text-stone-500 dark:text-stone-400">
           Recalls
-        </h3>
+        </h2>
         {pending.length > 0 && (
           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
             {pending.length} by model
@@ -86,7 +86,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
               )}
               <button
                 onClick={() => setListExpanded(true)}
-                className="mt-3 text-sm font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600 dark:text-white dark:hover:text-stone-300 decoration-accent"
+                className="-mb-2 mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-stone-900 underline underline-offset-4 hover:text-stone-600 dark:text-white dark:hover:text-stone-300 decoration-accent"
               >
                 Show all →
               </button>
@@ -95,7 +95,7 @@ export function RecallPanel({ vehicle, onResolve }: RecallPanelProps) {
             <>
               <button
                 onClick={() => setListExpanded(false)}
-                className="text-sm font-medium text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-300"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-300"
               >
                 ← Collapse
               </button>
@@ -163,14 +163,14 @@ function RecallRow({
         <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => setExpanded(e => !e)}
-            className="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+            className="min-h-11 px-1 text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
           >
             {expanded ? "Less" : "Details"}
           </button>
           {!resolved && onResolve && (
             <button
               onClick={onResolve}
-              className="rounded bg-green-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700"
+              className="min-h-11 rounded bg-green-700 px-2.5 text-xs font-semibold text-white hover:bg-green-800"
             >
               Mark Fixed
             </button>
@@ -178,7 +178,7 @@ function RecallRow({
           {resolved && onUnresolve && (
             <button
               onClick={onUnresolve}
-              className="text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
+              className="min-h-11 px-1 text-xs text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300"
             >
               Undo
             </button>

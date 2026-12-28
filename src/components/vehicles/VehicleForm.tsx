@@ -303,7 +303,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
             { id, data: Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined)) as NewVehicle },
           ]);
       if (!sent) showToast("Saved on this device. It syncs once you have signal.", "info");
-      router.push(`/vehicles/detail?id=${id}`);
+      router.replace(`/vehicles/detail?id=${id}`);
     } catch (err) {
       setError("Failed to save vehicle. Please try again.");
       console.error(err);
@@ -503,7 +503,7 @@ export function VehicleForm({ vehicle }: VehicleFormProps) {
               <button
                 type="button"
                 onClick={() => setShowSpecs((open) => !open)}
-                className="text-sm font-medium text-stone-900 underline underline-offset-4 dark:text-white decoration-accent"
+                className="min-h-11 text-sm font-medium text-stone-900 underline underline-offset-4 dark:text-white decoration-accent"
               >
                 {showSpecs ? "Hide engine and drivetrain" : "Engine and drivetrain"}
               </button>

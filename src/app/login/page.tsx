@@ -48,7 +48,7 @@ export default function LoginPage() {
   const autoTried = useRef(false);
 
   useEffect(() => {
-    if (!loading && user) router.push(readNext());
+    if (!loading && user) router.replace(readNext());
   }, [user, loading, router]);
 
   const finish = async (address: string) => {

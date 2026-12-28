@@ -116,7 +116,7 @@ export function SampleGarage({ sample }: { sample: Sample }) {
       ...current,
       { vehicleId: target.id!, status: job.status, logs: toLogs(target, job, `yours-${current.length}`) },
     ]);
-    router.push(url({ vehicle: target.id! }));
+    router.replace(url({ vehicle: target.id! }));
   };
 
   let body: React.ReactNode;

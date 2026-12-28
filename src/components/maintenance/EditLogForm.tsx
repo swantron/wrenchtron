@@ -9,7 +9,7 @@ import { OfflinePhotosError, updateLog } from "@/lib/firebase/firestore";
 import type { Vehicle } from "@/types/firestore";
 import type { MaintenanceDetails, MaintenanceLog, MaintenanceType } from "@/types/maintenance";
 import { TYPE_LABELS } from "@/utils/export";
-import { localDate } from "@/utils/format";
+import { COST_HINT, localDate, MILES_HINT, parseCost, parseMiles } from "@/utils/format";
 import { isMaintenanceTypeApplicable } from "@/utils/maintenance";
 import { tracksMileage } from "@/utils/vehicleUtils";
 import { cleanDetails, DetailFields, hasDetailFields } from "./DetailFields";
@@ -37,10 +37,14 @@ export function EditLogForm({ garageId, vehicle, log }: { garageId: string; vehi
   const types = (Object.keys(TYPE_LABELS) as MaintenanceType[]).filter(
     (t) => t === "other" || t === log.maintenanceType || isMaintenanceTypeApplicable(vehicle, t)
   );
+  const miles = parseMiles(mileage);
+  const cents = parseCost(cost);
+  const unclear = miles === null ? MILES_HINT : cents === null ? COST_HINT : null;
   const back = `/vehicles/detail?id=${vehicle.id}`;
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (miles === null || cents === null) return;
     setSaving(true);
     const [y, m, d] = date.split("-").map(Number);
     try {
@@ -48,8 +52,8 @@ export function EditLogForm({ garageId, vehicle, log }: { garageId: string; vehi
         maintenanceType: type,
         // Unchanged, it keeps its time of day, so visits stay in order
         date: date === originalDate ? log.date : Timestamp.fromDate(new Date(y, m - 1, d, 12)),
-        mileage: Number(mileage.replace(/[^0-9]/g, "")) || 0,
-        cost: Math.round((Number(cost.replace(/[^0-9.]/g, "")) || 0) * 100),
+        mileage: miles,
+        cost: cents,
         shop: shop.trim(),
         notes: notes.trim(),
         details: cleanDetails(details),
@@ -58,7 +62,7 @@ export function EditLogForm({ garageId, vehicle, log }: { garageId: string; vehi
         newPhotos: added.map(({ file, kind }) => ({ file, kind })),
       });
       showToast(sent ? "Saved." : "Saved on this device. It syncs once you have signal.", sent ? "success" : "info");
-      router.push(back);
+      router.replace(back);
     } catch (error) {
       console.error("Failed to save the log:", error);
       showToast(
@@ -111,6 +115,11 @@ export function EditLogForm({ garageId, vehicle, log }: { garageId: string; vehi
           <span className={labelClass}>Cost ($)</span>
           <input inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} className={inputClass} />
         </label>
+        {unclear && (
+          <p role="status" className="col-span-2 -mt-1 text-sm text-amber-700 dark:text-amber-400">
+            {unclear}
+          </p>
+        )}
       </div>
 
       {hasDetailFields(type) && (
@@ -133,7 +142,7 @@ export function EditLogForm({ garageId, vehicle, log }: { garageId: string; vehi
       <div className="flex items-center gap-4">
         <button
           type="submit"
-          disabled={saving || !date}
+          disabled={saving || !date || !!unclear}
           className="min-h-11 rounded bg-stone-900 px-6 text-sm font-medium text-white hover:bg-accent disabled:opacity-50 dark:bg-white dark:text-stone-900 dark:hover:bg-accent dark:hover:text-white"
         >
           {saving ? "Saving…" : "Save"}

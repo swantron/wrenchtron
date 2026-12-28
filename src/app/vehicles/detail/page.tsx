@@ -71,14 +71,14 @@ function VehicleDetail() {
       } else if (action.kind === "archive") {
         await archiveVehicle(garageId, vehicle.id!);
         showToast(`Archived ${vehicle.name}.`, "success");
-        router.push("/vehicles");
+        router.replace("/vehicles");
       } else if (action.kind === "restore") {
         await unarchiveVehicle(garageId, vehicle.id!);
         showToast(`${vehicle.name} is back in the garage.`, "success");
       } else {
         await deleteVehicle(garageId, vehicle.id!);
         showToast(`Deleted ${vehicle.name}.`, "success");
-        router.push("/vehicles");
+        router.replace("/vehicles");
       }
     } catch (error) {
       console.error(`Couldn't ${action.kind}:`, error);

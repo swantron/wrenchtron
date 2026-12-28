@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
+
+export const metadata: Metadata = { title: "Page not found — Wrenchtron" };
 
 export default function NotFound() {
   return (

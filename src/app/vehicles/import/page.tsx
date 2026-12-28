@@ -123,7 +123,7 @@ function ImportVehicles() {
       });
       await addVehicles(garageId, batch);
       showToast(`Added ${batch.length} ${plural(batch.length)}.`, "success");
-      router.push("/vehicles");
+      router.replace("/vehicles");
     } catch (error) {
       console.error("Import failed:", error);
       showToast("The import didn't finish. Check which vehicles were added before trying again.", "error");
@@ -154,6 +154,7 @@ function ImportVehicles() {
               </span>
             </span>
             <textarea
+              aria-label="Your list of vehicles"
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={10}
@@ -194,7 +195,7 @@ function ImportVehicles() {
             <button onClick={check} disabled={checking || !text.trim()} className={buttonClass}>
               {checking ? "Looking up VINs…" : "Review"}
             </button>
-            <Link href="/vehicles" className="text-sm text-stone-600 underline-offset-4 hover:underline dark:text-stone-300">
+            <Link href="/vehicles" className="inline-flex min-h-11 items-center text-sm text-stone-600 underline-offset-4 hover:underline dark:text-stone-300">
               Cancel
             </Link>
           </div>

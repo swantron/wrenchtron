@@ -52,7 +52,7 @@ function JoinGarage() {
 
   const openGarage = () => {
     setActiveGarage(garageId);
-    router.push("/vehicles");
+    router.replace("/vehicles");
   };
 
   const join = async (invite: GarageInvite) => {

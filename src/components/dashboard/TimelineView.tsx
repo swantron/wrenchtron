@@ -5,16 +5,15 @@ import { useMemo } from "react";
 
 interface TimelineViewProps {
     items: ActionItem[];
-    /** Sample data: no Log service buttons. */
-    /** Where logging an item goes. */
-    hrefFor: (item: ActionItem) => string;
+    /** Where logging one vehicle's items goes. */
+    hrefFor: (...items: ActionItem[]) => string;
 }
 
 interface TimelineGroup {
     title: string;
     items: ActionItem[];
     isOverdue?: boolean;
-    /** Folded until opened: far off, or nothing to put on a calendar */
+    /** Folded until opened: further off, or nothing to put on a calendar */
     folded?: boolean;
 }
 
@@ -71,11 +70,9 @@ export function TimelineView({ items, hrefFor }: TimelineViewProps) {
             });
         }
 
-        Object.entries(upcoming).forEach(([title, groupItems]) => {
-            result.push({
-                title,
-                items: groupItems,
-            });
+        // The next two months open, the rest a tap away: 80 vans fill a year
+        Object.entries(upcoming).forEach(([title, groupItems], i) => {
+            result.push({ title, items: groupItems, folded: i >= 2 });
         });
 
         if (noDate.length > 0) result.push({ title: "No date set", items: noDate });
@@ -93,7 +90,7 @@ export function TimelineView({ items, hrefFor }: TimelineViewProps) {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                 </div>
-                <h3 className="text-lg font-semibold text-stone-900 dark:text-white">All Clear!</h3>
+                <h2 className="text-lg font-semibold text-stone-900 dark:text-white">All Clear!</h2>
                 <p className="text-stone-500 dark:text-stone-400">No upcoming maintenance scheduled.</p>
             </div>
         );
@@ -110,20 +107,20 @@ export function TimelineView({ items, hrefFor }: TimelineViewProps) {
 
                     {group.folded ? (
                         <details className="group/fold">
-                            <summary className="flex min-h-7 cursor-pointer list-none items-center gap-2 text-lg font-semibold text-stone-500 dark:text-stone-400 [&::-webkit-details-marker]:hidden">
+                            <summary className="-my-2 flex min-h-11 cursor-pointer list-none items-center gap-2 text-lg font-semibold text-stone-500 dark:text-stone-400 [&::-webkit-details-marker]:hidden">
                                 {group.title} ({group.items.length})
                                 <span aria-hidden className="text-sm transition-transform group-open/fold:rotate-180">▾</span>
                             </summary>
-                            <div className="mt-4">
-                                <TimelineCards items={group.items} hrefFor={hrefFor} />
+                            <div className="mt-5">
+                                <TimelineRows items={group.items} hrefFor={hrefFor} />
                             </div>
                         </details>
                     ) : (
                         <>
-                            <h3 className={`mb-4 text-lg font-semibold ${group.isOverdue ? "text-red-600 dark:text-red-400" : "text-stone-900 dark:text-white"}`}>
+                            <h2 className={`mb-4 text-lg font-semibold ${group.isOverdue ? "text-red-600 dark:text-red-400" : "text-stone-900 dark:text-white"}`}>
                                 {group.title}
-                            </h3>
-                            <TimelineCards items={group.items} hrefFor={hrefFor} />
+                            </h2>
+                            <TimelineRows items={group.items} hrefFor={hrefFor} />
                         </>
                     )}
                 </div>
@@ -132,44 +129,36 @@ export function TimelineView({ items, hrefFor }: TimelineViewProps) {
     );
 }
 
-function TimelineCards({ items, hrefFor }: { items: ActionItem[]; hrefFor: (item: ActionItem) => string }) {
+/** One row per vehicle, with everything this stretch of time holds for it, soonest vehicle first. */
+function TimelineRows({ items, hrefFor }: { items: ActionItem[]; hrefFor: (...items: ActionItem[]) => string }) {
+    const byVehicle = new Map<string, ActionItem[]>();
+    for (const item of items) byVehicle.set(item.vehicleId, [...(byVehicle.get(item.vehicleId) ?? []), item]);
     return (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <ShowMore items={items}>{(item) => (
-                <div
-                    key={item.id}
-                    className="group relative flex flex-col justify-between rounded-lg border border-stone-200 bg-white p-4 transition-all hover:border-stone-400 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-500"
-                >
-                    <div>
-                        <div className="mb-2 flex items-start justify-between">
-                            <span className="rounded bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-600 dark:bg-stone-700 dark:text-stone-300">
-                                {item.vehicleName}
-                            </span>
-                            {item.isProjected && (
-                                <span className="text-[10px] font-semibold text-stone-900 dark:text-white">EST</span>
-                            )}
-                        </div>
-                        <h4 className="font-semibold text-stone-900 dark:text-white">{item.serviceName}</h4>
-                        <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{item.reason}</p>
-
-                        {nextDueDate(item) && (
-                            <div className="mt-3 flex items-center gap-2 text-xs font-medium text-stone-600 dark:text-stone-300">
-                                <svg className="h-4 w-4 text-stone-500 dark:text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                {nextDueDate(item)!.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
-                            </div>
-                        )}
+        <div className="divide-y divide-stone-100 rounded-lg border border-stone-200 bg-white dark:divide-stone-700/50 dark:border-stone-800 dark:bg-stone-900">
+            <ShowMore items={[...byVehicle.values()]} step={12}>{(mine) => (
+                <div key={mine[0].vehicleId} className="flex items-center gap-3 px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-stone-900 dark:text-white">{mine[0].vehicleName}</p>
+                        {mine.map((item) => {
+                            const date = nextDueDate(item);
+                            return (
+                                <p key={item.id} className="mt-1 text-sm leading-snug text-stone-600 dark:text-stone-300">
+                                    {item.serviceName}
+                                    <span className="block text-xs text-stone-500 dark:text-stone-400">
+                                        {date && `${item.isProjected ? "About " : ""}${date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · `}
+                                        {item.reason}
+                                    </span>
+                                </p>
+                            );
+                        })}
                     </div>
-
-                    <div className="mt-4 pt-4 border-t border-stone-100 dark:border-stone-700/50">
-                        <Link
-                            href={hrefFor(item)}
-                            className="flex min-h-11 w-full items-center justify-center rounded-lg bg-stone-50 text-xs font-semibold text-stone-600 transition-colors hover:bg-stone-100 dark:bg-stone-700/50 dark:text-stone-300 dark:hover:bg-stone-700"
-                        >
-                            Log service
-                        </Link>
-                    </div>
+                    <Link
+                        href={hrefFor(...mine)}
+                        aria-label={`Log service on ${mine[0].vehicleName}`}
+                        className="inline-flex min-h-11 shrink-0 items-center rounded bg-stone-100 px-3 text-sm font-semibold text-stone-900 hover:bg-stone-200 dark:bg-stone-800 dark:text-white dark:hover:bg-stone-700"
+                    >
+                        Log service
+                    </Link>
                 </div>
             )}</ShowMore>
         </div>

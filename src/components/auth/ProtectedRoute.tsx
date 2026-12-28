@@ -13,7 +13,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     if (!loading && !user) {
       // Come back here after signing in (an invite link, a vehicle)
       const next = window.location.pathname + window.location.search;
-      router.push(`/login?next=${encodeURIComponent(next)}`);
+      router.replace(`/login?next=${encodeURIComponent(next)}`);
     }
   }, [user, loading, router]);
 
